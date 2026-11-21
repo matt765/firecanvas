@@ -1,0 +1,79 @@
+/** On/off row in the settings drawer: a label on the left, a switch on the right. */
+.settings-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--space-1) 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.settings-switch-track {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  inline-size: 2.5rem;
+  block-size: 1.375rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--settings-switch-track);
+  transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.settings-switch-track::before {
+  content: "";
+  display: block;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: 50%;
+  background: var(--settings-switch-thumb);
+  box-shadow:
+    0 10px 15px -3px var(--settings-switch-thumb-shadow),
+    0 4px 6px -4px var(--settings-switch-thumb-shadow);
+  transform: translateX(0);
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/** The font switch mutes transitions like a theme change; the knob still slides. */
+:root.theme-switching .settings-switch-track::before {
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+@media (hover: hover) {
+  /** On the track, not the row: the whole row is one button with its label. */
+  .settings-switch[aria-checked="false"]:not(:disabled)
+    .settings-switch-track:hover {
+    background: var(--settings-switch-track-hover);
+  }
+}
+
+.settings-switch[aria-checked="true"] .settings-switch-track {
+  background: var(--settings-switch-track-checked);
+}
+
+.settings-switch[aria-checked="true"] .settings-switch-track::before {
+  transform: translateX(1.125rem);
+}
+
+.settings-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.settings-switch:focus {
+  outline: none;
+}
+
+.settings-switch:focus-visible .settings-switch-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

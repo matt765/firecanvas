@@ -1,0 +1,72 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export type Props = HTMLAttributes<"button">;
+---
+
+<button {...Astro.props}>
+  <slot />
+</button>
+
+<style>
+  button {
+    cursor: pointer;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-4);
+    transition:
+      background 120ms ease,
+      border-color 120ms ease;
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+  }
+
+  button:active {
+    background: var(--bg-hover);
+  }
+
+  button.primary {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    color: oklch(1 0 0);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    button.primary:hover {
+      background: var(--accent-strong-hover);
+      border-color: var(--accent-strong-hover);
+    }
+  }
+
+  button.secondary {
+    background: none;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) {
+    button.secondary:hover {
+      background: none;
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+  }
+
+  button.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  @media (hover: hover) {
+    button.danger:hover {
+      background: var(--danger);
+      color: var(--bg);
+    }
+  }
+</style>

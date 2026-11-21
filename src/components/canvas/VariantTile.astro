@@ -1,0 +1,410 @@
+---
+import ChevronLeftIcon from "@/assets/chevron-left.svg";
+import DotsIcon from "@/assets/dots.svg";
+import ExpandIcon from "@/assets/expand.svg";
+import Button from "@/components/common/Button.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+import type { VariantInfo } from "@/utils/project-variants";
+
+export interface Props {
+  variant: VariantInfo;
+  idx: number;
+  isMobile: boolean;
+  refHeight: number;
+  variantBase: string;
+}
+
+const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
+---
+
+<div
+  class="variant"
+  data-mobile={isMobile}
+  data-file={variant.file}
+  data-width={variant.width}
+  data-width-override={variant.widthOverride ?? undefined}
+  data-vw={variant.width / 100}
+  data-vh={(variant.height ?? refHeight) / 100}
+  data-height={variant.height ?? ""}
+  data-src={`${variantBase}${encodeURIComponent(variant.file)}?v=${Math.trunc(variant.mtime)}`}
+  data-mtime={variant.mtime}
+  style={`--variant-width: ${variant.width}px`}
+>
+  <div class="variant-label">
+    <span class="variant-num">{String(idx + 1).padStart(2, "0")}</span>
+    <span class="variant-name">{variant.file.replace(/\.html$/i, "")}</span>
+    <span class="variant-size-slot">
+      <Button
+        class="variant-size"
+        type="button"
+        title="Change width"
+        aria-haspopup="menu"
+        aria-expanded="false"
+      >
+        {variant.width}
+        {variant.height ? `×${variant.height}` : ""} px
+      </Button>
+    </span>
+    <Tooltip text="Move earlier" placement="bottom">
+      <Button
+        class="variant-move icon-btn"
+        type="button"
+        data-move="-1"
+        aria-label="Move earlier"
+      >
+        <ChevronLeftIcon width={20} height={20} aria-hidden="true" />
+      </Button>
+    </Tooltip>
+    <Tooltip text="Move later" placement="bottom">
+      <Button
+        class="variant-move icon-btn flip"
+        type="button"
+        data-move="1"
+        aria-label="Move later"
+      >
+        <ChevronLeftIcon width={20} height={20} aria-hidden="true" />
+      </Button>
+    </Tooltip>
+    <Tooltip text="Open full size" placement="bottom">
+      <Button
+        class="variant-open icon-btn"
+        type="button"
+        aria-label="Open full size"
+      >
+        <ExpandIcon width={20} height={20} aria-hidden="true" />
+      </Button>
+    </Tooltip>
+    <Tooltip text="Variant options" placement="bottom" offset="-1.5rem">
+      <Button
+        class="variant-menu-btn icon-btn"
+        type="button"
+        aria-label="Variant options"
+        aria-haspopup="menu"
+        aria-expanded="false"
+      >
+        <DotsIcon width={20} height={20} aria-hidden="true" />
+      </Button>
+    </Tooltip>
+  </div>
+  {/* Empty on purpose: it holds the canvas layout until the real
+                  frame is mounted, and never navigates, so the back button
+                  keeps pointing at the project list. */}
+  <div class="variant-crop">
+    <iframe
+      title={variant.file}
+      sandbox="allow-scripts"
+      scrolling="no"
+      tabindex="-1"
+    />
+  </div>
+  <div class="variant-loading" aria-hidden="true">
+    <span />
+  </div>
+</div>
+
+<style>
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+  }
+  .icon-btn svg {
+    display: block;
+  }
+
+  /**
+   * Isolated, so the bar and the border keep their stacking inside the card
+   * and a card lying over another covers all of it, not just its frame.
+   */
+  .variant {
+    position: absolute;
+    isolation: isolate;
+    top: 0;
+    left: 0;
+    /** Sized by its content, never clamped to the stage box the script sets. */
+    inline-size: max-content;
+    background: var(--bg);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    /**
+     * Keeps each card's layout and paint to itself, so work in one card never
+     * spreads to the canvas. Not `strict`: the card is sized by its content.
+     */
+    contain: layout paint;
+  }
+  /**
+   * The border is laid over the frame instead of around it, and held at one
+   * screen pixel at any zoom: a border scaled below a pixel flickers in Chromium,
+   * and the frame's own edge pixels are hidden under it.
+   *
+   * An outline rather than an overlay element: Chromium lifted a card-sized
+   * overlay into a layer of its own whenever the canvas was one, a layer per
+   * card, and those ran the page out of memory for tiles.
+   */
+  .variant {
+    outline: calc(1px / var(--canvas-scale, 1)) solid var(--border);
+    outline-offset: calc(-1px / var(--canvas-scale, 1));
+  }
+  /**
+   * Only while the stepper is running. Tiles are placed with left/top, and
+   * easing that on every layout would turn the first paint into a scatter.
+   */
+  :global(.canvas-stage[data-stepping]) .variant {
+    transition:
+      left 140ms ease,
+      top 140ms ease;
+  }
+  /**
+   * Held near the top of the card rather than centred on it: a variant can be
+   * several screens tall, and its middle is usually off-screen.
+   */
+  .variant-loading {
+    position: absolute;
+    inset-block-start: 30rem;
+    inset-inline: 0;
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  /** Only while a variant is actually being fetched, never before or after. */
+  .variant[data-loaded="true"]:not([data-ready="true"]) .variant-loading {
+    opacity: 1;
+  }
+  .variant-loading span {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 3px solid var(--border-hover);
+    border-block-start-color: var(--text);
+    border-radius: 50%;
+    /** Cancels the canvas zoom, so the spinner reads the same at 13% and 100%. */
+    scale: calc(1 / var(--canvas-scale, 1));
+  }
+  /**
+   * Spins only while the variant loads: a hidden spinner left running on every
+   * tile made the browser restyle the whole canvas on each frame.
+   */
+  .variant[data-loaded="true"]:not([data-ready="true"]) .variant-loading span {
+    animation: variant-spin 700ms linear infinite;
+  }
+  @keyframes variant-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  /**
+   * Centred, not on a baseline: an icon-only button has no text to sit on, so
+   * its synthesised baseline is its bottom edge and every label beside it would
+   * ride high of the button's middle.
+   */
+  .variant-label {
+    padding: 0.875rem 1.25rem;
+    position: relative;
+    z-index: 1;
+    background: var(--bg-elev);
+    box-shadow: 0 calc(1px / var(--canvas-scale, 1)) 0 var(--border);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  /** The global ring would shrink with the canvas, so it is divided by the zoom. */
+  :global(.canvas-stage) :focus-visible {
+    outline-width: calc(2px / var(--canvas-scale, 1));
+    outline-offset: calc(2px / var(--canvas-scale, 1));
+  }
+  .variant-num {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .variant-name {
+    color: var(--text);
+  }
+  .variant-open,
+  .variant-menu-btn,
+  .variant-move {
+    padding: 0.25rem 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1;
+    background: var(--bg);
+    color: var(--text-muted);
+  }
+  .variant-move.flip svg {
+    transform: rotate(180deg);
+  }
+  .variant-move[disabled] {
+    opacity: 0.35;
+  }
+
+  /**
+   * The label doubles as the handle that reorders the variant, so it claims the
+   * pointer the canvas would otherwise use to pan.
+   */
+  .variant-label {
+    cursor: grab;
+  }
+  .variant-label button {
+    cursor: pointer;
+  }
+  .variant[data-dragging] {
+    opacity: 0.55;
+  }
+  .variant[data-dragging] .variant-label {
+    cursor: grabbing;
+  }
+  /** A frame would swallow the pointer the moment the drag crosses one. */
+  :global(.canvas-stage[data-reordering]) iframe,
+  :global(.canvas-stage[data-placing]) iframe {
+    pointer-events: none;
+  }
+  /** Nothing to step through when the tiles no longer sit in a sequence. */
+  :global(.canvas-stage[data-free]) .variant-move,
+  :global(.canvas-stage[data-free] .tooltip:has(> .variant-move)) {
+    display: none;
+  }
+  /**
+   * The bar stops being what a card is measured against: its buttons move to
+   * the menu, and the name is contained rather than only clipped, because
+   * `max-content` would otherwise still size the card to the whole name.
+   */
+  :global(.canvas-stage[data-no-buttons]) .variant-move,
+  :global(.canvas-stage[data-no-buttons]) .variant-open,
+  :global(.canvas-stage[data-no-buttons] .tooltip:has(> .variant-move)),
+  :global(.canvas-stage[data-no-buttons] .tooltip:has(> .variant-open)) {
+    display: none;
+  }
+  :global(.canvas-stage[data-no-buttons]) .variant-name {
+    display: block;
+    flex: 1 1 auto;
+    contain: inline-size;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /**
+   * Sits on the body rather than in the stage: `fixed` inside a transformed
+   * ancestor is positioned against that ancestor, so the ghost would travel
+   * with the canvas instead of with the pointer. Being outside the transform
+   * also keeps it the same size at any zoom.
+   */
+  /** Global: the single view drags its tabs with the same ghost. */
+  :global(.drag-ghost) {
+    display: flex;
+    flex-direction: column;
+    border: 2px dashed var(--border-hover);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    opacity: 0.85;
+  }
+  :global(.drag-ghost span) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 2px dashed var(--border-hover);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :global(.drag-ghost[data-label-only] span) {
+    border-bottom: 0;
+  }
+
+  /**
+   * The reading is the control: it says what you are looking at, and clicking
+   * it is how you change it. Always the same colour - it reports the size on
+   * the canvas right now, never where that size came from.
+   */
+  /**
+   * Room for the longest reading there could be, held from the first paint.
+   * The height arrives after the variant has been measured, and a label that
+   * grew then would widen the card and shove the whole row sideways. The
+   * reservation sits on the slot rather than on the button, so the button's
+   * own fill stops at its text instead of painting the room it is holding.
+   */
+  .variant-size-slot {
+    display: flex;
+    justify-content: flex-end;
+    margin-left: auto;
+    /** On top of the label's gap: the reading sits apart from the controls. */
+    margin-right: 0.5rem;
+    min-inline-size: 8rem;
+  }
+  .variant-size {
+    padding: 0.25rem 0.5rem;
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: hover) {
+    .variant-size:hover {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--text);
+    }
+  }
+  /**
+   * Centred, because the card is as wide as its label needs: a narrow variant
+   * would otherwise sit against the left edge with the slack on one side.
+   */
+  .variant iframe {
+    display: block;
+    margin-inline: auto;
+    width: var(--variant-width, 1440px);
+    height: 2200px;
+    border: 0;
+    /**
+     * The card's own colour, not white: Chromium stops drawing frames that are
+     * off screen, and one panned back into view shows this for a moment.
+     */
+    background: var(--bg);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+  .variant iframe[data-ready="true"] {
+    opacity: 1;
+  }
+  /**
+   * A cropped variant is scrolled from out here rather than from inside the
+   * frame: the frame takes no pointer on the canvas, so its own bar could be
+   * neither turned with the wheel nor dragged. The card widens by the bar so
+   * the frame keeps the width the variant asked for.
+   */
+  .variant-crop[data-crop] {
+    inline-size: calc(var(--variant-width, 1440px) + var(--scrollbar-w, 15px));
+    /** Its own width, so the card's spare room has to be split around it. */
+    margin-inline: auto;
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+  }
+  /**
+   * A fixed height with the bar turned off: the crop is a plain window onto the
+   * top of the page, so it takes no extra width and the wheel is left to the
+   * canvas wherever the pointer happens to be.
+   */
+  .variant-crop[data-crop][data-no-scroll] {
+    inline-size: var(--variant-width, 1440px);
+    overflow-y: hidden;
+  }
+  /** Holds the note layer, so the notes scroll with a cropped page. */
+  .variant-crop {
+    position: relative;
+  }
+  :global(.canvas-wrap[data-noting]) .variant-crop {
+    cursor: crosshair;
+  }
+  @media (max-width: 47.999rem) {
+    .variant-menu-btn {
+      order: -1;
+    }
+  }
+</style>

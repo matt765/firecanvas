@@ -1,0 +1,271 @@
+---
+import Pagination from "@/components/common/Pagination.astro";
+import ShareProjectDialog from "@/components/dialogs/ShareProjectDialog.astro";
+import HomeHero from "@/components/home/HomeHero.astro";
+import ProjectCard from "@/components/home/ProjectCard.astro";
+import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
+import Shell from "@/layouts/Shell.astro";
+import {
+  serverShotsEnabled,
+  THUMBNAIL_ENGINE_COOKIE,
+  thumbnailEngine,
+} from "@/utils/browser-shot";
+import { getProjectsWithCounts } from "@/utils/projects";
+import {
+  expectsPortrait,
+  isFreshThumb,
+  thumbFile,
+  thumbVersion,
+} from "@/utils/thumb-cache";
+
+/**
+ * Never kept by the browser: the back button would otherwise show the list as
+ * it was rendered, with old covers, until the watch stream noticed and reloaded
+ * the whole page - which flashed every card that shows a live frame.
+ */
+Astro.response.headers.set("Cache-Control", "no-store");
+
+/**
+ * A card shows a saved picture when there is one, and the variant itself in a
+ * frame when there is not - the page then draws the missing picture and posts
+ * it back, so the next visit is a file again.
+ *
+ * An external browser, when one is configured, only changes who draws: the page
+ * looks the same either way, and asks for the missing pictures in the
+ * background rather than leaving a card empty while one is rendered.
+ */
+const serverDraws = serverShotsEnabled(
+  thumbnailEngine(Astro.cookies.get(THUMBNAIL_ENGINE_COOKIE)?.value),
+);
+
+const projects = await Promise.all(
+  (await getProjectsWithCounts()).map(async (project) => {
+    const file = project.firstVariant
+      ? thumbFile(project.slug, project.firstVariant, project.firstVariantWidth)
+      : null;
+    return {
+      ...project,
+      coverStamp: thumbVersion(project.coverStamp, project.firstVariantWidth),
+      hasThumb: file
+        ? await isFreshThumb(
+            file,
+            project.coverStamp,
+            expectsPortrait(
+              project.firstVariantWidth,
+              project.firstVariantHeight,
+            ),
+          )
+        : false,
+    };
+  }),
+);
+
+const view =
+  Astro.cookies.get("firecanvas.projectView")?.value === "grid"
+    ? "grid"
+    : "list";
+---
+
+<Shell>
+  <HomeHero view={view} hasProjects={projects.length > 0} />
+
+  {projects.length === 0 ? (
+    <div class="empty">
+      <p>No projects yet. Start with a new one.</p>
+      <a href="#new-project" class="cta" data-new-project>
+        + New project
+      </a>
+    </div>
+  ) : (
+    <>
+      <ul
+        class="grid"
+        id="projects"
+        data-view={view}
+        data-server-thumbs={serverDraws ? "" : undefined}
+      >
+        {projects.map((p) => (
+          <ProjectCard project={p} />
+        ))}
+      </ul>
+      {/* The list arrives in the server's order, and the page script that
+          applies the saved sort and page runs only after the first paint.
+          This repeats `applySort` and `applyPage` from listing.ts and the
+          page sizes from home-context.ts before that paint, so a reload or
+          the way back shows no other order or row length. */}
+      <script is:inline>
+        (() => {
+          try {
+            const list = document.getElementById("projects");
+            const sort = document.getElementById("sort");
+            let mode = localStorage.getItem("firecanvas.projectSort");
+            let order = JSON.parse(
+              localStorage.getItem("firecanvas.projectOrder") || "[]",
+            );
+            if (!Array.isArray(order)) order = [];
+            let perRow = Number(
+              localStorage.getItem("firecanvas.projectCardsPerRow"),
+            );
+            if ([2, 3, 4, 5].indexOf(perRow) === -1) perRow = 4;
+            list.dataset.perRow = String(perRow);
+            const paginated =
+              localStorage.getItem("firecanvas.homePagination") !== "off";
+            /** F5 starts over; a reload made by the app stays on its page. */
+            const keepPlace = sessionStorage.getItem("firecanvas.keepPlace");
+            sessionStorage.removeItem("firecanvas.keepPlace");
+            const navigation = performance.getEntriesByType("navigation")[0];
+            if (navigation && navigation.type === "reload" && !keepPlace) {
+              history.replaceState(
+                Object.assign({}, history.state, { projectPage: 1 }),
+                "",
+              );
+            }
+            let page = Number((history.state || {}).projectPage) || 1;
+            if (sort && mode) sort.value = mode;
+            mode = sort ? sort.value : "recent";
+            const updated = (card) => Date.parse(card.dataset.updated) || 0;
+            const created = (card) =>
+              Date.parse(card.dataset.created) || updated(card);
+            const cards = Array.prototype.slice
+              .call(list.querySelectorAll(".project"))
+              .sort((a, b) => {
+                if (mode === "custom")
+                  return (
+                    order.indexOf(a.dataset.slug) -
+                    order.indexOf(b.dataset.slug)
+                  );
+                if (mode === "name")
+                  return a.dataset.name.localeCompare(
+                    b.dataset.name,
+                    undefined,
+                    { numeric: true, sensitivity: "base" },
+                  );
+                if (mode === "variants")
+                  return Number(b.dataset.count) - Number(a.dataset.count);
+                if (mode === "oldest") return created(a) - created(b);
+                return updated(b) - updated(a);
+              });
+            const fullPage = perRow % 2 === 0 ? 32 : 30;
+            const size = paginated ? fullPage : Math.max(cards.length, 1);
+            const pages = Math.max(1, Math.ceil(cards.length / size));
+            page = Math.min(Math.max(1, page), pages);
+            cards.forEach((card, index) => {
+              card.style.order = String(index);
+              card.hidden = index < (page - 1) * size || index >= page * size;
+            });
+          } catch (error) {
+            console.error(error);
+          }
+        })();
+      </script>
+      <Pagination />
+
+      <div role="status">
+        <p class="no-match" id="no-match" hidden>
+          No project matches that search.
+        </p>
+      </div>
+    </>
+  )}
+  <ShareProjectDialog />
+  <SettingsDrawer client:load />
+</Shell>
+
+<style>
+  :global(:root:not([data-bg-pattern]):not([data-home-pattern="off"])) {
+    background-image: radial-gradient(
+      circle,
+      var(--home-dot) 1px,
+      transparent 1px
+    );
+    background-size: 1.5rem 1.5rem;
+  }
+  :global(:root[data-bg-pattern="grid"]:not([data-home-pattern="off"])) {
+    background-image:
+      linear-gradient(var(--home-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--home-grid-line) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+  }
+
+  .empty {
+    text-align: center;
+    padding: var(--space-7) var(--space-5);
+    background: var(--bg-elev);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .empty p {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-5) 0;
+  }
+  .cta {
+    display: inline-block;
+    padding: var(--space-3) var(--space-5);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+  }
+  .cta:hover {
+    background: var(--accent-hover);
+    color: var(--accent-contrast);
+  }
+  .no-match {
+    color: var(--text-muted);
+    text-align: center;
+    padding: var(--space-6);
+  }
+
+  .grid {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--space-6);
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 34rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /** The saved row length is a ceiling: narrower windows still step down. */
+  @media (min-width: 56rem) {
+    .grid:not([data-per-row="2"]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 72rem) {
+    .grid:not([data-per-row="2"], [data-per-row="3"]) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .grid[data-per-row="5"] {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  /** A drag across a card would otherwise select the labels it crosses. */
+  .grid.dragging-on {
+    user-select: none;
+  }
+  @media (max-width: 767.98px) {
+    .grid:has(~ :global(.pagination[hidden])) {
+      margin-bottom: calc(var(--space-6) + var(--space-5));
+    }
+  }
+</style>
+
+<script>
+  import { initHomePage } from "@/scripts/home/home-page";
+
+  initHomePage();
+</script>
+
+<script>
+  import { startThumbnails } from "@/scripts/thumbnails/thumbnails";
+
+  startThumbnails();
+  /** Cards on a page turned to later draw their missing pictures then. */
+  document.addEventListener("firecanvas:thumbs-wanted", () =>
+    startThumbnails(),
+  );
+</script>

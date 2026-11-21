@@ -1,0 +1,504 @@
+---
+import CloseIcon from "@/assets/close.svg";
+import ExpandIcon from "@/assets/expand.svg";
+import Button from "@/components/common/Button.astro";
+import TextInput from "@/components/common/TextInput.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+import DesignSystemLook from "@/components/dialogs/DesignSystemLook.astro";
+import DesignSystemStage from "@/components/dialogs/DesignSystemStage.astro";
+import Modal from "@/components/dialogs/Modal.astro";
+import type { DesignSystemEntry } from "@/utils/design-systems";
+import type { ProjectDesign } from "@/utils/project-design";
+
+export interface Props {
+  slug: string;
+  systems: DesignSystemEntry[];
+  design: ProjectDesign;
+}
+
+const { slug, systems, design } = Astro.props;
+
+/** A colon cannot appear in a catalog id, so these two never collide with one. */
+const NONE = ":none";
+const OWN = ":own";
+const current =
+  design.kind === "catalog" ? design.id : design.kind === "own" ? OWN : NONE;
+const currentLabel =
+  design.kind === "own"
+    ? `Own DESIGN.md: ${design.name}`
+    : design.kind === "catalog"
+      ? (systems.find((entry) => entry.id === design.id)?.name ?? design.id)
+      : "No design system";
+const ownPreview =
+  design.kind === "own" && design.readable
+    ? `/design-system/project/${encodeURIComponent(slug)}/preview`
+    : "";
+---
+
+<Modal
+  id="ds-dialog"
+  class="ds-dialog"
+  aria-labelledby="ds-title"
+  data-slug={slug}
+  data-current={current}
+  data-own-name={design.kind === "own" ? design.name : undefined}
+>
+  <form class="ds-panel fc-modal-panel" id="ds-form" data-view="browse">
+    <div class="ds-browse" id="ds-browse">
+      <Tooltip text="Close" placement="bottom">
+        <Button
+          type="button"
+          class="fc-modal-close"
+          id="ds-close"
+          aria-label="Close"
+          data-modal-close
+        >
+          <CloseIcon width={18} height={18} aria-hidden="true" />
+        </Button>
+      </Tooltip>
+      <h2 class="ds-title" id="ds-title">
+        Design system
+      </h2>
+      <p class="ds-text">
+        The style is copied into the project as its DESIGN.md, and the agent
+        follows it whenever your prompt does not name a style of its own.
+      </p>
+      <button
+        type="button"
+        class="ds-current ds-grid-current"
+        title="Scroll to the style this project uses"
+      >
+        Current: <strong class="ds-current-name">{currentLabel}</strong>
+      </button>
+      {design.kind === "own" && (
+        <p class="ds-note" id="ds-own-note">
+          This project has its own DESIGN.md. Picking another style, or none,
+          deletes that file for good, after you confirm it.
+        </p>
+      )}
+
+      <div class="ds-filters">
+        <TextInput
+          type="search"
+          id="ds-search"
+          placeholder="Search styles…"
+          aria-label="Search styles"
+          maxlength="100"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div
+        class="ds-grid"
+        id="ds-grid"
+        role="radiogroup"
+        aria-label="Design systems"
+      >
+        <div class="ds-cell" data-key={NONE} data-name="no design system none">
+          <DesignSystemLook look={null} />
+          <span class="ds-cell-foot">
+            <button
+              type="button"
+              class="ds-tile"
+              data-key={NONE}
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+            >
+              No design system
+            </button>
+          </span>
+          <span class="ds-blurb">The agent decides the look.</span>
+        </div>
+
+        {design.kind === "own" && (
+          <div
+            class="ds-cell"
+            data-key={OWN}
+            data-name={`own ${design.name.toLowerCase()}`}
+            data-preview={ownPreview || undefined}
+          >
+            <DesignSystemLook look={design.look} />
+            <span class="ds-swatches" aria-hidden="true">
+              {design.palette.map((hex) => (
+                <span style={`background:${hex}`} />
+              ))}
+            </span>
+            <span class="ds-cell-foot">
+              <button
+                type="button"
+                class="ds-tile"
+                data-key={OWN}
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+              >
+                {`Own DESIGN.md: ${design.name}`}
+              </button>
+              {ownPreview && (
+                <button
+                  type="button"
+                  class="ds-show"
+                  title="Look at the project's DESIGN.md"
+                  aria-label="Look at the project's DESIGN.md"
+                >
+                  <ExpandIcon width={14} height={14} aria-hidden="true" />
+                </button>
+              )}
+            </span>
+            {design.blurb && <span class="ds-blurb">{design.blurb}</span>}
+          </div>
+        )}
+
+        {systems.map((entry) => (
+          <div
+            class="ds-cell"
+            data-key={entry.id}
+            data-name={entry.name.toLowerCase()}
+            data-preview={`/design-system/${entry.id}/preview`}
+          >
+            <DesignSystemLook look={entry.look} />
+            <span class="ds-swatches" aria-hidden="true">
+              {entry.palette.map((hex) => (
+                <span style={`background:${hex}`} />
+              ))}
+            </span>
+            <span class="ds-cell-foot">
+              <button
+                type="button"
+                class="ds-tile"
+                data-key={entry.id}
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                title={
+                  entry.description
+                    ? `${entry.name}: ${entry.description}`
+                    : entry.name
+                }
+              >
+                {entry.name}
+              </button>
+              <button
+                type="button"
+                class="ds-show"
+                title={`Look at ${entry.name}`}
+                aria-label={`Look at ${entry.name}`}
+              >
+                <ExpandIcon width={14} height={14} aria-hidden="true" />
+              </button>
+            </span>
+            {entry.blurb && <span class="ds-blurb">{entry.blurb}</span>}
+          </div>
+        ))}
+      </div>
+      <p class="ds-empty" id="ds-empty" hidden>
+        Nothing matches that.
+      </p>
+
+      <p class="ds-error" id="ds-error" role="alert"></p>
+
+      <div class="ds-actions">
+        <Button type="button" class="secondary" id="ds-full">
+          Full screen
+        </Button>
+        <Button type="button" class="primary" id="ds-done" data-modal-close>
+          Done
+        </Button>
+      </div>
+    </div>
+
+    <div class="ds-stage" id="ds-stage">
+      <DesignSystemStage />
+    </div>
+  </form>
+</Modal>
+
+<script>
+  import { initDesignSystemDialog } from "@/scripts/dialogs/design-system-dialog";
+
+  initDesignSystemDialog();
+</script>
+
+<style>
+  .ds-dialog {
+    inline-size: min(52rem, calc(100vw - var(--space-5) * 2));
+    /** Fixed, so a message or an empty result never resizes the box. */
+    block-size: min(42rem, calc(100svh - var(--space-6) * 2));
+    overflow: hidden;
+  }
+
+  .ds-panel {
+    position: relative;
+    block-size: 100%;
+    overflow: hidden;
+    font-size: 0.9375rem;
+  }
+
+  .ds-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .ds-grid-current {
+    align-self: flex-start;
+    max-inline-size: 100%;
+    overflow: hidden;
+    margin-block: calc(var(--space-2) * -1) 0;
+    padding: var(--space-1) var(--space-2);
+    margin-inline-start: calc(var(--space-2) * -1);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  .ds-grid-current strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .ds-grid-current:hover {
+      border-color: var(--border);
+    }
+  }
+
+  .ds-text,
+  .ds-note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .ds-note {
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text);
+  }
+
+  .ds-filters {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .ds-browse {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-4);
+    min-block-size: 0;
+  }
+
+  /**
+   * One style opens over the whole screen, above the chooser rather than in
+   * its place, so going back finds the grid exactly as it was left: the same
+   * scroll, the same search.
+   */
+  .ds-stage {
+    display: none;
+  }
+
+  .ds-panel[data-view="show"] .ds-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .ds-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: var(--space-2);
+    /** Takes whatever the fixed panel has left, and scrolls inside it. */
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    padding: var(--space-1);
+  }
+
+  /**
+   * The picture sits beside the button rather than inside it: a frame is
+   * interactive content, which an accessible button may not contain. The
+   * button is stretched over the whole cell instead, so the picture is still
+   * part of the target.
+   */
+  .ds-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .ds-cell[hidden] {
+    display: none;
+  }
+
+  /** The colours in the order the document names them, which puts the brand's own first. */
+  .ds-swatches {
+    display: flex;
+    block-size: 0.625rem;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--bg-hover);
+  }
+
+  .ds-swatches span {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /** The look in a line, cut to two so every cell keeps one height. */
+  .ds-blurb {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-block-size: 2.6em;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .ds-cell-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .ds-tile {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radius-md);
+  }
+
+  /**
+   * Stands above the button's own overlay, or the press never reaches it. The
+   * negative margin keeps its hit area from making the name row taller.
+   */
+  .ds-show {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    margin-block: -0.375rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .ds-show:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+    .ds-cell:hover {
+      border-color: var(--border-hover);
+    }
+  }
+
+  .ds-cell:has(.ds-tile[aria-checked="true"]) {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+  }
+
+  /** Picking is off while the project's own file holds; looking is not. */
+  .ds-cell:has(.ds-tile[disabled]) {
+    opacity: 0.55;
+  }
+
+  .ds-tile[disabled] {
+    cursor: default;
+  }
+
+  .ds-cell:has(.ds-tile:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .ds-empty {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .ds-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: 0.8125rem;
+  }
+
+  .ds-error:empty {
+    display: none;
+  }
+
+  .ds-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .ds-actions button {
+    padding: var(--space-3) var(--space-5);
+    min-block-size: 44px;
+  }
+
+  @media (max-width: 47.999rem) {
+    .ds-dialog {
+      inline-size: calc(100% - var(--space-3) * 2);
+      block-size: calc(100% - var(--space-3) * 2);
+      max-inline-size: none;
+      max-block-size: none;
+    }
+    .ds-panel {
+      padding: var(--space-4);
+    }
+    .ds-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

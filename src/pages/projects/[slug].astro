@@ -1,0 +1,333 @@
+---
+import CanvasToolbar from "@/components/canvas/CanvasToolbar.astro";
+import EmptyProject from "@/components/canvas/EmptyProject.astro";
+import FullSizeViewer from "@/components/canvas/FullSizeViewer.astro";
+import LayoutMenu from "@/components/canvas/LayoutMenu.astro";
+import NotePopover from "@/components/canvas/NotePopover.astro";
+import SingleView from "@/components/canvas/SingleView.astro";
+import VariantMenu from "@/components/canvas/VariantMenu.astro";
+import VariantTile from "@/components/canvas/VariantTile.astro";
+import WidthMenu from "@/components/canvas/WidthMenu.astro";
+import CodeViewDialog from "@/components/dialogs/CodeViewDialog.astro";
+import CommonWidthDialog from "@/components/dialogs/CommonWidthDialog.astro";
+import DesignSystemDialog from "@/components/dialogs/DesignSystemDialog.astro";
+import ShareProjectDialog from "@/components/dialogs/ShareProjectDialog.astro";
+import VariantShareDialog from "@/components/dialogs/VariantShareDialog.astro";
+import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
+import Shell from "@/layouts/Shell.astro";
+import { config, widthChoices } from "@/utils/config";
+import { listDesignSystems } from "@/utils/design-systems";
+import { readProjectDesign } from "@/utils/project-design";
+import {
+  getProjectMeta,
+  listVariants,
+  listVariantsWithMtime,
+  pageFullPath,
+  pagePath,
+  projectFullPath,
+  readPages,
+  registeredPages,
+  resolvePage,
+} from "@/utils/projects";
+
+const vhPx = config.canvas.referenceHeight / 100;
+const vwPx = config.canvas.referenceWidth / 100;
+
+const { slug } = Astro.params;
+if (!slug) {
+  return Astro.redirect("/");
+}
+
+const meta = await getProjectMeta(slug);
+if (!meta) {
+  return Astro.redirect("/?notfound");
+}
+
+const pages = readPages(meta);
+const page = await resolvePage(slug, Astro.url.searchParams.get("page"));
+if (page === null) {
+  return Astro.redirect(`/projects/${slug}?pagenotfound`);
+}
+if (page && !pages.enabled) {
+  return Astro.redirect(`/projects/${slug}`);
+}
+
+const variants = await listVariantsWithMtime(slug, page);
+/**
+ * Deleting the project removes every page with it, hidden ones included, so
+ * the button on an empty root page is offered only when no registered page
+ * holds a variant either.
+ */
+const totalVariants =
+  variants.length > 0
+    ? variants.length
+    : (
+        await Promise.all(
+          registeredPages(pages).map((dir) => listVariants(slug, dir)),
+        )
+      ).reduce((sum, list) => sum + list.length, 0);
+const canDeleteProject = page === "" && totalVariants === 0;
+/** An empty page of a project that is not empty as a whole: its actions act on the page. */
+const isEmptyPage = variants.length === 0 && !canDeleteProject;
+const variantBase = `/variant/${encodeURIComponent(slug)}/${page ? `${encodeURIComponent(page)}/` : ""}`;
+const pageTabs = [{ dir: "", name: pages.rootName }, ...pages.list];
+const designSystems = await listDesignSystems();
+const projectDesign = await readProjectDesign(slug);
+const refHeight = config.canvas.referenceHeight;
+
+/** Only the width is offered: the height stays free to grow with the content. */
+const widthPresets = widthChoices(config.variants.presets);
+const diskPath = pagePath(slug, page);
+const diskDir = pageFullPath(slug, page);
+const projectDir = projectFullPath(slug);
+const isCanvas = meta.layout === "canvas";
+const isMobile = meta.kind === "mobile";
+
+/**
+ * Where a project opens, every time. Written into the markup as well as handed
+ * to the script: set only by the script, the first painted frame would show the
+ * variants at full size for an instant before the canvas pulled back, and the
+ * project would appear to jump on the way in.
+ */
+const initialView = { scale: 0.25, x: 80, y: 80 };
+
+const projectData = JSON.stringify({
+  slug,
+  projectName: meta.name,
+  layout: meta.layout,
+  page,
+  pages,
+  pageDir: diskDir,
+  pageVariants: variants.length,
+  isMobile,
+  refHeight,
+  projectDir,
+  initialView,
+  vh: vhPx,
+  vw: vwPx,
+});
+---
+
+<Shell title={meta.name} fullBleed={true}>
+  <script>
+    import { initProjectPage } from "@/scripts/canvas/canvas-page";
+
+    initProjectPage();
+  </script>
+  <CanvasToolbar
+    meta={meta}
+    slug={slug}
+    page={page}
+    pageTabs={pageTabs}
+    pagesEnabled={pages.enabled}
+    variants={variants}
+    isCanvas={isCanvas}
+    projectData={projectData}
+    designActive={projectDesign.kind !== "none"}
+  />
+
+  <FullSizeViewer />
+
+  <DesignSystemDialog
+    slug={slug}
+    systems={designSystems}
+    design={projectDesign}
+  />
+  <CodeViewDialog />
+  <ShareProjectDialog />
+  <VariantShareDialog />
+
+  {variants.length === 0 ? (
+    <EmptyProject
+      isEmptyPage={isEmptyPage}
+      canDeleteProject={canDeleteProject}
+      diskPath={diskPath}
+      page={page}
+    />
+    <LayoutMenu pagesEnabled={pages.enabled} isCanvas={isCanvas} scope="pages" />
+  ) : isCanvas ? (
+    <>
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div
+          class="canvas-stage"
+          id="canvas-stage"
+          style={
+            `transform: translate(${initialView.x}px, ${initialView.y}px) ` +
+            `scale(${initialView.scale}); --canvas-scale: ${initialView.scale};`
+          }
+        >
+          {variants.map((variant, idx) => (
+            <VariantTile
+              variant={variant}
+              idx={idx}
+              isMobile={isMobile}
+              refHeight={refHeight}
+              variantBase={variantBase}
+            />
+          ))}
+        </div>
+      </div>
+      <VariantMenu />
+      <WidthMenu widthPresets={widthPresets} />
+      <LayoutMenu pagesEnabled={pages.enabled} isCanvas={isCanvas} />
+      <NotePopover />
+      <CommonWidthDialog presets={widthPresets} />
+    </>
+  ) : (
+    <>
+      <SingleView
+        variants={variants}
+        refHeight={refHeight}
+        variantBase={variantBase}
+      />
+      <WidthMenu widthPresets={widthPresets} />
+      <LayoutMenu
+        pagesEnabled={pages.enabled}
+        isCanvas={isCanvas}
+        scope="project"
+      />
+      <CommonWidthDialog presets={widthPresets} />
+    </>
+  )}
+  <SettingsDrawer client:load />
+</Shell>
+
+<style>
+  /**
+   * Clipped rather than hidden: a hidden box is still a scroll container, and
+   * a focus, a find or a variant's own scrollIntoView could scroll it, which
+   * every pan and zoom sum assumes never happens. `hidden` stays for a browser
+   * without `clip`, and transform.ts undoes such a scroll there.
+   */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+    background: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1px)
+      var(--canvas-bg);
+    background-size: 1.5rem 1.5rem;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  /** Its own block, so the build cannot fold the `hidden` fallback into it. */
+  @supports (overflow: clip) {
+    .canvas-wrap {
+      overflow: clip;
+    }
+  }
+  :global(:root[data-bg-pattern="grid"]) .canvas-wrap {
+    background:
+      linear-gradient(var(--canvas-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--canvas-grid-line) 1px, transparent 1px)
+        var(--canvas-bg);
+    background-size: 1.5rem 1.5rem;
+  }
+  :global(:root[data-bg-pattern="none"]) .canvas-wrap {
+    background: var(--canvas-bg);
+  }
+  .canvas-wrap.dragging {
+    cursor: grabbing;
+  }
+  /**
+   * A tile that jumps leaves the pointer behind, and the browser only notices
+   * on the next layout — so the button that was clicked keeps its hover for a
+   * moment, now somewhere else entirely. Muting transitions while that settles
+   * makes the leftover state vanish instead of fading out over its own 120ms,
+   * which is what reads as a flash at the new position.
+   */
+  .canvas-stage[data-shifting] :global(*) {
+    transition: none !important;
+  }
+  /**
+   * Every tile is placed by the script instead of by a flow layout. A grid
+   * column is shared down every row, so one phone-width variant would hollow
+   * out its column; wrapping has no holes but cannot be told to keep a fixed
+   * count per row, because it packs by pixels rather than by count. Placing
+   * them outright settles both, and is the only way tiles can overlap, which
+   * free placement needs.
+   *
+   * The spacing is held in pixels so the script and the stylesheet agree on it
+   * without resolving rem by hand.
+   */
+  .canvas-stage {
+    --canvas-gap: 100px;
+    --canvas-pad: 80px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+  /**
+   * Its own layer only while it is dragged (transform.ts). Chromium keeps such a
+   * layer as a bitmap at the scale it was made, so held through a zoom it grew
+   * past the memory for tiles and parts of the page went missing.
+   */
+  .canvas-stage[data-panning] {
+    will-change: transform;
+  }
+  /** Hidden until the script places the tiles, which would otherwise paint stacked in the corner. */
+  .canvas-stage:not([data-laid-out]) {
+    visibility: hidden;
+  }
+  /**
+   * The global ring would shrink with the canvas. On a pin the zoom is already
+   * cancelled, so only the rest is divided by it.
+   */
+  .canvas-stage :focus-visible {
+    outline-width: calc(2px / var(--canvas-scale, 1));
+    outline-offset: calc(2px / var(--canvas-scale, 1));
+  }
+  .canvas-stage .note-pin:focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+  /** Laid over the frame exactly: centred and as wide as the frame itself. */
+  .note-layer {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: var(--variant-width, 1440px);
+    block-size: 0;
+    pointer-events: none;
+  }
+  /** Cancels the canvas zoom like the spinner, so a note stays readable. */
+  .note-pin {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: 2px solid var(--bg-elev);
+    border-radius: 50%;
+    box-shadow: 0 0.25rem 0.75rem var(--shadow-canvas);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: auto;
+    translate: -50% -50%;
+    scale: calc(1 / var(--canvas-scale, 1));
+  }
+  @media (hover: hover) {
+    .note-pin:hover {
+      background: var(--accent-hover);
+      border-color: var(--bg-elev);
+    }
+  }
+  .note-pin[data-done] {
+    background: var(--ok);
+    opacity: 0.55;
+  }
+  .note-pin[data-pending] {
+    background: var(--accent-strong);
+  }
+  .note-pin :global(svg) {
+    display: block;
+  }
+</style>

@@ -1,0 +1,502 @@
+---
+import "@/styles/globals.css";
+
+import { Font } from "astro:assets";
+
+import CloseIcon from "@/assets/close.svg";
+import MarkIcon from "@/assets/mark.svg";
+import MoonIcon from "@/assets/moon.svg";
+import PlusIcon from "@/assets/plus.svg";
+import SunIcon from "@/assets/sun.svg";
+import Button from "@/components/common/Button.astro";
+import Toast from "@/components/common/Toast.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+import Modal from "@/components/dialogs/Modal.astro";
+import NewProjectForm from "@/components/dialogs/NewProjectForm.astro";
+import PromptDialog from "@/components/dialogs/PromptDialog.astro";
+import {
+  findBrowser,
+  THUMBNAIL_ENGINE_COOKIE,
+  thumbnailEngine,
+} from "@/utils/browser-shot";
+
+export interface Props {
+  title?: string;
+  fullBleed?: boolean;
+}
+
+const { title, fullBleed = false } = Astro.props;
+const engine = thumbnailEngine(
+  Astro.cookies.get(THUMBNAIL_ENGINE_COOKIE)?.value,
+);
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-thumbnail-engine={engine}
+  data-chromium-found={
+    engine === "installed-chromium" ? String(findBrowser() !== null) : undefined
+  }
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#151619" />
+    <title>{title ? `${title} | FireCanvas` : "FireCanvas"}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-outfit" preload />
+    <Font cssVariable="--font-dm-sans" preload />
+    <script is:inline>
+      // Dark is the default; only a light choice, or a light system under the
+      // system choice, is stamped.
+      (() => {
+        try {
+          const theme = localStorage.getItem("firecanvas.theme");
+          if (
+            theme === "light" ||
+            (theme === "system" &&
+              matchMedia("(prefers-color-scheme: light)").matches)
+          ) {
+            document.documentElement.dataset.theme = "light";
+          }
+          const bgPattern = localStorage.getItem("firecanvas.bgPattern");
+          if (bgPattern === "grid" || bgPattern === "none") {
+            document.documentElement.dataset.bgPattern = bgPattern;
+          }
+          if (localStorage.getItem("firecanvas.homePattern") === "off") {
+            document.documentElement.dataset.homePattern = "off";
+          }
+          if (localStorage.getItem("firecanvas.font") === "alternative") {
+            document.documentElement.dataset.font = "alternative";
+          }
+        } catch (error) {
+          console.error(error);
+        }
+
+        // A meta tag cannot read a token: these are --bg-elev of each theme.
+        const root = document.documentElement;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const paintThemeColor = () => {
+          themeColor.content =
+            root.dataset.theme === "light" ? "#ffffff" : "#151619";
+        };
+        paintThemeColor();
+        new MutationObserver(paintThemeColor).observe(root, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+      })();
+    </script>
+  </head>
+  <body data-full-bleed={fullBleed}>
+    <header class="shell-header">
+      <a href="/" class="shell-brand">
+        <MarkIcon width={28} height={28} aria-hidden="true" />
+        FireCanvas
+      </a>
+      <nav class="shell-nav">
+        <div class="theme-switches">
+          {/*
+            <button
+              class="tt-square tt-swap"
+              type="button"
+              data-theme-toggle
+              title="Switch to light theme"
+            >
+              <SunIcon class="i-sun" width={18} height={18} aria-hidden="true" />
+              <MoonIcon
+                class="i-moon"
+                width={18}
+                height={18}
+                aria-hidden="true"
+              />
+              <span class="sr-only">Switch theme</span>
+            </button>
+            */}
+
+          <Tooltip text="Switch to light theme" placement="bottom">
+            <Button class="tt-seg" type="button" data-theme-toggle>
+              <span class="tt-seg-pill" aria-hidden="true"></span>
+              <span class="tt-seg-cell" data-cell="light" aria-hidden="true">
+                <SunIcon width={16} height={16} />
+              </span>
+              <span class="tt-seg-cell" data-cell="dark" aria-hidden="true">
+                <MoonIcon width={16} height={16} />
+              </span>
+              <span class="sr-only">Switch theme</span>
+            </Button>
+          </Tooltip>
+        </div>
+        <a href="#new-project" id="new-project-link" data-new-project>
+          <PlusIcon width={18} height={18} aria-hidden="true" />
+          <span class="new-project-label">New Project</span>
+        </a>
+      </nav>
+    </header>
+    <noscript>
+      <p class="shell-noscript">
+        FireCanvas needs JavaScript to show the canvas.
+      </p>
+    </noscript>
+    <main class="shell-main" data-full-bleed={fullBleed}>
+      <slot />
+    </main>
+
+    <Modal
+      id="new-dialog"
+      class="new-dialog"
+      aria-labelledby="new-dialog-title"
+    >
+      <div class="new-dialog-panel">
+        <Tooltip text="Close" placement="bottom">
+          <Button type="button" class="fc-modal-close" data-modal-close>
+            <CloseIcon width={18} height={18} aria-hidden="true" />
+            <span class="sr-only">Close</span>
+          </Button>
+        </Tooltip>
+        <NewProjectForm title="New project" titleId="new-dialog-title" />
+      </div>
+    </Modal>
+
+    <PromptDialog />
+    <Toast />
+
+    <script>
+      import { initCheckboxEnter } from "@/scripts/shell/checkbox-enter";
+      import { initHistoryLinks } from "@/scripts/shell/history-links";
+      import { initNewProjectDialog } from "@/scripts/shell/new-project-dialog";
+      import { initSelectEnter } from "@/scripts/shell/select-enter";
+      import {
+        initSystemTheme,
+        initThemeToggle,
+      } from "@/scripts/shell/theme-toggle";
+      import {
+        initKeyboardFocus,
+        initTooltipDismiss,
+      } from "@/scripts/shell/tooltips";
+
+      initSystemTheme();
+      initHistoryLinks();
+      initThemeToggle();
+      initTooltipDismiss();
+      initKeyboardFocus();
+      initSelectEnter();
+      initCheckboxEnter();
+      initNewProjectDialog();
+    </script>
+    <style>
+      body {
+        display: flex;
+        flex-direction: column;
+        min-block-size: 100vh;
+        min-block-size: 100svh;
+      }
+
+      .shell-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        gap: var(--space-3);
+        /**
+         * The bar is a fixed height so the size of a nav control never moves
+         * it. The notch inset is added on top of that height rather than
+         * eating into it, which would squeeze the row on a Dynamic Island.
+         */
+        block-size: calc(3.5rem + env(safe-area-inset-top, 0px));
+        padding: 0 var(--space-5);
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-left: max(var(--space-5), env(safe-area-inset-left));
+        padding-right: max(var(--space-5), env(safe-area-inset-right));
+        background: var(--bg-elev);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .shell-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-weight: 700;
+        font-size: 1.125rem;
+        white-space: nowrap;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+
+      .shell-brand svg {
+        flex: none;
+        color: var(--accent);
+      }
+
+      .shell-nav {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--space-3) + 0.5rem);
+      }
+
+      .shell-nav a {
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        font-size: 0.875rem;
+        gap: var(--space-2);
+        block-size: 2.4rem;
+        color: var(--accent);
+        padding: var(--space-1) var(--space-3);
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        transition:
+          background 120ms ease,
+          color 120ms ease;
+      }
+
+      .shell-nav a svg {
+        transform: translateY(-0.05rem);
+      }
+
+      /** The roomy desktop spacing overflows a 320px header, so it starts at md. */
+      @media (min-width: 48rem) {
+        .shell-brand {
+          margin-inline-start: 0.25rem;
+        }
+        .shell-nav a {
+          padding-inline: calc(var(--space-3) - 0.05rem)
+            calc(var(--space-3) + 0.55rem);
+        }
+      }
+
+      @media (max-width: 479.98px) {
+        .shell-nav {
+          gap: var(--space-3);
+        }
+        .shell-nav a {
+          position: relative;
+          justify-content: center;
+          inline-size: 2.5rem;
+          block-size: 2.5rem;
+          padding: 0;
+        }
+        .new-project-label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+      }
+
+      @media (max-width: 767.98px) {
+        .tt-seg::after {
+          content: "";
+          position: absolute;
+          inset: -5px -2px;
+        }
+      }
+
+      @media (min-width: 22.5rem) and (max-width: 63.999rem) {
+        :global(body:has(.settings-trigger)) .shell-nav {
+          margin-inline-end: calc(2.5rem + var(--space-2));
+        }
+      }
+
+      @media (hover: hover) {
+        .shell-nav a:hover {
+          background: var(--bg-hover);
+          color: var(--accent);
+        }
+      }
+
+      .theme-switches {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      /** The global theme-switch transition freeze would snap the icons mid-swap. */
+      :root.theme-switching .tt-seg-pill,
+      :root.theme-switching .tt-swap svg {
+        transition:
+          opacity 180ms ease,
+          transform 200ms ease !important;
+      }
+
+      .tt-swap {
+        display: grid;
+        place-items: center;
+      }
+
+      .tt-swap svg {
+        grid-area: 1 / 1;
+        display: block;
+        transition:
+          opacity 180ms ease,
+          transform 200ms ease;
+      }
+
+      .tt-swap .i-sun {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.5);
+      }
+
+      :root[data-theme="light"] .tt-swap .i-sun {
+        opacity: 1;
+        transform: none;
+      }
+
+      :root[data-theme="light"] .tt-swap .i-moon {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.5);
+      }
+
+      .tt-square {
+        padding: 0;
+        inline-size: 34px;
+        block-size: 34px;
+        border-radius: var(--radius-md);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        transition:
+          color 160ms ease,
+          border-color 160ms ease;
+      }
+
+      .tt-seg {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+      }
+
+      .tt-seg-pill {
+        position: absolute;
+        left: 2px;
+        top: 2px;
+        inline-size: 30px;
+        block-size: 26px;
+        border-radius: 999px;
+        background: var(--accent);
+        transform: translateX(30px);
+        transition: transform 200ms ease;
+      }
+
+      :root[data-theme="light"] .tt-seg-pill {
+        transform: translateX(0);
+      }
+
+      .tt-seg-cell {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        inline-size: 30px;
+        block-size: 26px;
+        color: var(--text-muted);
+      }
+
+      .tt-seg-cell[data-cell="dark"] {
+        color: var(--accent-contrast);
+      }
+
+      :root[data-theme="light"] .tt-seg-cell[data-cell="dark"] {
+        color: var(--text-muted);
+      }
+
+      :root[data-theme="light"] .tt-seg-cell[data-cell="light"] {
+        color: var(--accent-contrast);
+      }
+
+      .tt-square:active,
+      .tt-seg:active {
+        background: var(--bg);
+      }
+
+      @media (hover: hover) {
+        .tt-square:hover {
+          background: var(--bg);
+          border-color: var(--border-hover);
+          color: var(--text);
+        }
+
+        .tt-seg:hover {
+          border-color: var(--border-hover);
+        }
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .shell-noscript {
+        margin: 0;
+        padding: var(--space-3) var(--space-5);
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
+      .shell-main {
+        padding: var(--space-7) 0 var(--space-6);
+        padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      @media (max-width: 1600px) {
+        .shell-main {
+          max-width: 1120px;
+        }
+      }
+
+      /** Below the last step the shell fills the window and takes gutters back. */
+      @media (max-width: 1200px) {
+        .shell-main {
+          max-width: 100%;
+          padding-left: max(var(--space-5), env(safe-area-inset-left));
+          padding-right: max(var(--space-5), env(safe-area-inset-right));
+        }
+      }
+
+      .shell-main[data-full-bleed="true"] {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-block-size: 0;
+        padding: 0;
+        max-width: none;
+        margin: 0;
+      }
+
+      .new-dialog {
+        inline-size: min(33.75rem, calc(100vw - var(--space-5) * 2));
+        max-block-size: calc(100svh - var(--space-6) * 2);
+        overflow: auto;
+      }
+
+      .new-dialog-panel {
+        position: relative;
+      }
+    </style>
+  </body>
+</html>

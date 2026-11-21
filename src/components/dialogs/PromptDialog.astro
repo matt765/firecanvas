@@ -1,0 +1,209 @@
+---
+import CloseIcon from "@/assets/close.svg";
+import Button from "@/components/common/Button.astro";
+import Select from "@/components/common/Select.astro";
+import TextInput from "@/components/common/TextInput.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+import Modal from "@/components/dialogs/Modal.astro";
+---
+
+<Modal
+  id="fc-dialog"
+  class="fc-dialog"
+  aria-labelledby="fc-dialog-title"
+  dismissible={false}
+>
+  <form class="panel fc-modal-panel" id="fc-dialog-form">
+    <Tooltip text="Close" placement="bottom">
+      <Button
+        type="button"
+        class="fc-modal-close"
+        id="fc-dialog-close"
+        aria-label="Close"
+      >
+        <CloseIcon width={18} height={18} aria-hidden="true" />
+      </Button>
+    </Tooltip>
+    <h2 class="title" id="fc-dialog-title"></h2>
+    <p class="text" id="fc-dialog-text"></p>
+    <div class="field" id="fc-dialog-field">
+      <label for="fc-dialog-input" id="fc-dialog-label"></label>
+      <Select id="fc-dialog-select" aria-describedby="fc-dialog-error" hidden />
+      <div class="input-wrap" id="fc-dialog-input-wrap">
+        <TextInput
+          type="text"
+          id="fc-dialog-input"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="96"
+          aria-describedby="fc-dialog-error"
+        />
+        <span class="suffix" id="fc-dialog-suffix"></span>
+      </div>
+    </div>
+    <p class="error" id="fc-dialog-error" role="alert"></p>
+    <div class="actions">
+      <Button type="button" class="secondary" id="fc-dialog-cancel">
+        Cancel
+      </Button>
+      <Button type="submit" class="primary" id="fc-dialog-confirm">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="fc-dialog-confirm-label">OK</span>
+      </Button>
+    </div>
+  </form>
+</Modal>
+
+<script>
+  import { initPromptDialog } from "@/scripts/dialogs/prompt-dialog";
+
+  initPromptDialog();
+</script>
+
+<style>
+  .fc-dialog {
+    inline-size: min(28rem, calc(100vw - var(--space-5) * 2));
+  }
+
+  .panel {
+    position: relative;
+    gap: var(--space-4);
+    font-size: 0.9375rem;
+  }
+
+  .title {
+    margin: 0;
+    padding-inline-end: var(--space-5);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .text {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    white-space: pre-line;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field[hidden] {
+    display: none;
+  }
+
+  .field label {
+    margin-bottom: var(--space-2);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  /** The extension is not editable, so it sits beside the field, not in it. */
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .input-wrap[hidden] {
+    display: none;
+  }
+
+  .input-wrap input {
+    padding: var(--space-3) var(--space-4);
+    font-size: 1rem;
+  }
+
+  /** The end padding is left to the select, which keeps room for its chevron there. */
+  .field {
+    --select-pad: var(--space-4);
+  }
+
+  .field select {
+    padding-block: var(--space-3);
+    padding-inline-start: var(--space-4);
+    font-size: 1rem;
+  }
+
+  .suffix {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .error {
+    margin: 0;
+    color: var(--danger);
+    font-size: 0.8125rem;
+  }
+
+  .error:empty {
+    display: none;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .actions button {
+    padding: var(--space-3) var(--space-5);
+    min-block-size: 44px;
+    font-size: 0.9375rem;
+  }
+
+  .actions button[disabled],
+  .actions button[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  /**
+   * The spinner and the label share one cell, so the button keeps the size
+   * of its label whichever of the two shows. The label only turns
+   * transparent, so the button keeps its name for a screen reader.
+   */
+  #fc-dialog-confirm {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  #fc-dialog-confirm > * {
+    grid-area: 1 / 1;
+  }
+
+  #fc-dialog-confirm[data-busy] #fc-dialog-confirm-label {
+    color: transparent;
+  }
+
+  /**
+   * The work behind a confirm can take a while - a picture of a whole project
+   * runs a browser of its own - so the button says so rather than just going
+   * flat and leaving the wait unexplained.
+   */
+  .spinner {
+    visibility: hidden;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: 2px solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: 50%;
+    animation: fc-dialog-spin 700ms linear infinite;
+  }
+
+  #fc-dialog-confirm[data-busy] .spinner {
+    visibility: visible;
+  }
+
+  @keyframes fc-dialog-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+</style>

@@ -1,0 +1,9 @@
+dist/
+node_modules/
+.astro/
+coverage/
+package-lock.json
+projects/
+
+# Redistributed unchanged from upstream; formatting them would be a local edit.
+design-systems/

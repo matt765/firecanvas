@@ -1,0 +1,355 @@
+---
+import MinusIcon from "@/assets/minus.svg";
+import PlusIcon from "@/assets/plus.svg";
+import Button from "@/components/common/Button.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+
+export interface Props {
+  pagesEnabled: boolean;
+  isCanvas: boolean;
+  /** `project` leaves what only the canvas means; `pages` is all an empty project needs. */
+  scope?: "canvas" | "project" | "pages";
+}
+
+const { pagesEnabled, isCanvas, scope = "canvas" } = Astro.props;
+---
+
+<div id="view-menu" popover="auto" class="variant-menu view-menu">
+  <label class="view-row">
+    <span>Enable pages</span>
+    <input id="view-pages" type="checkbox" checked={pagesEnabled} />
+  </label>
+  {scope === "canvas" && (
+    <>
+      <div class="view-row">
+        <label for="view-per-row">Variants per row</label>
+        <span class="stepper">
+          <button
+            type="button"
+            class="stepper-btn"
+            id="per-row-down"
+            aria-label="Fewer per row"
+          >
+            <MinusIcon width={12} height={12} aria-hidden="true" />
+          </button>
+          <input
+            id="view-per-row"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="2"
+          />
+          <button
+            type="button"
+            class="stepper-btn"
+            id="per-row-up"
+            aria-label="More per row"
+          >
+            <PlusIcon width={12} height={12} aria-hidden="true" />
+          </button>
+        </span>
+      </div>
+      <label class="view-row">
+        <span>All in one row</span>
+        <input id="view-one-row" type="checkbox" />
+      </label>
+      <Tooltip
+        text="This option allows user to drag & drop variants anywhere on the screen instead of keeping them in the grid. Reordering variants is disabled when this is active."
+        placement="top"
+        delay="500ms"
+      >
+        <label class="view-row">
+          <span>Free placement</span>
+          <input id="view-free" type="checkbox" />
+        </label>
+      </Tooltip>
+      <label class="view-row">
+        <span>Fixed height</span>
+        <input id="view-fixed-height" type="checkbox" />
+      </label>
+      <div class="view-row" id="view-height-row" hidden>
+        <label for="view-height">Height in px</label>
+        <span class="stepper">
+          <input
+            id="view-height"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="5"
+          />
+          <span class="stepper-unit">px</span>
+        </span>
+      </div>
+      <Tooltip
+        text={
+          "Fixed height crops every variant to the height you set.\nOff, the crop is a plain window and the wheel zooms the canvas anywhere.\nOn, a cropped variant gets its own bar and the wheel scrolls it instead."
+        }
+        placement="top"
+        delay="500ms"
+      >
+        <label class="view-row">
+          <span>Scrollbar on fixed height</span>
+          <input id="view-crop-scroll" type="checkbox" />
+        </label>
+      </Tooltip>
+    </>
+  )}
+  <Button type="button" id="view-layout">
+    {isCanvas ? "Switch to single view" : "Switch to canvas"}
+  </Button>
+  {scope !== "pages" && (
+    <>
+      <Button type="button" id="view-common-width">
+        Set common width
+      </Button>
+      <Button type="button" id="view-share">
+        Export
+      </Button>
+    </>
+  )}
+  {scope === "canvas" && (
+    <Button type="button" id="view-reset">
+      Reset all settings
+    </Button>
+  )}
+</div>
+
+<style>
+  /**
+   * The menu paints in the top layer, so it escapes the canvas transform and
+   * reads at full size whatever the zoom. Its box is placed against the button
+   * by hand; the width is pinned here to keep that maths simple.
+   */
+  .variant-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: 12rem;
+    padding: var(--space-1);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 0.75rem 1.75rem var(--shadow-canvas);
+    color: var(--text);
+  }
+  .variant-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+  .variant-menu a,
+  .variant-menu button {
+    inline-size: 100%;
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.8125rem;
+    text-align: left;
+    color: var(--text);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+  .variant-menu .danger {
+    color: var(--danger);
+  }
+  .variant-menu button[disabled] {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .variant-menu a:hover,
+    .variant-menu button:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+      border-color: transparent;
+    }
+    .variant-menu .danger:hover {
+      color: var(--danger);
+      background: var(--bg-hover);
+    }
+  }
+  .view-menu {
+    --view-row-h: 2.625rem;
+    inline-size: 15rem;
+    /**
+     * No padding above the first row or below the last: every entry fills the
+     * menu edge to edge, so a hover leaves no strip of background behind it.
+     */
+    padding: 0 var(--space-3);
+    /**
+     * A popover is handed `overflow: auto` by the browser itself, which cuts
+     * the tooltip off at the menu's edge. This menu is short enough that it
+     * never needed a bar of its own, so the box is opened up instead.
+     */
+    overflow: visible;
+  }
+  /**
+   * Every entry is one row of the same height, settings and actions alike, so
+   * the rhythm comes from the rows rather than from a gap between them.
+   */
+  .view-menu:popover-open {
+    gap: 0;
+  }
+  /** Flush at the top, so the first row's fill follows the menu's own corner. */
+  .view-menu > :first-child {
+    border-start-start-radius: calc(var(--radius-md) - 1px);
+    border-start-end-radius: calc(var(--radius-md) - 1px);
+  }
+  .view-menu > :last-child {
+    border-end-start-radius: calc(var(--radius-md) - 1px);
+    border-end-end-radius: calc(var(--radius-md) - 1px);
+  }
+  /**
+   * Pulled out to the menu's edges like the actions below, so the hover fill
+   * is one shape for every entry instead of stopping at the padding.
+   */
+  .view-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: var(--view-row-h);
+    margin-inline: calc(var(--space-3) * -1);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .view-row:not(:has(input:disabled)):hover {
+      background: var(--bg-hover);
+    }
+  }
+  /**
+   * A plain text field with steppers of its own. The native number spinner
+   * sits hard against the value and no engine offers a reliable hook to space
+   * it, so the control is rebuilt rather than fought with.
+   */
+  .stepper {
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .view-menu .stepper-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .view-menu .stepper-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+  }
+  .stepper input {
+    inline-size: 2rem;
+    padding: 0.2rem 0;
+    background: none;
+    color: var(--text);
+    border: 0;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .stepper #view-height {
+    inline-size: 3.5rem;
+    padding-inline-end: 0.25rem;
+    text-align: end;
+  }
+  .stepper-unit {
+    padding-inline-end: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
+  .view-row[hidden],
+  .view-menu > :global(.tooltip[hidden]) {
+    display: none;
+  }
+  /**
+   * A focused field rings the whole stepper over its border: a ring of the
+   * field's own would sit inside that border and read as a second one.
+   */
+  .stepper:has(input:focus-visible),
+  .view-menu .stepper-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .stepper input:focus-visible {
+    outline: none;
+  }
+  .view-row input[type="checkbox"] {
+    inline-size: 1rem;
+    block-size: 1rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .view-row:has(input:disabled) {
+    opacity: 0.45;
+    cursor: default;
+  }
+  /**
+   * A row explained by a tooltip still has to fill the menu like the rest. The
+   * wrapper is a component of its own, so this page's scope stops at its root
+   * and the rule has to reach past it by hand.
+   */
+  .view-menu > :global(.tooltip) {
+    display: flex;
+    inline-size: 100%;
+  }
+  .view-menu > :global(.tooltip) > .view-row {
+    flex: 1;
+  }
+  /**
+   * An action rather than a setting, so it reads as a menu item: the fill
+   * spans the popover while the label stays in line with the rows above it.
+   */
+  .view-menu #view-layout,
+  .view-menu #view-common-width,
+  .view-menu #view-share {
+    display: flex;
+    align-items: center;
+    inline-size: auto;
+    min-block-size: var(--view-row-h);
+    margin-inline: calc(var(--space-3) * -1);
+    padding: 0 var(--space-3);
+  }
+  /**
+   * Pulled out to the menu's edges, bottom one included: left inside the
+   * padding it would sit above a strip of empty menu. The rule above it then
+   * spans the whole popover, and its own label still lines up with the rows.
+   */
+  .view-menu #view-reset {
+    display: flex;
+    align-items: center;
+    inline-size: auto;
+    min-block-size: var(--view-row-h);
+    margin-inline: calc(var(--space-3) * -1);
+    padding: 0 var(--space-3);
+    border-block-start: 1px solid var(--border);
+    /** Trimmed by the border it sits against, so the fill keeps the corner. */
+    border-radius: 0 0 calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px);
+  }
+  .variant-menu {
+    max-block-size: calc(100dvh - 12px);
+  }
+  @media (max-height: 30rem) {
+    .view-menu {
+      overflow-y: auto;
+    }
+  }
+  @media (max-width: 63.999rem), (pointer: coarse) {
+    .variant-menu a,
+    .variant-menu button {
+      padding-block: 0.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+import "@/styles/common/tooltip.css";
+
+export interface Props {
+  text: string;
+  placement?: "top" | "bottom";
+  offset?: string;
+  /** Hover has to be held this long before the bubble appears. */
+  delay?: string;
+}
+
+const { text, placement = "top", offset = "0rem", delay = "0ms" } = Astro.props;
+---
+
+<span
+  class="tooltip"
+  data-placement={placement}
+  style={`--tooltip-offset: ${offset}; --tooltip-delay: ${delay}`}
+>
+  <slot />
+  <span class="bubble" aria-hidden="true">
+    {text}
+  </span>
+</span>

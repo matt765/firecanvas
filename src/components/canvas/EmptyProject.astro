@@ -1,0 +1,242 @@
+---
+import CheckIcon from "@/assets/check.svg";
+import CopyIcon from "@/assets/copy.svg";
+import PaletteIcon from "@/assets/palette.svg";
+import PencilIcon from "@/assets/pencil.svg";
+import TrashIcon from "@/assets/trash.svg";
+import Button from "@/components/common/Button.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+
+export interface Props {
+  isEmptyPage: boolean;
+  canDeleteProject: boolean;
+  diskPath: string;
+  page: string;
+}
+
+const { isEmptyPage, canDeleteProject, diskPath, page } = Astro.props;
+const EMPTY_PAGE_HINT =
+  "This is an empty page. Ask your coding agent to generate variants into:";
+---
+
+<div class="hint">
+  <p>
+    {isEmptyPage
+      ? EMPTY_PAGE_HINT
+      : "No variants yet. Ask your coding agent to generate variants into:"}
+  </p>
+  <div class="hint-path">
+    <code>{diskPath}</code>
+    <Tooltip text="Copy path" placement="bottom" offset="-1rem">
+      <Button
+        id="copy-path"
+        class="copy-btn"
+        type="button"
+        aria-label="Copy path"
+        data-path={diskPath}
+      >
+        <CopyIcon class="copy-idle" width={16} height={16} aria-hidden="true" />
+        <CheckIcon
+          class="copy-done"
+          width={16}
+          height={16}
+          aria-hidden="true"
+        />
+      </Button>
+    </Tooltip>
+  </div>
+  <p class="hint-detail">
+    They appear here on their own: the folder is watched.
+  </p>
+  <div class="hint-actions">
+    {isEmptyPage && (
+      <>
+        <Tooltip text="Rename page" placement="bottom" offset="-1rem">
+          <Button
+            class="icon-btn"
+            type="button"
+            aria-label="Rename page"
+            data-page-action="rename"
+          >
+            <PencilIcon width={18} height={18} aria-hidden="true" />
+          </Button>
+        </Tooltip>
+        <Tooltip text="Design system" placement="bottom" offset="-1rem">
+          <Button
+            class="icon-btn js-design-system"
+            type="button"
+            aria-label="Design system"
+          >
+            <PaletteIcon width={18} height={18} aria-hidden="true" />
+          </Button>
+        </Tooltip>
+        {page && (
+          <Tooltip text="Delete page" placement="bottom" offset="-1rem">
+            <Button
+              class="icon-btn"
+              type="button"
+              aria-label="Delete page"
+              data-page-action="remove"
+            >
+              <TrashIcon width={18} height={18} aria-hidden="true" />
+            </Button>
+          </Tooltip>
+        )}
+      </>
+    )}
+    {!isEmptyPage && (
+      <>
+        <Tooltip text="Rename project" placement="bottom" offset="-1rem">
+          <Button
+            id="rename-project"
+            class="icon-btn"
+            type="button"
+            aria-label="Rename project"
+          >
+            <PencilIcon width={18} height={18} aria-hidden="true" />
+          </Button>
+        </Tooltip>
+        <Tooltip text="Design system" placement="bottom" offset="-1rem">
+          <Button
+            class="icon-btn js-design-system"
+            type="button"
+            aria-label="Design system"
+          >
+            <PaletteIcon width={18} height={18} aria-hidden="true" />
+          </Button>
+        </Tooltip>
+      </>
+    )}
+    {canDeleteProject && (
+      <Tooltip text="Delete project" placement="bottom" offset="-1rem">
+        <Button
+          id="delete-project"
+          class="icon-btn"
+          type="button"
+          aria-label="Delete project"
+        >
+          <TrashIcon width={18} height={18} aria-hidden="true" />
+        </Button>
+      </Tooltip>
+    )}
+  </div>
+</div>
+
+<style>
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+  }
+  .icon-btn svg {
+    display: block;
+  }
+
+  .hint {
+    flex: 1;
+    padding: var(--space-7);
+    text-align: center;
+    color: var(--text-muted);
+    background: radial-gradient(
+      circle,
+      var(--empty-project-dot) 1px,
+      transparent 1px
+    );
+    background-size: 1.5rem 1.5rem;
+  }
+  :global(:root[data-bg-pattern="grid"]) .hint {
+    background:
+      linear-gradient(var(--empty-project-grid-line) 1px, transparent 1px),
+      linear-gradient(
+        90deg,
+        var(--empty-project-grid-line) 1px,
+        transparent 1px
+      );
+    background-size: 1.5rem 1.5rem;
+  }
+  :global(:root[data-bg-pattern="none"]) .hint {
+    background: none;
+  }
+  .hint-path {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: var(--space-3) 0;
+    padding-inline: var(--space-4) var(--space-1);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .hint code {
+    padding-block: var(--space-2);
+    font-size: 0.8125rem;
+    color: var(--text-path);
+  }
+  .hint .copy-btn {
+    display: inline-grid;
+    place-items: center;
+    padding: var(--space-1);
+    background: none;
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+  }
+  .copy-btn .copy-done,
+  .copy-btn[data-copied] .copy-idle {
+    display: none;
+  }
+  .copy-btn[data-copied] .copy-done {
+    display: block;
+  }
+  @media (hover: hover) {
+    .hint .copy-btn:hover {
+      background: var(--bg-hover);
+      border-color: transparent;
+      color: var(--text);
+    }
+  }
+  .hint-detail {
+    font-size: 0.8125rem;
+    margin-top: var(--space-4);
+  }
+  .hint-actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-6);
+  }
+  .hint .icon-btn {
+    padding: var(--space-1) var(--space-3);
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+  @media (hover: hover) {
+    .hint .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-hover);
+    }
+  }
+  @media (max-width: 63.999rem) {
+    .hint {
+      padding: var(--space-6) var(--space-4);
+    }
+    .hint-path {
+      max-inline-size: 100%;
+    }
+    .hint code {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+  @media (max-width: 63.999rem), (pointer: coarse) {
+    .hint .copy-btn {
+      position: relative;
+    }
+    .hint .copy-btn::before {
+      content: "";
+      position: absolute;
+    }
+    .hint .copy-btn::before {
+      inset: -8px;
+    }
+  }
+</style>

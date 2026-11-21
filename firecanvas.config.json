@@ -1,0 +1,31 @@
+{
+  "newProject": {
+    "layout": "canvas"
+  },
+  "canvas": {
+    "referenceWidth": 1440,
+    "referenceHeight": 900
+  },
+  "variants": {
+    "web": { "width": 1440, "height": 2200 },
+    "mobile": { "width": 393, "height": 852 },
+    "//": "presets are the names a variant can give in its firecanvas:viewport meta tag, and the widths offered in the width menus of a project. Each one is either [width, height] or { \"size\": [width, height], \"label\": \"Name\" }; the label is what the menus show; a preset without one takes the built-in label of the same name, if there is one, and shows its own name otherwise. Presets sharing a width appear in the menus once, under the first of them that has a label, which is why mobile and tablet carry none: they stay usable in the meta tag while the menus name the device.",
+    "presets": {
+      "mobile": [393, 852],
+      "tablet": [834, 1210],
+      "iphone-15-pro": { "size": [393, 852], "label": "iPhone 15 Pro" },
+      "iphone-14": { "size": [390, 844], "label": "iPhone 14" },
+      "iphone-16-plus": { "size": [430, 932], "label": "iPhone 16 Plus" },
+      "pixel-8": { "size": [412, 915], "label": "Pixel 8" },
+      "ipad-pro-11": { "size": [834, 1210], "label": "iPad Pro 11\"" },
+      "ipad-pro-13": { "size": [1024, 1366], "label": "iPad Pro 13\"" },
+      "laptop": { "size": [1280, 800], "label": "Laptop" },
+      "desktop": { "size": [1440, 900], "label": "Desktop" },
+      "desktop-wide": { "size": [1920, 1080], "label": "Desktop wide" }
+    }
+  },
+  "thumbnails": {
+    "//": "The starting choice of the thumbnail engine, until it is changed in the settings drawer. Left true, which is the default, FireCanvas looks for an installed Chromium-based browser (Chrome, Edge, Brave, Chromium) in the standard install locations for your platform, then launches it headless to render project thumbnails on the server, so every browser shows them instantly. Set to false and nothing is searched for and nothing is launched: thumbnails are drawn by your own browser while the project list is open, which only Chromium-based browsers can do, so Firefox and Safari show a live preview of each project until some Chromium browser has filled the cache.",
+    "autoDetectBrowser": true
+  }
+}

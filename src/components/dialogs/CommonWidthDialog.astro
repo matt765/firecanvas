@@ -1,0 +1,219 @@
+---
+import CloseIcon from "@/assets/close.svg";
+import Button from "@/components/common/Button.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+import Modal from "@/components/dialogs/Modal.astro";
+
+export interface Props {
+  presets: { width: number; name: string }[];
+}
+
+const { presets } = Astro.props;
+---
+
+<Modal
+  id="common-width-dialog"
+  class="cw-dialog"
+  aria-labelledby="common-width-title"
+>
+  <form class="form fc-modal-panel" id="common-width-form">
+    <Tooltip text="Close" placement="bottom">
+      <Button
+        type="button"
+        class="fc-modal-close"
+        id="common-width-close"
+        aria-label="Close"
+        data-modal-close
+      >
+        <CloseIcon width={18} height={18} aria-hidden="true" />
+      </Button>
+    </Tooltip>
+    <h2 class="form-title" id="common-width-title">
+      Set common width
+    </h2>
+    <p class="text">
+      Every variant in this project, on every page, is shown at the width you
+      pick. What the files themselves declare is left alone.
+    </p>
+
+    <div class="field">
+      <div
+        class="radio-group"
+        role="radiogroup"
+        aria-labelledby="common-width-title"
+      >
+        {presets.map((preset) => (
+          <label>
+            <input type="radio" name="common-width" value={preset.width} />
+            <span>
+              <span class="cw-px">{preset.width}</span>
+              <span class="cw-name">{preset.name}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    <div class="actions">
+      <Button type="button" class="secondary" id="common-width-cancel">
+        Cancel
+      </Button>
+      <Button type="submit" class="primary" id="common-width-confirm" disabled>
+        Set width
+      </Button>
+    </div>
+  </form>
+</Modal>
+
+<style>
+  .cw-dialog {
+    inline-size: min(33.75rem, calc(100vw - var(--space-5) * 2));
+    max-block-size: calc(100svh - var(--space-6) * 2);
+    overflow: auto;
+  }
+
+  .form {
+    position: relative;
+    gap: var(--space-5);
+    font-size: 0.9375rem;
+  }
+
+  .form-title {
+    margin: 0;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+  }
+
+  .text {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /** Radio cards: the whole label is the target, the marker is drawn by hand. */
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .radio-group label {
+    flex: 1 1 9rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    margin: 0;
+    color: var(--text);
+    min-block-size: 44px;
+    transition:
+      background 120ms ease,
+      border-color 120ms ease;
+  }
+
+  /**
+   * The input stays focusable and only visually hidden: `display: none` would
+   * drop the whole radio group out of the keyboard tab order.
+   */
+  .radio-group input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .radio-group label > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
+
+  .radio-group label > span::before {
+    content: "";
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+    transition:
+      border-color 120ms ease,
+      background 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .radio-group input[type="radio"]:checked + span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .radio-group input[type="radio"]:checked + span::before {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 3px var(--bg);
+  }
+
+  .radio-group label:has(input[type="radio"]:checked) {
+    border-color: var(--accent);
+    background: var(--bg-elev);
+  }
+
+  @media (hover: hover) {
+    .radio-group label:not(:has(input[type="radio"]:checked)):hover {
+      border-color: var(--border-hover);
+    }
+  }
+
+  .radio-group label:has(input[type="radio"]:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .cw-px {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cw-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-self: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .actions button {
+    padding: var(--space-3) var(--space-5);
+    min-block-size: 48px;
+    font-size: 0.9375rem;
+  }
+
+  .actions button[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+</style>

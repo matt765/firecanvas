@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest something FireCanvas should do
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        FireCanvas is deliberately small: it renders the HTML your coding agent
+        writes and gets out of the way. Requests that keep it that way have the
+        best chance of landing.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do that is awkward today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you have in mind
+      description: How could it work? Rough is fine.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried instead
+      description: Workarounds, other tools, or why the current behaviour falls short.
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This does not require a database, an account, or an API key
+        - label: Variants stay plain HTML files on disk

@@ -1,0 +1,99 @@
+---
+import ChevronLeftIcon from "@/assets/chevron-left.svg";
+import Button from "@/components/common/Button.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+
+export interface Props {
+  /** The attribute the surrounding menu reads its actions from. */
+  actionAttribute: "data-variant-action" | "data-single-action";
+  id?: string;
+  hidden?: boolean;
+}
+
+const { actionAttribute, ...rest } = Astro.props;
+const action = { [actionAttribute]: "move" };
+---
+
+<div class="variant-menu-steps" role="group" aria-label="Move" {...rest}>
+  <Tooltip text="Move earlier" placement="bottom">
+    <Button
+      type="button"
+      role="menuitem"
+      data-move="-1"
+      aria-label="Move earlier"
+      {...action}
+    >
+      <ChevronLeftIcon width={20} height={20} aria-hidden="true" />
+    </Button>
+  </Tooltip>
+  <Tooltip text="Move later" placement="bottom">
+    <Button
+      type="button"
+      role="menuitem"
+      class="flip"
+      data-move="1"
+      aria-label="Move later"
+      {...action}
+    >
+      <ChevronLeftIcon width={20} height={20} aria-hidden="true" />
+    </Button>
+  </Tooltip>
+</div>
+
+<style>
+  /**
+   * Pulled up onto the menu's own top padding and sitting straight on the
+   * rule below, so the arrows' fill has no strip of menu above or under it.
+   */
+  .variant-menu-steps {
+    display: flex;
+    gap: var(--space-1);
+    margin-block-start: calc(var(--space-1) * -1);
+    margin-block-end: var(--space-1);
+    border-block-end: 1px solid var(--border);
+  }
+  .variant-menu-steps[hidden] {
+    display: none;
+  }
+  .variant-menu-steps button {
+    display: flex;
+    flex: 1 1 50%;
+    justify-content: center;
+    inline-size: 100%;
+    padding: var(--space-2) var(--space-3);
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    /** Squared off against the rule and the middle; only the outer top corner
+     * follows the menu's own corner. */
+    border-radius: 0;
+  }
+  .variant-menu-steps :global(.tooltip) {
+    flex: 1 1 50%;
+  }
+  .variant-menu-steps :global(.tooltip:first-child) button {
+    border-start-start-radius: var(--radius-sm);
+  }
+  .variant-menu-steps :global(.tooltip:last-child) button {
+    border-start-end-radius: var(--radius-sm);
+  }
+  .variant-menu-steps .flip svg {
+    transform: rotate(180deg);
+  }
+  .variant-menu-steps button[disabled] {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .variant-menu-steps button:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+      border-color: transparent;
+    }
+  }
+  @media (max-width: 63.999rem), (pointer: coarse) {
+    .variant-menu-steps button {
+      padding-block: 0.75rem;
+    }
+  }
+</style>

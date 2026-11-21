@@ -1,0 +1,241 @@
+---
+import type { HomeProject } from "@/components/home/home-project";
+import { config } from "@/utils/config";
+
+export interface Props {
+  project: HomeProject;
+}
+
+const { project: p } = Astro.props;
+
+/**
+ * The strip a card shows, in the variant's own pixels. It is what the frame is
+ * sized to and what `vh` has to mean inside it, so the address carries it and
+ * the served copy comes back with those units already worked out.
+ */
+const TILE_RATIO = 9 / 16;
+
+/**
+ * Below this a variant is a screen rather than a page, and the card shows it
+ * whole and centred instead of cropping a strip off the top - a phone laid out
+ * across a wide tile reads as a broken website. Everything from a tablet
+ * upwards keeps the crop, which is what a page wants.
+ */
+const NARROW_WIDTH = 800;
+const isNarrow = (width: number) => width < NARROW_WIDTH;
+
+/** One screen of the variant: what it declares, or a phone's worth. */
+const screenHeight = (width: number, declared: number | null) =>
+  isNarrow(width)
+    ? (declared ?? config.variants.mobile.height)
+    : Math.round(width * TILE_RATIO);
+
+const encodePath = (file: string | null) =>
+  (file ?? "").split("/").map(encodeURIComponent).join("/");
+
+const tileAddress = (p: HomeProject) =>
+  `/variant/${p.slug}/${encodePath(p.firstVariant)}?v=${p.firstVariantMtime}` +
+  `&vw=${p.firstVariantWidth}` +
+  `&vh=${screenHeight(p.firstVariantWidth, p.firstVariantHeight)}`;
+---
+
+<div
+  class="thumb"
+  data-slug={p.slug}
+  data-width={p.firstVariantWidth}
+  data-height={screenHeight(p.firstVariantWidth, p.firstVariantHeight)}
+  data-narrow={isNarrow(p.firstVariantWidth) ? "" : undefined}
+  data-variant={p.firstVariant ? tileAddress(p) : undefined}
+  data-needs-thumb={p.firstVariant && !p.hasThumb ? "" : undefined}
+>
+  {!p.firstVariant ? (
+    <span class="thumb-empty">no variants</span>
+  ) : p.hasThumb ? (
+    <img
+      src={`/thumb/${p.slug}.png?v=${p.coverStamp}`}
+      alt=""
+      aria-hidden="true"
+      loading="eager"
+      decoding="sync"
+      fetchpriority="high"
+    />
+  ) : (
+    <>
+      {/* Readable, but nothing in the variant runs: the page
+            takes its picture from this frame rather than
+            rendering the mockup a second time of its own. */}
+      {/* Named after its address: on reload Chromium hands an
+            unnamed frame the history of whichever frame held the
+            same position before, so a new card would show another
+            project's mockup. */}
+      <iframe
+        src={tileAddress(p)}
+        name={tileAddress(p)}
+        title=""
+        aria-hidden="true"
+        tabindex="-1"
+        loading="lazy"
+        scrolling="no"
+        sandbox="allow-same-origin"
+      />
+      <div class="thumb-loading" aria-hidden="true">
+        <span />
+      </div>
+    </>
+  )}
+</div>
+
+<style>
+  .thumb {
+    display: none;
+    position: relative;
+    /**
+     * The cap keeps the card at the height it had before the grid grew wider.
+     * Without an explicit inline size the cap is transferred back through the
+     * ratio and narrows the preview instead of cropping it.
+     */
+    aspect-ratio: 16 / 9;
+    max-block-size: 164px;
+    inline-size: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    clip-path: inset(0 round var(--radius-lg) var(--radius-lg) 0 0);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  :global(.grid[data-view="grid"]) .thumb {
+    display: block;
+  }
+  :global(.grid[data-per-row="2"]) .thumb {
+    max-block-size: 300px;
+  }
+  :global(.grid[data-per-row="3"]) .thumb {
+    max-block-size: 220px;
+  }
+  /**
+   * A tile the row view hides is parked off screen while its picture is taken,
+   * because a tile with no layout holds no document to photograph. The rule is
+   * scoped to the row view on purpose: switching to the grid mid-draw drops the
+   * parking on the spot, so a card can never be left standing without its
+   * preview and the row of cards keeps one height throughout.
+   */
+  :global(.grid:not([data-view="grid"])) .thumb[data-drawing] {
+    display: block;
+    position: fixed;
+    left: -20000px;
+    top: 0;
+    inline-size: var(--draw-w);
+    block-size: var(--draw-h);
+    max-block-size: none;
+    overflow: hidden;
+  }
+  :global(.grid:not([data-view="grid"])) .thumb[data-drawing] iframe {
+    inline-size: var(--draw-w);
+    block-size: var(--draw-h);
+    transform: none;
+    opacity: 1;
+  }
+  .thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+  /**
+   * The frame renders at the variant's real width and is scaled down to the
+   * card, so a 393px phone mockup and a 1440px page keep their proportions.
+   * The script overwrites width, height and scale once it has measured the
+   * card; these values only cover the first paint.
+   *
+   * It also starts hidden: a frame paints its own background before the
+   * variant renders, which reads as a flash against a dark card.
+   */
+  .thumb iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1440px;
+    height: 810px;
+    transform: scale(0.17);
+    transform-origin: 0 0;
+    border: 0;
+    /**
+     * The frame carries the card's top corners itself: a scaled frame is
+     * composited on its own layer, and the rounded clip of an ancestor is
+     * dropped while the card animates, which squares the corners off. The
+     * radius is divided by the scale so it lands at the card's radius.
+     */
+    border-top-left-radius: calc(var(--radius-lg) / var(--thumb-scale, 0.17));
+    border-top-right-radius: calc(var(--radius-lg) / var(--thumb-scale, 0.17));
+    background: transparent;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+  .thumb iframe[data-loaded="true"] {
+    opacity: 1;
+  }
+  /**
+   * A screen stands on the card rather than filling it, so it carries no corner
+   * radius of its own - the card's radius divided by a scale this small would
+   * round the whole thing away.
+   */
+  .thumb[data-narrow] iframe {
+    border-radius: 0;
+  }
+  /**
+   * The picture of a screen is taller than it is wide, so it is set whole into
+   * the card instead of being cropped to fill it. The padding leaves the same
+   * breathing room the live frame is given, so nothing shifts when one replaces
+   * the other.
+   */
+  .thumb[data-narrow] img {
+    object-fit: contain;
+    object-position: center;
+    padding: 0.5rem;
+    box-sizing: border-box;
+  }
+
+  /**
+   * Only while the preview itself is still coming up. Drawing the saved
+   * picture happens in the background and changes nothing on screen, so
+   * marking it here would report work the reader has no stake in.
+   */
+  .thumb-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .thumb:has(iframe:not([data-loaded="true"])) .thumb-loading {
+    opacity: 1;
+  }
+  .thumb-loading span {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 2px solid var(--border-hover);
+    border-block-start-color: var(--text);
+    border-radius: 50%;
+    animation: thumb-spin 700ms linear infinite;
+  }
+  @keyframes thumb-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .thumb-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+</style>

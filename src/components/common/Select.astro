@@ -1,0 +1,68 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+import ChevronDownIcon from "@/assets/chevron-down.svg";
+
+export type Props = HTMLAttributes<"select">;
+---
+
+<span class="fc-select">
+  <select {...Astro.props}>
+    <slot />
+  </select>
+  <ChevronDownIcon width={14} height={14} aria-hidden="true" />
+</span>
+
+<style>
+  /**
+   * The native arrow is drawn by the browser at its own distance from the
+   * edge, which ignores the select's padding and differs per platform, so the
+   * control is stripped down and the chevron placed by hand. A parent can move
+   * the chevron with --select-pad, the inline padding it gives the select.
+   */
+  .fc-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+  }
+
+  .fc-select:has(> select[hidden]) {
+    display: none;
+  }
+
+  .fc-select svg {
+    position: absolute;
+    right: var(--select-pad, var(--space-3));
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  select {
+    appearance: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+    padding-inline-end: calc(var(--select-pad, var(--space-3)) * 2 + 14px);
+    width: 100%;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    select:hover {
+      border-color: var(--border-hover);
+    }
+  }
+
+  select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /** Drawn over the border, so focus reads as one thicker border, not two. */
+  select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+</style>

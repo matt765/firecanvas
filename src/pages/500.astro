@@ -1,0 +1,78 @@
+---
+import "@/styles/globals.css";
+
+import { Font } from "astro:assets";
+
+/**
+ * Astro sends every thrown error here, the endpoints' too, and those are read
+ * by scripts, images and frames: they keep the empty answer they always had.
+ */
+const EMPTY_PREFIXES = ["/api/", "/thumb/", "/variant/", "/design-system/"];
+
+if (EMPTY_PREFIXES.some((prefix) => Astro.url.pathname.startsWith(prefix))) {
+  return new Response(null, { status: 500 });
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Something went wrong | FireCanvas</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-outfit" preload />
+    <script is:inline>
+      (() => {
+        try {
+          const theme = localStorage.getItem("firecanvas.theme");
+          if (
+            theme === "light" ||
+            (theme === "system" &&
+              matchMedia("(prefers-color-scheme: light)").matches)
+          ) {
+            document.documentElement.dataset.theme = "light";
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="error-page">
+      <h1>Something went wrong</h1>
+      <p>This page could not be shown. The cause is in the server's output.</p>
+      <a href="/">Back to projects</a>
+    </main>
+    <style>
+      .error-page {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-3);
+        min-block-size: 100vh;
+        min-block-size: 100svh;
+        padding: var(--space-5);
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0;
+        color: var(--text-muted);
+      }
+
+      a {
+        color: var(--accent);
+      }
+    </style>
+  </body>
+</html>

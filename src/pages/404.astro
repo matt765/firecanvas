@@ -1,0 +1,63 @@
+---
+import Shell from "@/layouts/Shell.astro";
+
+/**
+ * This page answers every unmatched address. A script reading the API gets no
+ * HTML, and under /variant/ and /design-system/ the middleware sandboxes the
+ * document, which would leave the shell without its scripts.
+ */
+const PLAIN_PREFIXES = ["/api/", "/variant/", "/design-system/"];
+
+if (PLAIN_PREFIXES.some((prefix) => Astro.url.pathname.startsWith(prefix))) {
+  return new Response("Not found", {
+    status: 404,
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
+
+Astro.response.status = 404;
+---
+
+<Shell title="Page not found">
+  <section class="not-found">
+    <h1>Page not found</h1>
+    <p>This address does not lead to anything in FireCanvas.</p>
+    <a href="/">Back to projects</a>
+  </section>
+</Shell>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .not-found h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .not-found p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .not-found a {
+    color: var(--accent);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    transition: background 120ms ease;
+  }
+
+  @media (hover: hover) {
+    .not-found a:hover {
+      background: var(--bg-hover);
+    }
+  }
+</style>

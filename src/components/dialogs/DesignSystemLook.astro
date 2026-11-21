@@ -1,0 +1,117 @@
+---
+import type { DesignLook } from "@/utils/design-look";
+
+export interface Props {
+  look: DesignLook | null;
+}
+
+const { look } = Astro.props;
+
+/** Each value has passed the checks in design-tokens.ts, so it can go into a style. */
+const vars = look
+  ? [
+      `--look-bg:${look.bg}`,
+      `--look-ink:${look.ink}`,
+      `--look-card-ink:${look.cardInk}`,
+      `--look-line:${look.line}`,
+      `--look-surface:${look.surface}`,
+      `--look-button:${look.button}`,
+      `--look-on-button:${look.onButton}`,
+      `--look-button-radius:${look.buttonRadius}`,
+      `--look-card-radius:${look.cardRadius}`,
+      `--look-weight:${look.weight}`,
+      `--look-tracking:${look.tracking}`,
+    ].join(";")
+  : undefined;
+---
+
+{look ? (
+  <span class="ds-look" style={vars} aria-hidden="true">
+    <span class="ds-look-type" data-family={look.family}>
+      Aa
+    </span>
+    <span class="ds-look-card">
+      <span class="ds-look-text" />
+      <span class="ds-look-text ds-look-text-muted" />
+      <span class="ds-look-button">Button</span>
+    </span>
+  </span>
+) : (
+  <span class="ds-look ds-look-none" aria-hidden="true" />
+)}
+
+<style>
+  /**
+   * The style in miniature: its page, a word in its weight, and a card with a
+   * button in its own colours and corners. The face itself is not loaded, so
+   * the word is set in the generic family the style falls back to.
+   */
+  .ds-look {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    block-size: 5.5rem;
+    padding: var(--space-3);
+    overflow: hidden;
+    background: var(--look-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .ds-look-none {
+    background: transparent;
+    border: 1px dashed var(--border-hover);
+  }
+
+  .ds-look-type {
+    flex: none;
+    color: var(--look-ink);
+    font-family: system-ui, sans-serif;
+    font-size: 2.25rem;
+    font-weight: var(--look-weight);
+    letter-spacing: var(--look-tracking);
+    line-height: 1;
+  }
+
+  .ds-look-type[data-family="serif"] {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  .ds-look-type[data-family="mono"] {
+    font-family: ui-monospace, Consolas, monospace;
+  }
+
+  .ds-look-card {
+    display: grid;
+    gap: 0.3rem;
+    inline-size: 58%;
+    padding: 0.5rem;
+    background: var(--look-surface);
+    border: 1px solid var(--look-line);
+    border-radius: min(var(--look-card-radius), 0.75rem);
+  }
+
+  .ds-look-text {
+    block-size: 0.3rem;
+    border-radius: 1px;
+    background: var(--look-card-ink);
+  }
+
+  .ds-look-text-muted {
+    inline-size: 65%;
+    opacity: 0.45;
+  }
+
+  .ds-look-button {
+    justify-self: start;
+    margin-block-start: 0.15rem;
+    padding: 0.15rem 0.5rem;
+    background: var(--look-button);
+    border-radius: min(var(--look-button-radius), 999px);
+    color: var(--look-on-button);
+    font-size: 0.5625rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+</style>

@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in FireCanvas does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please fill in what you can - a reproducible
+        case is worth more than a long description.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+      placeholder: |
+        1. Ran `npm run dev`
+        2. Asked my agent for 8 variants
+        3. Only 3 appeared on the canvas
+    validations:
+      required: true
+
+  - type: textarea
+    id: variant
+    attributes:
+      label: Variant that triggers it
+      description: >
+        If one specific variant misbehaves, paste the smallest HTML that still
+        shows the problem. Skip this for bugs in the app itself.
+      render: html
+
+  - type: input
+    id: version
+    attributes:
+      label: FireCanvas version
+      placeholder: "0.1.0, or a commit hash"
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      placeholder: "output of `node -v`"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome / Edge
+        - Firefox
+        - Safari
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output
+      description: Errors from the browser console and from the terminal, if any.
+      render: shell

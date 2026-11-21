@@ -1,0 +1,129 @@
+---
+import Button from "@/components/common/Button.astro";
+
+export interface Props {
+  widthPresets: { width: number; name: string }[];
+}
+
+const { widthPresets } = Astro.props;
+---
+
+<div
+  id="width-menu"
+  popover="auto"
+  class="variant-menu width-menu"
+  role="menu"
+  aria-label="Width"
+>
+  {widthPresets.map((preset) => (
+    <Button type="button" role="menuitem" data-width={preset.width}>
+      <span class="width-px">{preset.width}</span>
+      <span class="width-name">{preset.name}</span>
+    </Button>
+  ))}
+  <Button type="button" role="menuitem" data-width="custom">
+    Custom width…
+  </Button>
+  <Button
+    type="button"
+    role="menuitem"
+    id="width-reset"
+    data-width="reset"
+    hidden
+  />
+</div>
+
+<style>
+  /**
+   * The menu paints in the top layer, so it escapes the canvas transform and
+   * reads at full size whatever the zoom. Its box is placed against the button
+   * by hand; the width is pinned here to keep that maths simple.
+   */
+  .variant-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: 12rem;
+    padding: var(--space-1);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 0.75rem 1.75rem var(--shadow-canvas);
+    color: var(--text);
+  }
+  .variant-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+  .variant-menu a,
+  .variant-menu button {
+    inline-size: 100%;
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.8125rem;
+    text-align: left;
+    color: var(--text);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+  .variant-menu .danger {
+    color: var(--danger);
+  }
+  .variant-menu button[disabled] {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .variant-menu a:hover,
+    .variant-menu button:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+      border-color: transparent;
+    }
+    .variant-menu .danger:hover {
+      color: var(--danger);
+      background: var(--bg-hover);
+    }
+  }
+  .width-menu button {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .width-menu .width-px {
+    inline-size: 2.5rem;
+    flex: none;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .width-menu .width-name {
+    color: var(--text-muted);
+  }
+  .width-menu button[data-active="true"] .width-px,
+  .width-menu button[data-active="true"] .width-name {
+    color: var(--accent);
+  }
+  /** Sits between where three- and four-digit widths start in the column above. */
+  .width-menu button[data-width="custom"] {
+    padding-inline-start: calc(var(--space-3) + 2.5rem - 3.5ch);
+    font-variant-numeric: tabular-nums;
+  }
+  .width-menu button[hidden] {
+    display: none;
+  }
+  .width-menu #width-reset {
+    margin-block-start: var(--space-1);
+    border-block-start: 1px solid var(--border);
+    border-radius: 0;
+    padding-block-start: var(--space-2);
+  }
+  .variant-menu {
+    max-block-size: calc(100dvh - 12px);
+  }
+  @media (max-width: 63.999rem), (pointer: coarse) {
+    .variant-menu a,
+    .variant-menu button {
+      padding-block: 0.75rem;
+    }
+  }
+</style>

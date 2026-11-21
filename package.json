@@ -1,0 +1,88 @@
+{
+  "name": "firecanvas",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Local, file-based gallery for browsing AI-generated design mockup variants on an infinite canvas. Bring your own AI coding agent.",
+  "license": "MIT",
+  "author": {
+    "name": "matt765",
+    "email": "mateusz.wyrebek@gmail.com",
+    "url": "https://matt765.dev/"
+  },
+  "keywords": [
+    "design",
+    "mockup",
+    "ai-agent",
+    "infinite-canvas",
+    "astro",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "scripts": {
+    "dev": "node --env-file=astro.env node_modules/astro/bin/astro.mjs dev",
+    "build": "node --env-file=astro.env node_modules/astro/bin/astro.mjs build",
+    "preview": "node --env-file=astro.env -e \"process.env.HOST='localhost';process.argv.splice(1,0,'node_modules/astro/bin/astro.mjs','preview');import('./node_modules/astro/bin/astro.mjs')\" --",
+    "prestart": "npm run build",
+    "start": "node -e \"process.env.HOST='localhost';import('./dist/server/entry.mjs')\"",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "type-check": "node --env-file=astro.env node_modules/astro/bin/astro.mjs check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky || node -e 0"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.9",
+    "@astrojs/react": "^7.1.1",
+    "@zumer/snapdom": "^3.4.0",
+    "astro": "^7.4.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vaul": "^1.1.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.0.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-astro": "^1.7.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.10",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.0",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matt765/firecanvas.git"
+  },
+  "homepage": "https://github.com/matt765/firecanvas#readme",
+  "bugs": {
+    "url": "https://github.com/matt765/firecanvas/issues"
+  },
+  "lint-staged": {
+    "*.{ts,mjs,astro}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md,yml}": [
+      "prettier --write"
+    ]
+  }
+}

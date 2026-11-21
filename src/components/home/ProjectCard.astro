@@ -1,0 +1,365 @@
+---
+import ChevronLeftIcon from "@/assets/chevron-left.svg";
+import DotsIcon from "@/assets/dots.svg";
+import Button from "@/components/common/Button.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+import type { HomeProject } from "@/components/home/home-project";
+import ProjectThumb from "@/components/home/ProjectThumb.astro";
+import { projectFullPath } from "@/utils/projects";
+
+export interface Props {
+  project: HomeProject;
+}
+
+const { project: p } = Astro.props;
+
+const MINUTE = 60000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Same wording as `updatedLabel` in the page script, so nothing jumps. */
+const updatedLabel = (updatedAt: string) => {
+  const ago = Date.now() - Date.parse(updatedAt);
+  if (ago >= 0 && ago < MINUTE) return "just now";
+  if (ago >= 0 && ago < HOUR) return Math.floor(ago / MINUTE) + " min ago";
+  if (ago >= 0 && ago < DAY) return Math.floor(ago / HOUR) + "h ago";
+  return new Date(updatedAt).toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+};
+---
+
+<li
+  class="project"
+  data-slug={p.slug}
+  data-name={p.name.toLowerCase()}
+  data-count={p.variantCount}
+  data-stored-count={p.storedVariantCount}
+  data-updated={p.updatedAt}
+  data-created={p.createdAt}
+  data-path={projectFullPath(p.slug)}
+>
+  <div class="card">
+    <ProjectThumb project={p} />
+    <div class="card-body">
+      <div class="card-head">
+        <h2>
+          <a href={`/projects/${p.slug}`} class="card-link" draggable="false">
+            {p.name}
+          </a>
+        </h2>
+        <Button
+          type="button"
+          class="card-menu-btn"
+          popovertarget={`menu-${p.slug}`}
+          aria-label={`Options for ${p.name}`}
+        >
+          <DotsIcon width={16} height={16} aria-hidden="true" />
+        </Button>
+      </div>
+      <div class="card-meta">
+        <span class="count">
+          {p.variantCount} variant{p.variantCount === 1 ? "" : "s"}
+          {p.pageCount > 1 ? ` · ${p.pageCount} pages` : ""}
+        </span>
+      </div>
+      <div class="card-foot">
+        <span>Updated</span>
+        <span class="updated">{updatedLabel(p.updatedAt)}</span>
+      </div>
+    </div>
+  </div>
+  <div id={`menu-${p.slug}`} popover="auto" class="card-menu">
+    <div class="card-menu-steps" role="group" aria-label="Move">
+      <Tooltip text="Move earlier" placement="bottom">
+        <Button type="button" data-card-move="-1" aria-label="Move earlier">
+          <ChevronLeftIcon width={20} height={20} aria-hidden="true" />
+        </Button>
+      </Tooltip>
+      <Tooltip text="Move later" placement="bottom">
+        <Button
+          type="button"
+          class="flip"
+          data-card-move="1"
+          aria-label="Move later"
+        >
+          <ChevronLeftIcon width={20} height={20} aria-hidden="true" />
+        </Button>
+      </Tooltip>
+    </div>
+    <Button type="button" data-action="copy-path">
+      Copy path
+    </Button>
+    <Button type="button" data-action="share" data-project-name={p.name}>
+      Export
+    </Button>
+    <Button
+      type="button"
+      data-action="switch-layout"
+      data-layout={p.layout === "single" ? "canvas" : "single"}
+      data-project-name={p.name}
+    >
+      {p.layout === "single" ? "Switch to canvas" : "Switch to single view"}
+    </Button>
+    <Button type="button" data-action="rename" data-project-name={p.name}>
+      Rename
+    </Button>
+    <Button type="button" data-action="duplicate" data-project-name={p.name}>
+      Duplicate
+    </Button>
+    <Button
+      type="button"
+      class="danger"
+      data-action="delete"
+      data-project-name={p.name}
+    >
+      Delete
+    </Button>
+  </div>
+</li>
+
+<style>
+  .project {
+    position: relative;
+  }
+  .project[hidden] {
+    display: none;
+  }
+  /**
+   * Reordering is a drag, so a card has to ride over its neighbours and the
+   * rest have to slide. Both are transforms on the list item: the lift below
+   * belongs to the card inside it, and the two would otherwise overwrite.
+   */
+  .project.dragging {
+    z-index: 3;
+    cursor: grabbing;
+  }
+  .project.dragging .card {
+    box-shadow: 0 1rem 2rem var(--shadow-canvas);
+  }
+  .project.shifting {
+    transition: transform 180ms ease;
+  }
+
+  .card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--bg-elev);
+    border-radius: var(--radius-lg);
+    /**
+     * The card sits on its own compositor layer from the first paint. Picking
+     * the layer up only on hover would re-round its half-pixel position and
+     * jog every label sideways.
+     */
+    transform: translate3d(0, 0, 0);
+    transition: transform 120ms ease;
+  }
+  /**
+   * The outline is drawn over the card rather than as its border: the preview
+   * iframe paints on its own compositor layer, flush with the card edge, and
+   * swallows a real border along the rounded corners.
+   */
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--border);
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color 120ms ease;
+  }
+  /**
+   * The lift is keyed off the list item, not the card: the card slides out
+   * from under a cursor resting near its bottom edge, which drops the hover,
+   * drops the lift and picks the hover straight back up - the row of labels
+   * shivers. The item keeps its box, so the hover holds.
+   */
+  @media (hover: hover) {
+    .project:hover .card {
+      color: var(--text);
+      transform: translate3d(0, -2px, 0);
+    }
+    .project:hover .card::after {
+      border-color: var(--accent);
+    }
+  }
+  /**
+   * Only the title is a link; its overlay makes the rest of the card clickable
+   * without nesting the menu button inside an anchor.
+   */
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /**
+  * Hardcoded box: 18 + 24 + 6 + 20 + 6 + 18 + 18. Every row height is a whole
+  * pixel, so nothing lands on a half pixel and reflows or shimmers.
+  */
+  .card-body {
+    block-size: 110px;
+    padding: 18px var(--space-5);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    block-size: 24px;
+    margin-bottom: 6px;
+  }
+  .card-head h2 {
+    margin: 0;
+    min-width: 0;
+    font-size: 1.0625rem;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-menu-btn {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
+    padding: 0;
+    color: var(--text-muted);
+    background: transparent;
+    border-color: transparent;
+    transition:
+      background 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+  }
+  @media (max-width: 767.98px) {
+    .card-menu-btn::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 63.999rem), (pointer: coarse) {
+    .card-menu-btn::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
+  }
+  @media (hover: hover) {
+    .card-menu-btn:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+      border-color: var(--border-hover);
+    }
+  }
+
+  .card-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: 12rem;
+    padding: var(--space-1);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 0.75rem 1.75rem var(--shadow-canvas);
+    color: var(--text);
+  }
+  .card-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+  .card-menu a,
+  .card-menu button {
+    inline-size: 100%;
+    padding: 0.625rem var(--space-3);
+    font-size: 0.875rem;
+    text-align: left;
+    color: var(--text);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+  @media (hover: hover) {
+    .card-menu a:hover,
+    .card-menu button:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+      border-color: transparent;
+    }
+  }
+  .card-menu .danger {
+    color: var(--danger);
+  }
+  /**
+   * Pulled up onto the menu's own top padding and sitting straight on the
+   * rule below, the same as the arrows in a variant's menu.
+   */
+  .card-menu-steps {
+    display: flex;
+    gap: var(--space-1);
+    margin-block-start: calc(var(--space-1) * -1);
+    margin-block-end: var(--space-1);
+    border-block-end: 1px solid var(--border);
+  }
+  .card-menu-steps :global(.tooltip) {
+    flex: 1 1 50%;
+  }
+  .card-menu .card-menu-steps button {
+    display: flex;
+    justify-content: center;
+    color: var(--text-muted);
+    border-radius: 0;
+  }
+  .card-menu .card-menu-steps :global(.tooltip:first-child) button {
+    border-start-start-radius: var(--radius-sm);
+  }
+  .card-menu .card-menu-steps :global(.tooltip:last-child) button {
+    border-start-end-radius: var(--radius-sm);
+  }
+  .card-menu-steps .flip svg {
+    transform: rotate(180deg);
+  }
+  .card-menu button[disabled] {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .card-menu .danger:hover {
+      color: var(--danger);
+      background: var(--bg-hover);
+    }
+  }
+  .card-meta {
+    display: flex;
+    gap: var(--space-2);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 20px;
+    block-size: 20px;
+    margin-bottom: 6px;
+  }
+  .card-foot {
+    display: flex;
+    gap: var(--space-1);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 18px;
+    block-size: 18px;
+  }
+</style>

@@ -1,0 +1,46 @@
+/** Light is opt-in from the header; the toggle stamps the attribute. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: oklch(0.98 0.003 270);
+  --bg-elev: oklch(1 0 0);
+  --bg-hover: oklch(0.95 0.006 270);
+  --border: oklch(0.88 0.008 270);
+  --border-hover: oklch(0.78 0.01 270);
+  --text: oklch(0.24 0.012 270);
+  --text-muted: oklch(0.5 0.015 270);
+  --text-code-tag: oklch(0.5 0.16 255);
+  --text-code-attr: oklch(0.52 0.12 60);
+  --text-code-string: oklch(0.5 0.13 150);
+  --text-code-comment: oklch(0.6 0.01 270);
+  --text-path: oklch(0.5 0.14 290);
+  --accent: oklch(0.53 0.19 35);
+  --accent-hover: oklch(0.47 0.19 35);
+  --accent-border: var(--accent);
+  --accent-contrast: oklch(1 0 0);
+  --accent-strong: oklch(0.53 0.17 35);
+  --accent-strong-hover: oklch(0.47 0.17 35);
+  --danger: oklch(0.53 0.22 25);
+  --ok: oklch(0.55 0.15 145);
+  --ok-glow: oklch(0.55 0.15 145 / 0.45);
+  --canvas-bg: oklch(0.963 0.004 270);
+  --canvas-dot: oklch(0.82 0.008 270);
+  --canvas-grid-line: oklch(0.932 0.005 270);
+  --single-view-bg: oklch(0.963 0.004 270);
+  --single-view-dot: oklch(0.82 0.008 270);
+  --single-view-grid-line: oklch(0.932 0.005 270);
+  --home-dot: oklch(0.875 0.008 270);
+  --home-grid-line: oklch(0.93 0.006 270);
+  --settings-preview-dot: oklch(0.83 0.008 270);
+  --settings-preview-line: oklch(0.9 0.006 270);
+  --settings-pattern-active-border: oklch(0.64 0.13 35);
+  --settings-divider: oklch(0.88 0.008 270);
+  --settings-switch-track: oklch(0.8328 0 0);
+  --settings-switch-track-hover: oklch(0.8033 0 0);
+  --settings-switch-track-checked: oklch(0.53 0.19 35);
+  --settings-switch-thumb: oklch(1 0 0);
+  --settings-switch-thumb-shadow: oklch(0 0 0 / 0.1);
+  --empty-project-dot: oklch(0.88 0.008 270);
+  --empty-project-grid-line: oklch(0.93 0.006 270);
+  --shadow-canvas: oklch(0.5 0.02 270 / 0.18);
+}

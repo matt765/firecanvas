@@ -1,0 +1,146 @@
+<div
+  id="fc-toast"
+  class="fc-toast"
+  role="status"
+  aria-live="polite"
+  popover="manual"
+></div>
+
+<div id="fc-progress-toast" class="fc-toast fc-progress-toast" popover="manual">
+  <span class="spinner" aria-hidden="true"></span>
+  <span data-progress-text aria-hidden="true"></span>
+  <span
+    class="progress-spoken"
+    role="status"
+    aria-live="polite"
+    data-progress-spoken
+  ></span>
+</div>
+
+<div
+  id="fc-connection"
+  class="fc-toast fc-connection"
+  data-tone="error"
+  role="status"
+  aria-live="polite"
+  popover="manual"
+></div>
+
+<script>
+  import { initProgressToast } from "@/scripts/common/progress-toast";
+  import { initToast } from "@/scripts/common/toast";
+
+  initToast();
+  initProgressToast();
+</script>
+
+<style>
+  .fc-toast {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    left: 50%;
+    bottom: max(var(--space-6), env(safe-area-inset-bottom));
+    z-index: 60;
+    max-inline-size: calc(100vw - var(--space-5) * 2);
+    padding: var(--space-3) var(--space-5);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 0.75rem 1.5rem var(--shadow-canvas);
+    color: var(--text);
+    font-size: 0.9375rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 0.75rem);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+
+  .fc-toast[data-tone="error"] {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .fc-toast[data-tone="error"]::before {
+    content: "Error: ";
+  }
+
+  .fc-toast[data-open] {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
+    transform: translate(-50%, 0);
+  }
+
+  @media (max-width: 63.999rem) {
+    .fc-toast {
+      inline-size: max-content;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /** Stays up for as long as the stream is down, so it keeps to a corner. */
+  .fc-toast.fc-connection {
+    left: var(--space-5);
+    transform: translateY(0.75rem);
+  }
+
+  .fc-toast.fc-connection[data-open] {
+    pointer-events: none;
+    cursor: default;
+    transform: none;
+  }
+
+  /**
+   * The progress toast keeps one line of a set height, so a regular toast can
+   * sit right above it while it is up.
+   */
+  .fc-progress-toast:popover-open {
+    display: flex;
+  }
+
+  .fc-progress-toast {
+    align-items: center;
+    gap: var(--space-2);
+    line-height: 1.25rem;
+    white-space: nowrap;
+  }
+
+  :global(:root:has(#fc-progress-toast[data-open])) #fc-toast {
+    bottom: calc(
+      max(var(--space-6), env(safe-area-inset-bottom)) + 1.25rem +
+        var(--space-3) * 2 + 2px + var(--space-2)
+    );
+  }
+
+  .fc-progress-toast .spinner {
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: 2px solid var(--border-hover);
+    border-block-start-color: var(--text);
+    border-radius: 50%;
+    animation: fc-progress-spin 700ms linear infinite;
+  }
+
+  @keyframes fc-progress-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .progress-spoken,
+  :global(.fc-toast-spoken) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

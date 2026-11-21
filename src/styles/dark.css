@@ -1,0 +1,46 @@
+/** Dark is the product's default; light.css opts out of it. */
+:root {
+  color-scheme: dark;
+
+  --bg: oklch(0.16 0.005 270);
+  --bg-elev: oklch(0.2 0.007 270);
+  --bg-hover: oklch(0.24 0.009 270);
+  --border: oklch(0.3 0.01 270);
+  --border-hover: oklch(0.42 0.012 270);
+  --text: oklch(0.95 0.005 270);
+  --text-muted: oklch(0.65 0.01 270);
+  --text-code-tag: oklch(0.75 0.12 250);
+  --text-code-attr: oklch(0.8 0.1 80);
+  --text-code-string: oklch(0.78 0.13 150);
+  --text-code-comment: oklch(0.55 0.01 270);
+  --text-path: oklch(0.78 0.1 290);
+  --accent: oklch(0.72 0.18 35);
+  --accent-hover: oklch(0.78 0.18 35);
+  --accent-border: oklch(0.62 0.12 35);
+  --accent-contrast: oklch(0.15 0.005 270);
+  --accent-strong: oklch(0.57 0.15 35);
+  --accent-strong-hover: oklch(0.53 0.15 35);
+  --danger: oklch(0.6 0.22 25);
+  --ok: oklch(0.72 0.18 145);
+  --ok-glow: oklch(0.72 0.18 145 / 0.5);
+  --canvas-bg: oklch(0.16 0.005 270);
+  --canvas-dot: oklch(0.245 0.005 270);
+  --canvas-grid-line: oklch(0.185 0.005 270);
+  --single-view-bg: oklch(0.16 0.005 270);
+  --single-view-dot: oklch(0.245 0.005 270);
+  --single-view-grid-line: oklch(0.185 0.005 270);
+  --home-dot: oklch(0.225 0.005 270);
+  --home-grid-line: oklch(0.185 0.005 270);
+  --settings-preview-dot: oklch(0.27 0.005 270);
+  --settings-preview-line: oklch(0.24 0.005 270);
+  --settings-pattern-active-border: oklch(0.55 0.1 35);
+  --settings-divider: oklch(0.27 0.01 270);
+  --settings-switch-track: oklch(1 0 0 / 0.08);
+  --settings-switch-track-hover: oklch(1 0 0 / 0.14);
+  --settings-switch-track-checked: oklch(0.635 0.14 35);
+  --settings-switch-thumb: oklch(1 0 0);
+  --settings-switch-thumb-shadow: oklch(0 0 0 / 0.1);
+  --empty-project-dot: oklch(0.22 0.005 270);
+  --empty-project-grid-line: oklch(0.185 0.005 270);
+  --shadow-canvas: oklch(0 0 0 / 0.4);
+}

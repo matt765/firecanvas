@@ -1,0 +1,214 @@
+---
+import SearchIcon from "@/assets/search.svg";
+import GridIcon from "@/assets/view-grid.svg";
+import ListIcon from "@/assets/view-list.svg";
+import Button from "@/components/common/Button.astro";
+import Select from "@/components/common/Select.astro";
+import TextInput from "@/components/common/TextInput.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+
+export interface Props {
+  view: "list" | "grid";
+  hasProjects: boolean;
+}
+
+const { view, hasProjects } = Astro.props;
+---
+
+<section class="hero">
+  <h1>Your projects</h1>
+  {hasProjects && (
+    <div class="controls">
+      <div class="search-wrap">
+        <SearchIcon width={16} height={16} aria-hidden="true" />
+        <TextInput
+          type="search"
+          id="search"
+          class="search"
+          placeholder="Search projects"
+          autocomplete="off"
+          enterkeyhint="search"
+          maxlength="100"
+          aria-label="Search projects"
+        />
+      </div>
+      <div class="select-wrap">
+        <Select id="sort" class="sort" aria-label="Sort projects">
+          <option value="recent">Recently updated</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name A-Z</option>
+          <option value="variants">Most variants</option>
+          <option value="custom">Custom order</option>
+        </Select>
+      </div>
+      <div class="view-toggle" role="group" aria-label="View mode">
+        <Tooltip text="List view" placement="bottom" offset="-1rem">
+          <Button
+            type="button"
+            data-view="list"
+            aria-pressed={view === "list" ? "true" : "false"}
+            aria-label="List view"
+          >
+            <ListIcon width={18} height={18} aria-hidden="true" />
+          </Button>
+        </Tooltip>
+        <Tooltip text="Grid view" placement="bottom" offset="-1rem">
+          <Button
+            type="button"
+            data-view="grid"
+            aria-pressed={view === "grid" ? "true" : "false"}
+            aria-label="Grid view"
+          >
+            <GridIcon width={18} height={18} aria-hidden="true" />
+          </Button>
+        </Tooltip>
+      </div>
+    </div>
+  )}
+</section>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .controls {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+  .search-wrap {
+    flex: 0 1 16rem;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: var(--space-3);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .search {
+    width: 100%;
+    min-width: 0;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3) var(--space-2)
+      calc(var(--space-3) * 2 + 16px);
+    font-size: 0.9375rem;
+    min-block-size: 44px;
+  }
+  .search:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .select-wrap {
+    flex: 0 0 auto;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  /**
+   * base-select lets Chrome style the open list instead of using the system
+   * highlight; browsers without it drop the declaration and keep `none`.
+   */
+  .sort {
+    appearance: none;
+    appearance: base-select;
+  }
+  .sort::picker-icon {
+    display: none;
+  }
+  .sort::picker(select) {
+    appearance: base-select;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-1);
+  }
+  .sort option {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+  }
+  .sort option:hover,
+  .sort option:focus {
+    background: var(--bg-hover);
+  }
+  .sort option:checked {
+    color: var(--accent);
+  }
+  .sort {
+    width: 14rem;
+    max-width: 100%;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) calc(var(--space-3) * 2 + 14px) var(--space-2)
+      var(--space-3);
+    font-size: 0.9375rem;
+    min-block-size: 44px;
+  }
+  .sort:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .view-toggle {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .view-toggle button {
+    border: 0;
+    background: transparent;
+    border-radius: calc(var(--radius-md) - 2px);
+    padding: var(--space-2) var(--space-3);
+    color: var(--text-muted);
+    min-block-size: 40px;
+    display: inline-grid;
+    place-items: center;
+  }
+  .view-toggle button svg {
+    display: block;
+  }
+  @media (max-width: 639.98px) {
+    .controls {
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+    .search-wrap {
+      flex: 1 1 100%;
+    }
+    .select-wrap {
+      flex: 1 1 10.5rem;
+      min-width: 0;
+    }
+    .sort {
+      width: 100%;
+    }
+  }
+  .view-toggle button[aria-pressed="true"] {
+    background: var(--bg-hover);
+    color: var(--accent);
+  }
+</style>

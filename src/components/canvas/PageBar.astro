@@ -1,0 +1,162 @@
+---
+import DotsIcon from "@/assets/dots.svg";
+import PlusIcon from "@/assets/plus.svg";
+import Button from "@/components/common/Button.astro";
+
+export interface Props {
+  slug: string;
+  page: string;
+  pageTabs: { dir: string; name: string }[];
+  /** Pages switched off: the bar stays in the page, so they come back without a reload. */
+  hidden: boolean;
+}
+
+const { slug, page, pageTabs, hidden } = Astro.props;
+const pageHref = (dir: string) =>
+  dir
+    ? `/projects/${slug}?page=${encodeURIComponent(dir)}`
+    : `/projects/${slug}`;
+---
+
+<nav class="page-tabs" aria-label="Pages" hidden={hidden}>
+  {pageTabs.map((tab) => (
+    <span class="page-slot" data-page-dir={tab.dir}>
+      <a
+        class="page-tab"
+        href={pageHref(tab.dir)}
+        aria-current={tab.dir === page ? "page" : undefined}
+      >
+        {tab.name}
+      </a>
+      {tab.dir === page && (
+        <Button
+          id="page-menu-btn"
+          class="icon-btn"
+          type="button"
+          title="Page options"
+          aria-label="Page options"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          popovertarget="page-menu"
+        >
+          <DotsIcon width={16} height={16} aria-hidden="true" />
+        </Button>
+      )}
+    </span>
+  ))}
+  <Button
+    id="page-add"
+    class="icon-btn"
+    type="button"
+    title="New page"
+    aria-label="New page"
+  >
+    <PlusIcon width={16} height={16} aria-hidden="true" />
+  </Button>
+</nav>
+
+<style>
+  .page-tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: 1.5rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .page-tabs[hidden] {
+    display: none;
+  }
+  .page-tab {
+    flex: none;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .page-tab[aria-current="page"] {
+    background: var(--bg-hover);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .page-slot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  /** Reordering is a drag: the tab rides over its neighbours and the rest slide. */
+  .page-slot.dragging {
+    position: relative;
+    z-index: 1;
+    cursor: grabbing;
+  }
+  .page-slot.dragging .page-tab {
+    background: var(--bg-hover);
+    color: var(--text);
+    cursor: grabbing;
+  }
+  .page-slot.shifting {
+    transition: transform 180ms ease;
+  }
+  .page-tabs.dragging-on {
+    user-select: none;
+  }
+  .page-tabs .icon-btn {
+    flex: none;
+    padding: var(--space-1);
+    background: none;
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+  }
+  @media (hover: hover) {
+    .page-tab:hover,
+    .page-tabs .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: transparent;
+      color: var(--text);
+    }
+  }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+  }
+  .icon-btn svg {
+    display: block;
+  }
+  @media (max-width: 63.999rem) {
+    .page-tabs {
+      flex: 1 1 0;
+      min-inline-size: 6rem;
+      margin-inline-start: var(--space-2);
+    }
+  }
+  @media (max-width: 63.999rem), (pointer: coarse) {
+    .page-tab {
+      position: relative;
+    }
+    .page-tab::before {
+      content: "";
+      position: absolute;
+    }
+    .page-tab::before {
+      inset-block: -6px;
+      inset-inline: 0;
+    }
+    .page-tabs .icon-btn {
+      min-inline-size: 40px;
+      min-block-size: 40px;
+    }
+  }
+  @media (max-width: 47.999rem) {
+    .page-tabs {
+      order: 1;
+      flex: 1 1 100%;
+      margin-inline-start: 0;
+    }
+  }
+</style>

@@ -1,0 +1,291 @@
+---
+import CheckIcon from "@/assets/check.svg";
+import CloseIcon from "@/assets/close.svg";
+import CopyIcon from "@/assets/copy.svg";
+import Button from "@/components/common/Button.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
+import Modal from "@/components/dialogs/Modal.astro";
+---
+
+<Modal id="fc-code-view" class="cv-dialog" aria-labelledby="fc-code-view-title">
+  <div class="cv-panel fc-modal-panel">
+    <div class="cv-bar">
+      <h2 class="cv-title" id="fc-code-view-title"></h2>
+      <div class="cv-path-row">
+        <code class="cv-path" id="fc-code-view-path"></code>
+        <Tooltip text="Copy path" placement="bottom" offset="-1rem">
+          <Button
+            id="fc-code-view-copy"
+            class="cv-icon copy-btn"
+            type="button"
+            aria-label="Copy path"
+          >
+            <CopyIcon
+              class="copy-idle"
+              width={16}
+              height={16}
+              aria-hidden="true"
+            />
+            <CheckIcon
+              class="copy-done"
+              width={16}
+              height={16}
+              aria-hidden="true"
+            />
+          </Button>
+        </Tooltip>
+      </div>
+      <Tooltip text="Close (Esc)" placement="bottom" offset="-1rem">
+        <Button
+          id="fc-code-view-close"
+          class="cv-icon cv-close"
+          type="button"
+          aria-label="Close code view"
+          data-modal-close
+        >
+          <CloseIcon width={20} height={20} aria-hidden="true" />
+        </Button>
+      </Tooltip>
+    </div>
+    <p class="cv-status" id="fc-code-view-status" role="status"></p>
+    <div class="cv-code-wrap" id="fc-code-view-wrap">
+      <pre
+        class="cv-code"
+        id="fc-code-view-pre"
+        tabindex="0"
+      ><code id="fc-code-view-code" /></pre>
+      <div class="cv-copy-code">
+        <Tooltip text="Copy code" placement="bottom" offset="-1rem">
+          <Button
+            id="fc-code-view-copy-code"
+            class="cv-icon cv-copy-code-btn copy-btn"
+            type="button"
+            aria-label="Copy code"
+          >
+            <CopyIcon
+              class="copy-idle"
+              width={20}
+              height={20}
+              aria-hidden="true"
+            />
+            <CheckIcon
+              class="copy-done"
+              width={20}
+              height={20}
+              aria-hidden="true"
+            />
+          </Button>
+        </Tooltip>
+      </div>
+    </div>
+  </div>
+</Modal>
+
+<script>
+  import { initCodeViewDialog } from "@/scripts/dialogs/code-view-dialog";
+
+  initCodeViewDialog();
+</script>
+
+<style>
+  .cv-dialog {
+    inline-size: calc((100vw - var(--space-5) * 2) * 0.72);
+    block-size: calc((100svh - var(--space-5) * 2) * 0.88);
+    max-inline-size: none;
+    max-block-size: none;
+  }
+
+  .cv-panel {
+    block-size: 100%;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .cv-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .cv-title {
+    flex: none;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .cv-title {
+    max-inline-size: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 47.999rem) {
+    .cv-dialog {
+      inline-size: calc(100% - var(--space-3) * 2);
+      block-size: calc(100% - var(--space-3) * 2);
+    }
+
+    .cv-bar {
+      padding-inline: var(--space-3);
+    }
+
+    .cv-path-row {
+      margin-inline-start: var(--space-2);
+    }
+  }
+
+  @media (max-width: 29.999rem) {
+    .cv-bar {
+      flex-wrap: wrap;
+      row-gap: var(--space-1);
+    }
+
+    .cv-title {
+      flex: 1 1 0;
+      max-inline-size: none;
+    }
+
+    .cv-bar .cv-path-row {
+      order: 1;
+      flex-basis: 100%;
+      margin-inline-start: 0;
+    }
+
+    .cv-icon {
+      min-inline-size: 40px;
+      min-block-size: 40px;
+    }
+  }
+
+  .cv-path-row {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    margin-inline-start: var(--space-4);
+  }
+
+  .cv-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .cv-icon {
+    display: inline-grid;
+    place-items: center;
+    padding: var(--space-1);
+    background: none;
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+  }
+
+  .cv-icon svg {
+    display: block;
+  }
+
+  .cv-close {
+    margin-inline-start: auto;
+    padding: var(--space-2);
+  }
+
+  @media (hover: hover) {
+    .cv-icon:hover {
+      background: var(--bg-hover);
+      border-color: transparent;
+      color: var(--text);
+    }
+  }
+
+  .copy-btn .copy-done,
+  .copy-btn[data-copied] .copy-idle {
+    display: none;
+  }
+
+  .copy-btn[data-copied] .copy-done {
+    display: block;
+  }
+
+  .cv-status {
+    margin: 0;
+    padding: var(--space-5);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .cv-status.is-error {
+    color: var(--danger);
+  }
+
+  .cv-status[hidden],
+  .cv-code-wrap[hidden] {
+    display: none;
+  }
+
+  .cv-code-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    min-block-size: 0;
+  }
+
+  .cv-copy-code {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-6);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .cv-copy-code-btn {
+    padding: var(--space-2);
+  }
+
+  .cv-code {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: var(--space-4);
+    overflow: auto;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    tab-size: 2;
+    white-space: pre;
+  }
+
+  .cv-code :global(.cv-tag) {
+    color: var(--text-code-tag);
+  }
+
+  .cv-code :global(.cv-attr) {
+    color: var(--text-code-attr);
+  }
+
+  .cv-code :global(.cv-string) {
+    color: var(--text-code-string);
+  }
+
+  .cv-code :global(.cv-comment) {
+    color: var(--text-code-comment);
+    font-style: italic;
+  }
+
+  .cv-code:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+</style>

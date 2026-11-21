@@ -1,0 +1,87 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export type Props = HTMLAttributes<"dialog"> & {
+  dismissible?: boolean;
+};
+
+const { dismissible = true, class: className, ...rest } = Astro.props;
+---
+
+<dialog
+  {...rest}
+  class:list={["fc-modal", className]}
+  data-modal-dismissible={dismissible ? "" : undefined}
+>
+  <slot />
+</dialog>
+
+<script>
+  import { initModals } from "@/scripts/dialogs/modal";
+
+  initModals();
+</script>
+
+<style is:global>
+  .fc-modal {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .fc-modal::backdrop {
+    background: oklch(0 0 0 / 0.6);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .fc-modal-panel {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .fc-modal .fc-modal-close {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-muted);
+  }
+
+  /** The tooltip around the button takes its corner, so the bubble sits under it. */
+  .fc-modal .tooltip:has(> .fc-modal-close) {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+
+  .fc-modal .tooltip > .fc-modal-close {
+    position: static;
+  }
+
+  @media (hover: hover) {
+    .fc-modal .fc-modal-close:hover {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text);
+    }
+  }
+
+  .fc-modal .fc-modal-close[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+</style>

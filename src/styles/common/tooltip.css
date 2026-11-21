@@ -1,0 +1,85 @@
+/** The hover bubble shared by the Astro and React tooltips. */
+.tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+/**
+ * The bubble never takes the pointer: it sits over the neighbouring rows, so
+ * as a target it would keep the hover alive after the trigger has been left.
+ *
+ * Only the opacity animates, on a layer held for good: moving the box, or
+ * gaining a layer just for the fade, re-renders the text when it ends, and the
+ * glyphs visibly shift inside the bubble.
+ */
+.bubble {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  padding: var(--space-1) var(--space-3);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0.25rem 0.75rem var(--shadow-canvas);
+  color: var(--text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: pre-line;
+  inline-size: max-content;
+  max-inline-size: min(18rem, calc(100vw - 2rem));
+  transform: translateX(calc(-50% + var(--tooltip-offset)));
+  transition: opacity 120ms ease;
+}
+
+.tooltip[data-placement="top"] .bubble {
+  bottom: calc(100% + var(--space-2));
+}
+
+.tooltip[data-placement="bottom"] .bubble {
+  top: calc(100% + var(--space-2));
+}
+
+/** The delay is on the way in only, so leaving still dismisses at once. */
+@media (hover: hover) {
+  .tooltip:hover .bubble {
+    opacity: 1;
+    transition-delay: var(--tooltip-delay);
+  }
+}
+
+/**
+ * Tab only: a key press also turns focus left behind by a click into
+ * :focus-visible, and that bubble would stay with no hover at all. :where
+ * keeps the specificity low, so the dismissal rules below still win.
+ */
+:where(:root[data-keyboard-focus]) .tooltip:has(:focus-visible) .bubble {
+  opacity: 1;
+}
+
+/**
+ * Hover only: shown on hover of an element that is not in use. A focused
+ * select is either open or was just used, so the bubble stays away from it.
+ */
+.tooltip[data-hover-only][data-placement]:not(:hover) .bubble,
+.tooltip[data-hover-only][data-placement]:has(:focus) .bubble {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+:root[data-keyboard-focus]
+  .tooltip[data-hover-only][data-placement]:not([data-tooltip-dismissed]):has(
+    :focus-visible
+  )
+  .bubble {
+  opacity: 1;
+}
+
+/** Put away with Escape, or covered by an open menu or its trigger. */
+.tooltip[data-tooltip-dismissed] .bubble,
+.tooltip:has([aria-expanded="true"]) .bubble,
+:root:has([popover="auto"]:popover-open) .tooltip:not([popover] *) .bubble {
+  opacity: 0;
+  transition-delay: 0ms;
+}
