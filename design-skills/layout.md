@@ -1,6 +1,6 @@
 # Layout and space
 
-> Sources: Impeccable (Apache-2.0) `layout.md`, v4.3.1 · Open Design (Apache-2.0) spatial and responsive craft · Every Layout and Utopia for scale reasoning.
+> Adapted from: Impeccable (Apache-2.0) `layout.md`, v4.3.1 · Open Design (Apache-2.0) spatial and responsive craft · Every Layout and Utopia for scale reasoning.
 
 ## Spacing
 

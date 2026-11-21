@@ -1,6 +1,6 @@
 # Operate - apps, dashboards, tools
 
-> Sources: Impeccable (Apache-2.0) `operate.md`, v4.3.1 · Open Design (Apache-2.0) `craft/state-coverage.md` · patterns restated from GitHub Primer (saving, degraded states) and IBM Carbon (data tables).
+> Adapted from: Impeccable (Apache-2.0) `operate.md`, v4.3.1 · Open Design (Apache-2.0) `craft/state-coverage.md` · patterns restated from GitHub Primer (saving, degraded states) and IBM Carbon (data tables).
 
 The user is in a task. The tool should disappear into it.
 

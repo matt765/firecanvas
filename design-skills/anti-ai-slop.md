@@ -1,6 +1,6 @@
 # Anti-AI-slop
 
-> Sources: refero_skill (MIT) `references/anti-ai-slop.md` · Anthropic `frontend-design` (Apache-2.0), Sep 2026 calibration · taste-skill (MIT) v2 AI-tell list · Impeccable (Apache-2.0) `new-work.md` calibration · Impeccable (Apache-2.0) pre-v4 brand register (imagery, single kicker).
+> Adapted from: refero_skill (MIT) `references/anti-ai-slop.md` · Anthropic `frontend-design` (Apache-2.0), Sep 2026 calibration · taste-skill (MIT) v2 AI-tell list · Impeccable (Apache-2.0) `new-work.md` calibration · Impeccable (Apache-2.0) pre-v4 brand register (imagery, single kicker).
 > Read on every task.
 
 AI-generated interfaces converge, because averaging is what the training data rewards. The

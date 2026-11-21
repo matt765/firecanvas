@@ -1,6 +1,6 @@
 # Colour
 
-> Sources: Impeccable (Apache-2.0) `colorize.md` and `new-work.md` colour strategies, v4.3.1 · Open Design (Apache-2.0) `craft/color.md` · refero_skill (MIT) `references/color.md` · contrast thresholds from WCAG 2.2 AA; role scale after Radix Colors.
+> Adapted from: Impeccable (Apache-2.0) `colorize.md` and `new-work.md` colour strategies, v4.3.1 · Open Design (Apache-2.0) `craft/color.md` · refero_skill (MIT) `references/color.md` · contrast thresholds from WCAG 2.2 AA; role scale after Radix Colors.
 
 ## Strategy before swatches
 

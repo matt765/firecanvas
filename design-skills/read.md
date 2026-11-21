@@ -1,6 +1,6 @@
 # Read - articles, documentation, long-form
 
-> Sources: Open Design (Apache-2.0) `craft/typography-hierarchy-editorial.md` · Impeccable (Apache-2.0) Read mode notes in `operate.md`, v4.3.1 · reading-behaviour findings restated from Nielsen Norman Group.
+> Adapted from: Open Design (Apache-2.0) `craft/typography-hierarchy-editorial.md` · Impeccable (Apache-2.0) Read mode notes in `operate.md`, v4.3.1 · reading-behaviour findings restated from Nielsen Norman Group.
 
 The visitor came to understand something. Structure for comprehension first, then make the
 reading worth staying in.

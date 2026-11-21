@@ -40,7 +40,8 @@ npm run dev
 Open `http://localhost:4321`. Leave the terminal running; `Ctrl+C` stops it.
 
 `npm run start` (or `npm start`) works too: it builds the app every time, then
-serves the build. The build downloads the interface fonts, so it needs internet.
+serves the build. The interface fonts come from Google Fonts: `npm run dev` and
+the build download them and keep a copy, so the first run needs internet.
 
 Astro's telemetry is off: the npm scripts load `ASTRO_TELEMETRY_DISABLED=1` from
 `astro.env`. Running `npx astro` by hand skips that file.
@@ -600,9 +601,9 @@ it. This is what the code does about that:
 - **No account, no API key, no telemetry.** The app has no login and never talks
   to a model. Astro's telemetry is off in every npm script; `npx astro` run by
   hand skips that setting.
-- **What does reach the internet.** The build downloads the interface fonts from
-  Google Fonts, a canvas export loads them from there when opened, so does a
-  style preview in the design system window, and a variant
+- **What does reach the internet.** `npm run dev` and the build download the
+  interface fonts from Google Fonts, a canvas export loads them from there when
+  opened, so does a style preview in the design system window, and a variant
   can load whatever its HTML asks for, as a normal page would.
 - **CI.** Workflows get a read-only token, and actions are pinned to a commit hash.
 

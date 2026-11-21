@@ -132,13 +132,18 @@ license file and is not bundled into `dist/`.
 
 ## Sources restated, not copied
 
-Several files state thresholds, findings and platform conventions taken from
-sources that are not open-licensed. Those are facts and numbers restated in our
-own words, cited inline where they are used, with no text copied: W3C (WCAG 2.2,
-ARIA APG), web.dev and webstatus.dev (Baseline browser support), Nielsen Norman
-Group, Baymard Institute, Spiegel Research Center, Apple Human Interface
-Guidelines, Material Design 3, GOV.UK Design System, GitHub Primer, IBM Carbon,
-Datawrapper, Google PAIR, Shape of AI, and the EU AI Act and Digital Services Act.
+Several files state thresholds, findings, values and platform conventions taken
+from the sources below. Those are facts and numbers restated in our own words,
+cited inline where they are used, with no text copied: W3C (WCAG 2.2, ARIA APG),
+MDN, web.dev and webstatus.dev (Baseline browser support), WebKit and Chrome
+release notes, Nielsen Norman Group, Baymard Institute, Spiegel Research Center,
+Apple Human Interface Guidelines, Material Design 3, GOV.UK Design System and
+GOV.UK style guide, Microsoft Writing Style Guide, GitHub Primer, IBM Carbon,
+Datawrapper, Claus Wilke's _Fundamentals of Data Visualization_, Steven Hoober
+(UXmatters), Every Layout, Utopia, Radix Colors (MIT, Copyright (c) 2021-2022
+Modulz, Copyright (c) 2022-Present WorkOS), Emil Kowalski's animation skills
+(MIT, Copyright (c) 2026 Emil Kowalski), Unsplash's hotlinking guidance, Google
+PAIR, Shape of AI, and the EU AI Act and Digital Services Act.
 
 ---
 

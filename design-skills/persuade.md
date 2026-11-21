@@ -1,6 +1,6 @@
 # Persuade - landings, marketing, pricing, portfolios
 
-> Sources: Impeccable (Apache-2.0) brand register and `new-work.md`, v4.3.1 · taste-skill (MIT) v2 landing rules and `redesign-skill` content rules · research restated from Nielsen Norman Group (scrolling and attention, trust), Baymard Institute (checkout and cart abandonment), Spiegel Research Center (reviews), and the EU Digital Services Act Article 25 for the manipulation bans.
+> Adapted from: Impeccable (Apache-2.0) brand register and `new-work.md`, v4.3.1 · taste-skill (MIT) v2 landing rules and `redesign-skill` content rules · research restated from Nielsen Norman Group (scrolling and attention, trust), Baymard Institute (checkout and cart abandonment), Spiegel Research Center (reviews), and the EU Digital Services Act Article 25 for the manipulation bans.
 
 Design _is_ the product here. A visitor's impression is the thing being made, so timid
 reads as invisible. Commit. This file covers structure and conversion; `expressive.md`

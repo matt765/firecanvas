@@ -1,6 +1,6 @@
 # Craft floor
 
-> Sources: Impeccable (Apache-2.0) `skill/reference/craft-floor.md`, v4.3.1 · refero_skill (MIT) `craft-details.md` · Impeccable (Apache-2.0) pre-v4 brand register (single kicker) · thresholds from WCAG 2.2 AA.
+> Adapted from: Impeccable (Apache-2.0) `skill/reference/craft-floor.md`, v4.3.1 · refero_skill (MIT) `craft-details.md` · Impeccable (Apache-2.0) pre-v4 brand register (single kicker) · thresholds from WCAG 2.2 AA.
 > Read before writing any UI, including small edits. Never announce the checklist; just meet it.
 
 The floor is mechanical. It never picks the direction - it stops a good direction from

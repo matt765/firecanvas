@@ -1,6 +1,6 @@
 # Typography
 
-> Sources: Open Design (Apache-2.0) `craft/typography.md` and `craft/typography-hierarchy.md` · Impeccable (Apache-2.0) `typeset.md` and `new-work.md` reflex list, v4.3.1 · refero_skill (MIT) `references/typography.md`.
+> Adapted from: Open Design (Apache-2.0) `craft/typography.md` and `craft/typography-hierarchy.md` · Impeccable (Apache-2.0) `typeset.md` and `new-work.md` reflex list, v4.3.1 · refero_skill (MIT) `references/typography.md`.
 
 ## Choose the faces
 

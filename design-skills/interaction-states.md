@@ -1,6 +1,6 @@
 # Interaction states
 
-> Sources: Open Design (Apache-2.0) `craft/state-coverage.md` and interaction craft · refero_skill (MIT) `references/craft-details.md` · WCAG 2.2; Popover and dialog behaviour per MDN.
+> Adapted from: Open Design (Apache-2.0) `craft/state-coverage.md` and interaction craft · refero_skill (MIT) `references/craft-details.md` · WCAG 2.2; Popover and dialog behaviour per MDN.
 
 The most reliable failure in generated UI is shipping only the populated, resting state.
 

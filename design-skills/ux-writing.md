@@ -1,6 +1,6 @@
 # UX writing
 
-> Sources: refero_skill (MIT) `references/copywriting.md` · Open Design (Apache-2.0) UX-writing craft · Impeccable (Apache-2.0) `clarify.md` · plain-language practice from the GOV.UK style guide and the Microsoft Writing Style Guide.
+> Adapted from: refero_skill (MIT) `references/copywriting.md` · Open Design (Apache-2.0) UX-writing craft · Impeccable (Apache-2.0) `clarify.md` · plain-language practice from the GOV.UK style guide and the Microsoft Writing Style Guide.
 
 Copy is an interface between a person and their next step. Clarity, then respect, then
 character - in that order. Most bad brand voice starts with character and skips clarity.

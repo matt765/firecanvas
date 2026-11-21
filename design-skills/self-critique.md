@@ -1,6 +1,6 @@
 # Self-critique
 
-> Sources: Open Design (Apache-2.0) `discovery.ts` five-dimension review · Impeccable (Apache-2.0) finish-review discipline.
+> Adapted from: Open Design (Apache-2.0) `discovery.ts` five-dimension review · Impeccable (Apache-2.0) finish-review discipline.
 > Run silently after every variant, before moving on. Never print the scores.
 
 Two passes is normal. The user asked for a design, not a report - fix what the pass finds

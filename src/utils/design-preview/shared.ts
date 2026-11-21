@@ -2,9 +2,6 @@ import type { Roles } from "@/utils/design-roles";
 import type { ComponentTokens, TypeLevel } from "@/utils/design-tokens";
 import type { FontNote, FontPlan } from "@/utils/font-substitutes";
 
-/** The width the preview is drawn for, the same a web variant has by default. */
-export const PREVIEW_WIDTH = 1440;
-
 export const escapeHtml = (text: string): string =>
   text.replace(
     /[&<>"']/g,

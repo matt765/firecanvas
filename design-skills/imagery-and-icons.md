@@ -1,6 +1,6 @@
 # Imagery and icons
 
-> Sources: refero_skill (MIT) `references/icons.md` and `references/anti-ai-slop.md` (media role) · Impeccable (Apache-2.0) imagery discipline, v4.3.1, and pre-v4 brand register (product views and SVG count as imagery) · Unsplash hotlinking guidance.
+> Adapted from: refero_skill (MIT) `references/icons.md` and `references/anti-ai-slop.md` (media role) · Impeccable (Apache-2.0) imagery discipline, v4.3.1, and pre-v4 brand register (product views and SVG count as imagery) · Unsplash hotlinking guidance.
 
 ## Imagery is not optional on briefs that imply it
 

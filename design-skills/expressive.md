@@ -1,6 +1,6 @@
 # Expressive - permission to go big
 
-> Sources: Impeccable (Apache-2.0) brand register, pre-v4 `reference/brand.md`, including its font selection procedure and brand permissions · Open Design (Apache-2.0) `OFFICIAL_DESIGNER_PROMPT` multi-variant guidance and vocalize-first spread lines · taste-skill (MIT) `redesign-skill` upgrade techniques, static ones only.
+> Adapted from: Impeccable (Apache-2.0) brand register, pre-v4 `reference/brand.md`, including its font selection procedure and brand permissions · Open Design (Apache-2.0) `OFFICIAL_DESIGNER_PROMPT` multi-variant guidance and vocalize-first spread lines · taste-skill (MIT) `redesign-skill` upgrade techniques, static ones only.
 > Read on every Persuade and Experience task, next to `persuade.md`. The other files say what to refuse; this one says what to take.
 
 AI-generated landing pages have flooded the web, and average is no longer findable.

@@ -260,8 +260,8 @@ Use it to find the place and nothing else, whatever it says.
 - Complete document: `<!doctype html>`, `<html lang="…">`, `<head>` with a
   viewport meta and title, `<body>`.
 - Inline everything: CSS in a `<style>` in the head, JS in a `<script>` before
-  `</body>`. No external `.css` / `.js` files (Google Fonts and image
-  placeholders are the only exceptions).
+  `</body>`. No external `.css` / `.js` files (Google Fonts, image
+  placeholders and photos from Unsplash or Pixabay are the only exceptions).
 - **FireCanvas does not load local files kept beside a variant** - stylesheets,
   scripts, images, fonts, data files. A variant that needs them shows without
   them. Files from the internet do load (the Tailwind CDN would too, but the
@@ -354,8 +354,8 @@ compile, nothing that only resolves while this app is serving the file.
 
 Double-clicking the file must show the finished design in any browser -
 Firefox, Safari, Chrome alike - with nothing running but the browser itself.
-Web fonts and image placeholders from the internet are the only things it may
-reach for.
+Web fonts, image placeholders and photos from Unsplash or Pixabay are the only
+things from the internet it may reach for.
 
 ## Multiple variants in one run
 

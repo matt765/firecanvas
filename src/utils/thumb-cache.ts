@@ -20,7 +20,6 @@ const THUMBS_DIR = path.join(PROJECTS_DIR, THUMBS_FOLDER);
 
 /** A picture of one variant at reference width; the card crops it from the top. */
 export const THUMB_WIDTH = 1440;
-export const THUMB_HEIGHT = 900;
 
 /** Room for a full-width sheet as PNG, well above what a card ever needs. */
 export const MAX_THUMB_BYTES = 8 * 1024 * 1024;

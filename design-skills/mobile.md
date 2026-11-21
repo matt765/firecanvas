@@ -1,6 +1,6 @@
 # Mobile screens
 
-> Sources: conventions restated from Apple Human Interface Guidelines (iOS 26 materials, tab bars, layout) and Material Design 3 · Impeccable (Apache-2.0) native notes, v4.3.1 · touch research from Steven Hoober via UXmatters.
+> Adapted from: conventions restated from Apple Human Interface Guidelines (iOS 26 materials, tab bars, layout) and Material Design 3 · Impeccable (Apache-2.0) native notes, v4.3.1 · touch research from Steven Hoober via UXmatters.
 
 A phone screen is not a website made narrow. Design it at device size - 393×852 is a
 reasonable default - and let the platform's conventions do the work they already do.

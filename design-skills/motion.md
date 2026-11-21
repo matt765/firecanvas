@@ -1,6 +1,6 @@
 # Motion
 
-> Sources: refero_skill (MIT) `references/motion.md` · Open Design (Apache-2.0) `craft/animation-discipline.md` · Impeccable (Apache-2.0) `animate.md`, v4.3.1 · Emil Kowalski's animation standards (MIT) for the per-control timings.
+> Adapted from: refero_skill (MIT) `references/motion.md` · Open Design (Apache-2.0) `craft/animation-discipline.md` · Impeccable (Apache-2.0) `animate.md`, v4.3.1 · Emil Kowalski's animation standards (MIT) for the per-control timings.
 
 ## What motion is for here
 
