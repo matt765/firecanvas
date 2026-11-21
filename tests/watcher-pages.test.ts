@@ -36,7 +36,9 @@ const others = (events: (string | null)[]) =>
 /**
  * File-system events are timing-dependent, so every assertion waits for a
  * condition instead of a fixed delay. The point is whether the watcher fires
- * at all, never how fast.
+ * at all, never how fast. A test of silence first waits for a write to the
+ * project under test itself: one watcher reports in order, so anything its
+ * setup caused has arrived by then.
  */
 describe("subscribeNotes", () => {
   it("reports a hand-written notes file as a notes change, not a state change", async () => {
@@ -120,7 +122,7 @@ describe("page folders", () => {
     const stop = subscribe((slug) => events.push(slug));
 
     try {
-      await caughtUp(events);
+      await watcherCaughtUp(project, events);
       events.length = 0;
       writeFileSync(path.join(project, "assets", "seed.html"), "changed");
       await caughtUp(events);
@@ -147,7 +149,7 @@ describe("page folders", () => {
     const stop = subscribe((slug) => events.push(slug));
 
     try {
-      await caughtUp(events);
+      await watcherCaughtUp(project, events);
       events.length = 0;
       await setVariantOrder("paged-order", ["b.html", "a.html"], "pricing");
       await caughtUp(events);

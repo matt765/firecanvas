@@ -16,6 +16,8 @@ import {
   ORDER_FILE,
   type ProjectMeta,
   PROJECTS_DIR,
+  readPages,
+  registeredPages,
   shownPages,
   withDefaultLayout,
 } from "@/utils/projects";
@@ -169,6 +171,27 @@ const isPageTouch = (
   );
 };
 
+/**
+ * And for a helper folder, one that is not a page of the project at all:
+ * nothing in it is shown, so a file written there changes nothing.
+ */
+const isHelperTouch = (
+  slug: string,
+  event: string,
+  name: string | Buffer | null,
+): boolean => {
+  if (event !== "change" || typeof name !== "string") return false;
+  let isFolder = false;
+  try {
+    isFolder = statSync(path.join(PROJECTS_DIR, slug, name)).isDirectory();
+  } catch (error) {
+    if (!isMissing(error)) console.error(`Could not read ${name}:`, error);
+    return false;
+  }
+  if (!isFolder) return false;
+  return !registeredPages(readPages(readMetaSync(slug))).includes(name);
+};
+
 const folderIds = new WeakMap<FSWatcher, bigint | null>();
 
 const folderId = (folder: string): bigint | null => {
@@ -216,6 +239,7 @@ const watchProject = (slug: string): void => {
         return;
       }
       if (isOwnWrite(name) || isPageTouch(slug, event, name)) return;
+      if (isHelperTouch(slug, event, name)) return;
       schedule(slug);
     });
     /**
