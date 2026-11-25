@@ -13,6 +13,7 @@ import {
 } from "@/utils/notes";
 import { inUseMessage, isInUse } from "@/utils/project-actions";
 import {
+  ConflictError,
   isValidSlug,
   isValidVariantFile,
   projectFullPath,
@@ -40,13 +41,17 @@ const checkId = (url: URL): string | Response => {
   return id;
 };
 
-/** A notes file that cannot be read or written costs the note, not the canvas. */
+/** A project file that cannot be read or written costs the note, not the canvas. */
 const failed = (action: string, error: unknown): Response => {
   if (isInUse(error)) {
     const outcome = action === "read" ? "read" : "saved";
-    const message = inUseMessage("The notes file", outcome);
+    const message = inUseMessage("The project's _project.json", outcome);
     console.error(message, error);
     return new Response(message, { status: 409 });
+  }
+  if (error instanceof ConflictError) {
+    console.error(error.message, error);
+    return new Response(error.message, { status: 409 });
   }
   return serverError(`Could not ${action} the notes:`, error);
 };

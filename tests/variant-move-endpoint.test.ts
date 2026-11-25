@@ -1,13 +1,15 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  folderData,
   makeProject,
   projectMeta,
   type ProjectsModule,
   useTempProjects,
+  writeFolderData,
   writeVariant,
 } from "./helpers";
 
@@ -44,9 +46,6 @@ let projects!: ProjectsModule;
 let move!: { POST: Route; ALL: Route };
 let serial = 0;
 
-const readJson = (...parts: string[]): unknown =>
-  JSON.parse(readFileSync(path.join(...parts), "utf8"));
-
 const send = (
   slug: string,
   file: string,
@@ -74,14 +73,8 @@ const seed = (): { slug: string; root: string; about: string } => {
   mkdirSync(path.join(root, "contact"));
   for (const name of ["a.html", "b.html", "c.html"]) writeVariant(root, name);
   for (const name of ["x.html", "y.html"]) writeVariant(about, name);
-  writeFileSync(
-    path.join(root, "_order.json"),
-    JSON.stringify(["c.html", "b.html", "a.html"]),
-  );
-  writeFileSync(
-    path.join(about, "_order.json"),
-    JSON.stringify(["y.html", "x.html"]),
-  );
+  writeFolderData(root, { order: ["c.html", "b.html", "a.html"] });
+  writeFolderData(about, { order: ["y.html", "x.html"] });
   return { slug, root, about };
 };
 
@@ -153,43 +146,32 @@ describe("POST /api/variants/[slug]/move", () => {
 
   it("takes the notes and the width along", async () => {
     const { slug, root, about } = project;
-    writeFileSync(
-      path.join(root, "_notes.json"),
-      JSON.stringify({
-        version: 1,
-        notes: [note("n1", "b.html"), note("n2", "a.html")],
-      }),
-    );
-    writeFileSync(
-      path.join(about, "_notes.json"),
-      JSON.stringify({ version: 1, notes: [note("n3", "x.html")] }),
-    );
-    writeFileSync(
-      path.join(root, "_widths.json"),
-      JSON.stringify({ "b.html": 900, "a.html": 500 }),
-    );
+    writeFolderData(root, {
+      notes: [note("n1", "b.html"), note("n2", "a.html")],
+    });
+    writeFolderData(about, { notes: [note("n3", "x.html")] });
+    writeFolderData(root, { widths: { "b.html": 900, "a.html": 500 } });
 
     await send(slug, "b.html", { to: "about" });
 
-    const source = readJson(root, "_notes.json") as { notes: { id: string }[] };
-    const target = readJson(about, "_notes.json") as {
+    const source = { notes: folderData(root).notes } as {
+      notes: { id: string }[];
+    };
+    const target = { notes: folderData(about).notes } as {
       notes: { id: string; file: string }[];
     };
     expect(source.notes.map((entry) => entry.id)).toEqual(["n2"]);
     expect(target.notes.map((entry) => entry.id)).toEqual(["n3", "n1"]);
     expect(target.notes[1].file).toBe("b.html");
-    expect(readJson(root, "_widths.json")).toEqual({ "a.html": 500 });
-    expect(readJson(about, "_widths.json")).toEqual({ "b.html": 900 });
+    expect(folderData(root).widths).toEqual({ "a.html": 500 });
+    expect(folderData(about).widths).toEqual({ "b.html": 900 });
   });
 
   it("refuses a taken name and changes nothing", async () => {
     const { slug, root, about } = project;
     const original = writeVariant(root, "x.html", { body: "<p>root</p>" });
     const before = readFileSync(path.join(about, "x.html"), "utf8");
-    writeFileSync(
-      path.join(root, "_widths.json"),
-      JSON.stringify({ "x.html": 900 }),
-    );
+    writeFolderData(root, { widths: { "x.html": 900 } });
 
     const response = await send(slug, "x.html", { to: "about" });
 
@@ -197,8 +179,8 @@ describe("POST /api/variants/[slug]/move", () => {
     expect(await response.text()).toContain('"x.html"');
     expect(readFileSync(path.join(about, "x.html"), "utf8")).toBe(before);
     expect(readFileSync(original, "utf8")).toContain("<p>root</p>");
-    expect(readJson(root, "_widths.json")).toEqual({ "x.html": 900 });
-    expect(existsSync(path.join(about, "_widths.json"))).toBe(false);
+    expect(folderData(root).widths).toEqual({ "x.html": 900 });
+    expect(Object.keys(folderData(about).widths).length > 0).toBe(false);
   });
 
   it("refuses the page the variant is on", async () => {

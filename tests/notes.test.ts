@@ -1,13 +1,17 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  pageData,
+  PROJECT_FILE,
   projectMeta,
+  readProjectFile,
   useTempProjects,
   watcherCaughtUp,
+  writePageData,
   writeVariant,
 } from "./helpers";
 
@@ -95,7 +99,10 @@ const create = async (
 };
 
 const readFile = (project: string): { version: number; notes: unknown[] } => {
-  return JSON.parse(readFileSync(path.join(project, "_notes.json"), "utf8"));
+  return {
+    version: readProjectFile(project).version as number,
+    notes: pageData(project).notes,
+  };
 };
 
 describe("GET /api/projects/[slug]/notes", () => {
@@ -123,22 +130,25 @@ describe("GET /api/projects/[slug]/notes", () => {
     expect((await notes.GET(context("Bad/slug"))).status).toBe(400);
     setup("guarded");
     expect(
-      (await notes.GET(context("guarded", { query: { file: "_meta.json" } })))
-        .status,
+      (
+        await notes.GET(
+          context("guarded", { query: { file: "_project.json" } }),
+        )
+      ).status,
     ).toBe(400);
     expect((await notes.GET(context("nowhere"))).status).toBe(404);
   });
 
-  it("answers 500 and leaves the file alone when it is not valid JSON", async () => {
+  it("answers 500 to a read and 409 to a change, and leaves the file alone, when it is not valid JSON", async () => {
     const project = setup("broken");
-    writeFileSync(path.join(project, "_notes.json"), "{ not json", "utf8");
+    writeFileSync(path.join(project, PROJECT_FILE), "{ not json", "utf8");
 
     expect((await notes.GET(context("broken"))).status).toBe(500);
     const response = await notes.POST(
       context("broken", { method: "POST", body: valid }),
     );
-    expect(response.status).toBe(500);
-    expect(readFileSync(path.join(project, "_notes.json"), "utf8")).toBe(
+    expect(response.status).toBe(409);
+    expect(readFileSync(path.join(project, PROJECT_FILE), "utf8")).toBe(
       "{ not json",
     );
   });
@@ -193,7 +203,7 @@ describe("POST /api/projects/[slug]/notes", () => {
     const bad = [
       null,
       { ...valid, file: "../hero.html" },
-      { ...valid, file: "_meta.json" },
+      { ...valid, file: "_project.json" },
       { ...valid, x: "12" },
       { ...valid, y: Number.NaN },
       { ...valid, width: 0 },
@@ -313,11 +323,7 @@ describe("DELETE /api/projects/[slug]/notes", () => {
   it("keeps entries it cannot read when it rewrites the file", async () => {
     const project = setup("foreign");
     const foreign = { id: "odd", note: "written by hand" };
-    writeFileSync(
-      path.join(project, "_notes.json"),
-      JSON.stringify({ version: 1, notes: [foreign] }),
-      "utf8",
-    );
+    writePageData(project, "", { notes: [foreign] });
     const note = await create("foreign");
     await notes.DELETE(
       context("foreign", { method: "DELETE", query: { id: note.id } }),
@@ -366,7 +372,7 @@ describe("variant rename", () => {
       }),
       url,
     });
-    expect(existsSync(path.join(project, "_notes.json"))).toBe(false);
+    expect(pageData(project).notes).toEqual([]);
   });
 });
 

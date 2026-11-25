@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -8,6 +7,7 @@ import { methodNotAllowed } from "@/utils/http";
 import {
   makeProject,
   projectMeta,
+  readProjectFile,
   useTempProjects,
   writeVariant,
 } from "./helpers";
@@ -44,8 +44,7 @@ const put = (route: Route, slug: string, body: unknown): Promise<Response> =>
     }),
   });
 
-const metaOf = (slug: string) =>
-  JSON.parse(readFileSync(path.join(dir, slug, "_meta.json"), "utf8"));
+const metaOf = (slug: string) => readProjectFile(path.join(dir, slug));
 
 describe("PUT /api/projects/[slug]/layout", () => {
   it("saves the layout and answers with it", async () => {

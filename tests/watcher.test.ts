@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -19,6 +19,7 @@ import {
   useTempProjects,
   waitFor,
   watcherCaughtUp,
+  writePageData,
   writeVariant,
 } from "./helpers";
 
@@ -239,7 +240,7 @@ describe("a watched folder that is deleted", () => {
 });
 
 describe("the variant order", () => {
-  it("reports an _order.json rewritten by hand or by an agent", async () => {
+  it("reports an order rewritten by hand or by an agent", async () => {
     const { listVariants } = await import("@/utils/projects");
     const project = makeProject(dir, "reordered", projectMeta("reordered"));
     writeVariant(project, "a.html");
@@ -251,11 +252,7 @@ describe("the variant order", () => {
     try {
       await watcherCaughtUp(path.join(dir, "watched"), events);
       events.length = 0;
-      writeFileSync(
-        path.join(project, "_order.json"),
-        JSON.stringify(["b.html", "a.html"]),
-        "utf8",
-      );
+      writePageData(project, "", { order: ["b.html", "a.html"] });
       expect(await waitFor(() => events.includes("reordered"))).toBe(true);
     } finally {
       stop();

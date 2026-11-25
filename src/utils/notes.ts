@@ -1,14 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { retryInUse } from "@/utils/project-writes";
-import { isValidVariantFile, variantDir, writeJson } from "@/utils/projects";
+import {
+  editSection,
+  readProjectFile,
+  readSection,
+  updateProjectFile,
+} from "@/utils/project-file";
+import { ConflictError, projectDir } from "@/utils/project-meta";
+import { isValidVariantFile, variantDir } from "@/utils/projects";
 
-export const NOTES_FILE = "_notes.json";
-
-const NOTES_VERSION = 1;
 const MAX_NOTE_TEXT = 5000;
 const MAX_ANCHOR_TEXT = 120;
 const MAX_SELECTOR = 1000;
@@ -156,62 +158,46 @@ export const parseNotePatch = (body: unknown): NotePatch | string => {
   return patch;
 };
 
-/** Every page keeps its own notes file, in the folder its variants are in. */
+/** A page's notes are kept with the page; the folder only has to exist. */
 const notesDir = (slug: string, page: string): string | null => {
   const dir = variantDir(slug, page);
   return dir && existsSync(dir) ? dir : null;
 };
 
+const NOT_A_PAGE =
+  "That folder is not a page of the project, so its notes cannot be kept.";
+
 /**
  * Entries this app cannot read are carried through untouched rather than
  * dropped: the file is also edited by hand and by agents, and a write here
- * must never cost the user a note.
- *
- * A file that is not valid JSON throws instead of reading as empty, so the
- * next write cannot replace what is on disk with a single new note.
+ * must never cost the user a note. A project file that cannot be read is an
+ * error here: the canvas then keeps the notes it last showed, until the file
+ * is fixed.
  */
-const readEntries = async (dir: string): Promise<unknown[]> => {
-  let raw: string;
-  try {
-    raw = await retryInUse(() => readFile(path.join(dir, NOTES_FILE), "utf8"));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
-  const parsed: unknown = JSON.parse(raw.replace(/^\uFEFF/, ""));
-  const notes = (parsed as { notes?: unknown } | null)?.notes;
-  if (!Array.isArray(notes)) {
-    throw new Error(`${NOTES_FILE} has no "notes" array`);
-  }
-  return notes;
+const readEntries = async (slug: string, page: string): Promise<unknown[]> => {
+  const root = projectDir(slug);
+  if (!root) return [];
+  const read = await readProjectFile(root);
+  if (read.state === "missing") return [];
+  if (read.state === "broken") throw read.error;
+  return readSection(read.data, page).notes;
 };
 
-const writeEntries = (dir: string, notes: unknown[]) =>
-  writeJson(dir, NOTES_FILE, { version: NOTES_VERSION, notes });
-
-const mutations = new Map<string, Promise<unknown>>();
-
-/**
- * Every change reads the file, edits it and writes it back. Two of them at once
- * would both read the same state and the later write would drop the earlier
- * note, so changes to one project run one after another.
- */
-const mutate = <T>(
-  dir: string,
+/** Reads, edits and writes back in one step, one change after another per project. */
+const mutate = async <T>(
+  slug: string,
+  page: string,
   change: (entries: unknown[]) => { entries: unknown[] | null; result: T },
 ): Promise<T> => {
-  const run = (mutations.get(dir) ?? Promise.resolve()).then(async () => {
-    const { entries, result } = change(await readEntries(dir));
-    if (entries) await writeEntries(dir, entries);
+  const root = projectDir(slug);
+  if (!root) throw new ConflictError(NOT_A_PAGE);
+  return updateProjectFile(root, (data) => {
+    const section = editSection(data, page);
+    if (!section) throw new ConflictError(NOT_A_PAGE);
+    const { entries, result } = change(section.notes);
+    if (entries) section.notes = entries;
     return result;
   });
-  /** The caller gets the failure from `run`; the queue only keeps the order. */
-  const guarded = run.catch(() => {});
-  mutations.set(dir, guarded);
-  void guarded.then(() => {
-    if (mutations.get(dir) === guarded) mutations.delete(dir);
-  });
-  return run;
 };
 
 /** Null when the project, or the page's folder, does not exist. */
@@ -222,7 +208,7 @@ export const listNotes = async (
 ): Promise<Note[] | null> => {
   const dir = notesDir(slug, page);
   if (!dir) return null;
-  const notes = (await readEntries(dir)).filter(isNote);
+  const notes = (await readEntries(slug, page)).filter(isNote);
   return file ? notes.filter((note) => note.file === file) : notes;
 };
 
@@ -243,7 +229,7 @@ export const addNote = async (
     done: false,
     createdAt: new Date().toISOString(),
   };
-  return mutate(dir, (entries) => ({
+  return mutate(slug, page, (entries) => ({
     entries: [...entries, note],
     result: note,
   }));
@@ -259,7 +245,7 @@ export const updateNote = async (
   const dir = notesDir(slug, page);
   if (!dir) return null;
 
-  return mutate(dir, (entries) => {
+  return mutate(slug, page, (entries) => {
     const at = entries.findIndex((entry) => isNote(entry) && entry.id === id);
     if (at === -1) return { entries: null, result: null };
     const next: Note = { ...(entries[at] as Note), ...patch };
@@ -278,7 +264,7 @@ export const deleteNote = async (
   const dir = notesDir(slug, page);
   if (!dir) return false;
 
-  return mutate(dir, (entries) => {
+  return mutate(slug, page, (entries) => {
     const next = entries.filter((entry) => !(isNote(entry) && entry.id === id));
     if (next.length === entries.length) return { entries: null, result: false };
     return { entries: next, result: true };
@@ -295,7 +281,7 @@ export const moveNotes = async (
   const dir = notesDir(slug, page);
   if (!dir || from === to) return;
 
-  await mutate(dir, (entries) => {
+  await mutate(slug, page, (entries) => {
     let moved = false;
     const next = entries.map((entry) => {
       if (!isNote(entry) || entry.file !== from) return entry;
@@ -307,10 +293,9 @@ export const moveNotes = async (
 };
 
 /**
- * Every page keeps its own file, so a moved variant's notes change files. They
- * are written to the new one first: a failure halfway leaves a note twice
- * rather than nowhere. Only the notes carried over leave the old file, so one
- * added meanwhile stays.
+ * Every page keeps its own notes, so a moved variant's notes change pages. Both
+ * pages live in the one project file, so they move in a single write: never
+ * twice, never nowhere.
  */
 export const moveNotesToPage = async (
   slug: string,
@@ -318,24 +303,24 @@ export const moveNotesToPage = async (
   from: string,
   to: string,
 ): Promise<void> => {
-  const source = notesDir(slug, from);
-  const target = notesDir(slug, to);
-  if (!source || !target || source === target) return;
-
-  const notes = (await readEntries(source)).filter(
-    (entry): entry is Note => isNote(entry) && entry.file === file,
-  );
-  if (notes.length === 0) return;
-
-  const ids = new Set(notes.map((note) => note.id));
-  await mutate(target, (entries) => ({
-    entries: [...entries, ...notes],
-    result: undefined,
-  }));
-  await mutate(source, (entries) => ({
-    entries: entries.filter((entry) => !(isNote(entry) && ids.has(entry.id))),
-    result: undefined,
-  }));
+  const root = projectDir(slug);
+  if (!root || !notesDir(slug, from) || !notesDir(slug, to) || from === to) {
+    return;
+  }
+  await updateProjectFile(root, (data) => {
+    const source = editSection(data, from);
+    const target = editSection(data, to);
+    if (!source || !target) return;
+    const moving = source.notes.filter(
+      (entry): entry is Note => isNote(entry) && entry.file === file,
+    );
+    if (moving.length === 0) return;
+    const ids = new Set(moving.map((note) => note.id));
+    target.notes = [...target.notes, ...moving];
+    source.notes = source.notes.filter(
+      (entry) => !(isNote(entry) && ids.has(entry.id)),
+    );
+  });
 };
 
 /** A duplicate gets its own copy of every note of the original, under new ids. */
@@ -348,7 +333,7 @@ export const copyNotes = async (
   const dir = notesDir(slug, page);
   if (!dir || from === to) return;
 
-  await mutate(dir, (entries) => {
+  await mutate(slug, page, (entries) => {
     const copies = entries
       .filter((entry): entry is Note => isNote(entry) && entry.file === from)
       .map((note) => ({ ...note, id: randomUUID(), file: to }));
@@ -368,7 +353,7 @@ export const dropNotes = async (
   const dir = notesDir(slug, page);
   if (!dir) return;
 
-  await mutate(dir, (entries) => {
+  await mutate(slug, page, (entries) => {
     const next = entries.filter(
       (entry) => !(isNote(entry) && entry.file === file),
     );

@@ -5,7 +5,7 @@ coverage/
 /projects/*
 !/projects/example/
 /projects/example/*
-!/projects/example/_meta.json
+!/projects/example/_project.json
 .env
 .env.*
 !.env.example

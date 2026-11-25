@@ -5,7 +5,9 @@ import path from "node:path";
 
 import { serverError } from "@/utils/http";
 import { isReservedName, RESERVED_NAME_MESSAGE } from "@/utils/names";
+import { PROJECT_FILE, updateProjectFile } from "@/utils/project-file";
 import {
+  applyMeta,
   checkMetaReadable,
   ConflictError,
   isMissing,
@@ -33,7 +35,6 @@ import {
   isInUse,
   renameCase,
   retryInUse,
-  writeJson,
 } from "@/utils/project-writes";
 import { NO_SLUG_MESSAGE, slugify } from "@/utils/slugify";
 
@@ -95,7 +96,7 @@ const removeFolder = (dir: string): Promise<void> =>
   });
 
 /**
- * A real folder with no `_meta.json` and no variant is not on the project list,
+ * A real folder with no project file and no variant is not on the project list,
  * so its name is free. The exact name is compared because a folder differing
  * only by case opens under this path, yet the list would still skip it.
  */
@@ -105,7 +106,7 @@ const isUnclaimedFolder = async (
 ): Promise<boolean> => {
   const siblings = await readdir(PROJECTS_DIR, { withFileTypes: true });
   const found = siblings.find((entry) => entry.name === slug);
-  if (!found?.isDirectory() || existsSync(path.join(dir, "_meta.json"))) {
+  if (!found?.isDirectory() || existsSync(path.join(dir, PROJECT_FILE))) {
     return false;
   }
   const entries = await readdir(dir, { withFileTypes: true });
@@ -220,7 +221,7 @@ export const renameProject = async (
 const saveMeta = (meta: ProjectMeta): Promise<void> =>
   refuseInUse(
     () => writeProjectMeta(meta),
-    inUseMessage("The project's _meta.json", "saved"),
+    inUseMessage(`The project's ${PROJECT_FILE}`, "saved"),
   );
 
 export const setProjectLayout = async (
@@ -243,7 +244,7 @@ export const setProjectLayout = async (
 const metaChanges = new Map<string, Promise<unknown>>();
 
 /**
- * Every change to `_meta.json` reads it, edits it and writes it back. Two at
+ * Every change to the project file reads it, edits it and writes it back. Two at
  * once would both start from the same state and the later write would drop
  * the earlier change, so changes to one project run one after another.
  */
@@ -314,7 +315,9 @@ export const duplicateProject = (slug: string): Promise<ProjectMeta | null> =>
     const temp = workFolder("copy", slug);
     try {
       await cp(dir, temp, { recursive: true });
-      await writeJson(temp, "_meta.json", next);
+      await updateProjectFile(temp, (data) => {
+        applyMeta(data, next);
+      });
       await refuseInUse(
         () => retryInUse(() => rename(temp, nextDir)),
         inUseMessage("The new copy", "finished"),
@@ -340,7 +343,7 @@ const isSameFile = async (a: string, b: string): Promise<boolean> => {
 };
 
 const ORDER_IN_USE =
-  "The variant was changed, but _order.json is in use by another program (an editor, a file watcher or an antivirus), so its place in the order was not saved.";
+  "The variant was changed, but _project.json is in use by another program (an editor, a file watcher or an antivirus), so its place in the order was not saved.";
 
 /**
  * The file has already changed by now, so the callers run this last: whatever

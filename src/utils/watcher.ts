@@ -8,12 +8,16 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { NOTES_FILE } from "@/utils/notes";
-import { isMissing, reportOnce } from "@/utils/project-meta";
 import {
-  isOwnOrderWrite,
+  isOwnProjectWrite,
+  PROJECT_FILE,
+  type ProjectFile,
+  readProjectFileSync,
+} from "@/utils/project-file";
+import { compareProjectFiles } from "@/utils/project-file-diff";
+import { isMissing, metaFromFile, reportOnce } from "@/utils/project-meta";
+import {
   isValidSlug,
-  ORDER_FILE,
   type ProjectMeta,
   PROJECTS_DIR,
   readPages,
@@ -46,8 +50,10 @@ const pageWatchers = new Map<string, FSWatcher>();
 const paused = new Set<string>();
 const pending = new Set<string | null>();
 const pendingNotes = new Map<string, { slug: string; page: string }>();
-/** Keyed by the full path of an `_order.json`, holding its project's slug. */
-const pendingOrders = new Map<string, string>();
+/** Keyed by the full path of a project file, holding its project's slug. */
+const pendingFiles = new Map<string, string>();
+/** What each project file held when it was last looked at, to tell what changed. */
+const lastSeen = new Map<string, ProjectFile | null>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let restartTimer: ReturnType<typeof setTimeout> | null = null;
 /** When the first event of the burst being coalesced arrived. */
@@ -67,15 +73,13 @@ const arm = (): void => {
 
 const flush = (): void => {
   timer = null;
-  for (const [file, slug] of pendingOrders) {
-    if (!isOwnOrder(file)) pending.add(slug);
-  }
-  pendingOrders.clear();
+  for (const [file, slug] of pendingFiles) reportProjectFile(file, slug);
+  pendingFiles.clear();
   const changed = [...pending];
   const changedNotes = [...pendingNotes.values()];
   pending.clear();
   pendingNotes.clear();
-  /** A changed `_meta.json` or a new page folder can change what to watch. */
+  /** A changed project file or a new page folder can change what to watch. */
   for (const slug of changed) {
     if (slug !== null) syncPageWatchers(slug);
   }
@@ -105,45 +109,70 @@ const scheduleNotes = (slug: string, page = ""): void => {
  * Checked only when the debounce runs out rather than per event, so a burst of
  * the server's own writes has settled on disk by the time it is compared.
  */
-const scheduleOrder = (slug: string, file: string): void => {
-  pendingOrders.set(file, slug);
+const scheduleProjectFile = (slug: string, file: string): void => {
+  pendingFiles.set(file, slug);
   arm();
 };
 
-/**
- * The server writes the index itself, so reporting it back would redraw the
- * canvas on the user's own reorder. Only an index that holds exactly what the
- * server last wrote is its own; one rewritten by hand or by an agent, or gone,
- * is reported like any other change.
- */
-const isOwnOrder = (file: string): boolean => {
+const readRaw = (file: string): string | null => {
   try {
-    return isOwnOrderWrite(file, readFileSync(file, "utf8"));
+    return readFileSync(file, "utf8");
   } catch (error) {
-    console.error(`Could not read ${file}:`, error);
-    return false;
+    if (!isMissing(error)) console.error(`Could not read ${file}:`, error);
+    return null;
   }
 };
 
-const isOrderFile = (name: string | Buffer | null): boolean => {
-  return name === ORDER_FILE;
+/**
+ * One file holds every part of the project, and each part is reported the way
+ * it was when it had a file of its own:
+ *
+ * - notes go out on their own channel, which leaves the canvas alone, as they
+ *   are edited by agents as well as by the server;
+ * - the order the server wrote itself is not reported, or the canvas would be
+ *   redrawn on the user's own reorder; one rewritten by hand or by an agent is;
+ * - measured heights are not reported at all: the canvas measured them;
+ * - anything else changes what the project shows.
+ */
+const reportProjectFile = (file: string, slug: string): void => {
+  const raw = readRaw(file);
+  const read = readProjectFileSync(path.dirname(file));
+  /** Every page hears about it, so each canvas can say its notes cannot be read. */
+  if (read.state === "broken") {
+    pending.add(slug);
+    const known = lastSeen.get(file) ?? read.data;
+    scheduleNotes(slug, "");
+    for (const page of registeredPages(
+      readPages(known ? metaFromFile(known) : null),
+    )) {
+      if (page) scheduleNotes(slug, page);
+    }
+    return;
+  }
+  const now = read.state === "ok" ? read.data : null;
+  const before = lastSeen.get(file);
+  lastSeen.set(file, now);
+  if (before === undefined) {
+    pending.add(slug);
+    return;
+  }
+  const change = compareProjectFiles(before, now);
+  for (const page of change.notes) scheduleNotes(slug, page);
+  const own = raw !== null && isOwnProjectWrite(file, raw);
+  if (change.other || (change.order && !own)) pending.add(slug);
+};
+
+const isProjectFile = (name: string | Buffer | null): boolean => {
+  return name === PROJECT_FILE;
 };
 
 /**
- * The temporary files the server writes the index through before renaming
- * them over it. A platform that reports no name still notifies: a missed
- * change is worse than a reload.
+ * The temporary files the server writes the project file through before
+ * renaming them over it. A platform that reports no name still notifies: a
+ * missed change is worse than a reload.
  */
 const isOwnWrite = (name: string | Buffer | null): boolean => {
-  return typeof name === "string" && name.startsWith(ORDER_FILE);
-};
-
-/**
- * Notes are edited by agents as well as by the server, so they are reported
- * on their own channel that carries the notes and leaves the canvas alone.
- */
-const isNotesFile = (name: string | Buffer | null): boolean => {
-  return typeof name === "string" && name.startsWith(NOTES_FILE);
+  return typeof name === "string" && name.startsWith(`${PROJECT_FILE}.`);
 };
 
 /**
@@ -229,13 +258,12 @@ const watchProject = (slug: string): void => {
     schedule(slug);
   }
   try {
+    const file = path.join(folder, PROJECT_FILE);
+    const seen = readProjectFileSync(folder);
+    lastSeen.set(file, seen.state === "ok" ? seen.data : null);
     const watcher = watch(folder, (event, name) => {
-      if (isNotesFile(name)) {
-        scheduleNotes(slug);
-        return;
-      }
-      if (isOrderFile(name)) {
-        scheduleOrder(slug, path.join(PROJECTS_DIR, slug, ORDER_FILE));
+      if (isProjectFile(name)) {
+        scheduleProjectFile(slug, file);
         return;
       }
       if (isOwnWrite(name) || isPageTouch(slug, event, name)) return;
@@ -263,23 +291,11 @@ const watchProject = (slug: string): void => {
   syncPageWatchers(slug);
 };
 
+/** A broken file still names the pages it last held whole, so they stay watched. */
 const readMetaSync = (slug: string): ProjectMeta | null => {
-  try {
-    const raw = readFileSync(
-      path.join(PROJECTS_DIR, slug, "_meta.json"),
-      "utf8",
-    );
-    const parsed: unknown = JSON.parse(raw.replace(/^\uFEFF/, ""));
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return null;
-    }
-    return withDefaultLayout(parsed as ProjectMeta);
-  } catch (error) {
-    if (!isMissing(error)) {
-      reportOnce("read", path.join(PROJECTS_DIR, slug, "_meta.json"), error);
-    }
-    return null;
-  }
+  const read = readProjectFileSync(path.join(PROJECTS_DIR, slug));
+  if (read.state === "missing" || !read.data) return null;
+  return withDefaultLayout(metaFromFile(read.data));
 };
 
 const closePageWatcher = (key: string): void => {
@@ -313,16 +329,8 @@ const syncPageWatchers = (slug: string): void => {
     if (current && !isStale(current, folder)) continue;
     if (current) closePageWatcher(key);
     try {
-      const watcher = watch(folder, (_event, name) => {
-        if (isNotesFile(name)) {
-          scheduleNotes(slug, page);
-          return;
-        }
-        if (isOrderFile(name)) {
-          scheduleOrder(slug, path.join(folder, ORDER_FILE));
-          return;
-        }
-        if (isOwnWrite(name)) return;
+      /** A page folder holds variants only; its data is in the project file. */
+      const watcher = watch(folder, () => {
         schedule(slug);
       });
       /** A folder deleted by hand must not leave a dead watcher behind. */
@@ -432,7 +440,8 @@ const stop = (): void => {
   }
   pending.clear();
   pendingNotes.clear();
-  pendingOrders.clear();
+  pendingFiles.clear();
+  lastSeen.clear();
 };
 
 const hasListeners = (): boolean => {

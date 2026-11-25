@@ -46,7 +46,7 @@ export const PUT: APIRoute = async ({ params, request }) => {
   } catch (error) {
     return saveFailed(
       `Could not save the order of "${slug}":`,
-      "The project's _order.json",
+      "The project's _project.json",
       error,
     );
   }

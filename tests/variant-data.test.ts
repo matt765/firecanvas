@@ -1,13 +1,14 @@
-import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  folderData,
   makeProject,
   projectMeta,
   type ProjectsModule,
   useTempProjects,
+  writeFolderData,
   writeVariant,
 } from "./helpers";
 
@@ -37,7 +38,7 @@ const seed = (slug: string, files: string[], meta = projectMeta(slug)) => {
 };
 
 const notesOf = (project: string): { file: string }[] =>
-  JSON.parse(readFileSync(path.join(project, "_notes.json"), "utf8")).notes;
+  folderData(project).notes as { file: string }[];
 
 const note = (file: string) => ({
   id: `id-${file}`,
@@ -78,11 +79,7 @@ describe("a variant's width follows its file", () => {
 
   it("does not hand a duplicate the width of an older file of its name", async () => {
     const project = seed("w-stale", ["a.html"]);
-    writeFileSync(
-      path.join(project, projects.WIDTHS_FILE),
-      JSON.stringify({ "a-copy.html": 600 }),
-      "utf8",
-    );
+    writeFolderData(project, { widths: { "a-copy.html": 600 } });
 
     await projects.duplicateVariant("w-stale", "a.html");
 
@@ -104,11 +101,7 @@ describe("a variant's width follows its file", () => {
   it("keeps a copy next to its original when a listing appended it first", async () => {
     const project = seed("w-race", ["a.html", "b.html"]);
     await projects.listVariants("w-race");
-    writeFileSync(
-      path.join(project, projects.ORDER_FILE),
-      JSON.stringify(["a.html", "b.html", "a-copy.html"]),
-      "utf8",
-    );
+    writeFolderData(project, { order: ["a.html", "b.html", "a-copy.html"] });
 
     await projects.duplicateVariant("w-race", "a.html");
 
@@ -166,11 +159,7 @@ describe("one width for the whole project", () => {
 describe("deleting a variant from the app", () => {
   it("removes its notes and keeps the others", async () => {
     const project = seed("n-delete", ["a.html", "b.html"]);
-    writeFileSync(
-      path.join(project, "_notes.json"),
-      JSON.stringify({ version: 1, notes: [note("a.html"), note("b.html")] }),
-      "utf8",
-    );
+    writeFolderData(project, { notes: [note("a.html"), note("b.html")] });
 
     const url = new URL("http://localhost/api/variants/n-delete?file=a.html");
     const response = await deleteRoute({

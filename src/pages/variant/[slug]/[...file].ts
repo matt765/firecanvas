@@ -129,7 +129,7 @@ export const GET: APIRoute = async ({ params, request }) => {
 
   /**
    * `_` marks metadata. The check runs after resolving so that a path like
-   * `sub/../_meta.json` cannot slip past it.
+   * `sub/../_project.json` cannot slip past it.
    */
   if (!isServable(root, full)) return notFound();
 

@@ -13,9 +13,12 @@ import {
 
 import {
   makeProject,
+  pageData,
+  PROJECT_FILE,
   projectMeta,
   type ProjectsModule,
   useTempProjects,
+  writePageData,
   writeVariant,
 } from "./helpers";
 
@@ -142,14 +145,14 @@ describe("two renames to one name", () => {
   });
 });
 
-describe("a damaged _widths.json", () => {
-  const broken = '{ "a.html": 500, oops';
+describe("a damaged _project.json", () => {
+  const broken = '{ "name": "damaged", oops';
 
   const damaged = (slug: string) => {
     const project = makeProject(dir, slug, projectMeta(slug));
     writeVariant(project, "a.html");
-    writeFileSync(path.join(project, "_widths.json"), broken, "utf8");
-    return path.join(project, "_widths.json");
+    writeFileSync(path.join(project, PROJECT_FILE), broken, "utf8");
+    return path.join(project, PROJECT_FILE);
   };
 
   it("refuses one width with a message and leaves the file", async () => {
@@ -161,7 +164,7 @@ describe("a damaged _widths.json", () => {
     });
 
     expect(response.status).toBe(409);
-    expect(await response.text()).toContain("_widths.json");
+    expect(await response.text()).toContain(PROJECT_FILE);
     expect(readFileSync(file, "utf8")).toBe(broken);
   });
 
@@ -187,12 +190,17 @@ describe("a damaged _widths.json", () => {
     expect(readFileSync(file, "utf8")).toBe("[1]");
   });
 
-  it("still lists the variants and lets a rename through", async () => {
+  it("still lists the variants, and renames the file but says the project file was not changed", async () => {
     const file = damaged("widths-rename");
+    const project = path.dirname(file);
 
     expect(await projects.readVariantWidths("widths-rename")).toEqual({});
-    await projects.renameVariant("widths-rename", "a.html", "b");
+    expect(await projects.listVariants("widths-rename")).toEqual(["a.html"]);
+    await expect(
+      projects.renameVariant("widths-rename", "a.html", "b"),
+    ).rejects.toBeInstanceOf(projects.ConflictError);
 
+    expect(existsSync(path.join(project, "b.html"))).toBe(true);
     expect(readFileSync(file, "utf8")).toBe(broken);
   });
 });
@@ -201,7 +209,7 @@ describe("a file held by another program", () => {
   it("answers a width with a readable refusal", async () => {
     const project = makeProject(dir, "held-width", projectMeta("held-width"));
     writeVariant(project, "a.html");
-    failure.rename = refuse("_widths.json");
+    failure.rename = refuse(PROJECT_FILE);
 
     const response = await put(widthRoute, "held-width", {
       file: "a.html",
@@ -215,7 +223,7 @@ describe("a file held by another program", () => {
   it("answers the project's width with a readable refusal", async () => {
     const project = makeProject(dir, "held-all", projectMeta("held-all"));
     writeVariant(project, "a.html");
-    failure.rename = refuse("_widths.json");
+    failure.rename = refuse(PROJECT_FILE);
 
     const response = await put(widthRoute, "held-all", {
       all: true,
@@ -228,7 +236,7 @@ describe("a file held by another program", () => {
   it("answers an order with a readable refusal", async () => {
     const project = makeProject(dir, "held-order", projectMeta("held-order"));
     writeVariant(project, "a.html");
-    failure.rename = refuse("_order.json");
+    failure.rename = refuse(PROJECT_FILE);
 
     const response = await put(orderRoute, "held-order", {
       order: ["a.html"],
@@ -242,7 +250,7 @@ describe("a file held by another program", () => {
     const project = makeProject(dir, "full-disk", projectMeta("full-disk"));
     writeVariant(project, "a.html");
     failure.rename = (to) =>
-      to.endsWith("_order.json") ? coded("ENOSPC") : null;
+      to.endsWith(PROJECT_FILE) ? coded("ENOSPC") : null;
 
     const response = await put(orderRoute, "full-disk", {
       order: ["a.html"],
@@ -251,17 +259,13 @@ describe("a file held by another program", () => {
     expect(response.status).toBe(500);
   });
 
-  it("waits out a short hold on the notes file", async () => {
+  it("waits out a short hold on the project file", async () => {
     const project = makeProject(dir, "held-notes", projectMeta("held-notes"));
     writeVariant(project, "a.html");
-    writeFileSync(
-      path.join(project, "_notes.json"),
-      JSON.stringify({ version: 1, notes: [note("n1", "a.html")] }),
-      "utf8",
-    );
+    writePageData(project, "", { notes: [note("n1", "a.html")] });
     let refusals = 2;
     failure.read = (file) =>
-      file.endsWith("_notes.json") && refusals-- > 0 ? coded("EBUSY") : null;
+      file.endsWith(PROJECT_FILE) && refusals-- > 0 ? coded("EBUSY") : null;
 
     const url = new URL("http://localhost/api/projects/held-notes/notes");
     const response = await notesRoute({
@@ -275,36 +279,25 @@ describe("a file held by another program", () => {
   });
 });
 
-describe("an order that cannot be written after the file changed", () => {
+/**
+ * The order, the widths and the notes live in one file, so a file held by
+ * another program refuses all of them at once: the variant itself has already
+ * changed by then, and the answer says the project file was not saved.
+ */
+describe("a project file that cannot be written after the variant changed", () => {
   const prepared = async (slug: string) => {
     const project = makeProject(dir, slug, projectMeta(slug));
     writeVariant(project, "a.html");
     writeVariant(project, "b.html");
     await projects.setVariantOrder(slug, ["b.html", "a.html"]);
     await projects.setVariantWidth(slug, "a.html", 800);
-    writeFileSync(
-      path.join(project, "_notes.json"),
-      JSON.stringify({ version: 1, notes: [note("n1", "a.html")] }),
-      "utf8",
-    );
+    writePageData(project, "", { notes: [note("n1", "a.html")] });
     return project;
   };
 
-  const notes = (project: string): { file: string }[] =>
-    (
-      JSON.parse(readFileSync(path.join(project, "_notes.json"), "utf8")) as {
-        notes: { file: string }[];
-      }
-    ).notes;
-
-  const widths = (project: string): Record<string, number> =>
-    JSON.parse(
-      readFileSync(path.join(project, "_widths.json"), "utf8"),
-    ) as Record<string, number>;
-
-  it("reports a rename, with the notes and the width following", async () => {
+  it("reports a rename", async () => {
     const project = await prepared("order-rename");
-    failure.rename = refuse("_order.json");
+    failure.rename = refuse(PROJECT_FILE);
 
     const response = await onVariant(
       variants.PATCH,
@@ -315,15 +308,13 @@ describe("an order that cannot be written after the file changed", () => {
     );
 
     expect(response.status).toBe(409);
-    expect(await response.text()).toContain("_order.json");
+    expect(await response.text()).toContain(PROJECT_FILE);
     expect(existsSync(path.join(project, "c.html"))).toBe(true);
-    expect(notes(project)[0].file).toBe("c.html");
-    expect(widths(project)).toEqual({ "c.html": 800 });
   });
 
-  it("reports a delete, with the notes and the width gone", async () => {
+  it("reports a delete", async () => {
     const project = await prepared("order-delete");
-    failure.rename = refuse("_order.json");
+    failure.rename = refuse(PROJECT_FILE);
 
     const response = await onVariant(
       variants.DELETE,
@@ -334,13 +325,11 @@ describe("an order that cannot be written after the file changed", () => {
 
     expect(response.status).toBe(409);
     expect(readdirSync(project)).not.toContain("a.html");
-    expect(notes(project)).toEqual([]);
-    expect(widths(project)).toEqual({});
   });
 
-  it("reports a duplicate, with the notes copied", async () => {
+  it("reports a duplicate", async () => {
     const project = await prepared("order-copy");
-    failure.rename = refuse("_order.json");
+    failure.rename = refuse(PROJECT_FILE);
 
     const response = await onVariant(
       variants.POST,
@@ -351,9 +340,23 @@ describe("an order that cannot be written after the file changed", () => {
 
     expect(response.status).toBe(409);
     expect(existsSync(path.join(project, "a-copy.html"))).toBe(true);
-    expect(notes(project).map((entry) => entry.file)).toEqual([
+  });
+
+  it("carries the notes and the width along when nothing is held", async () => {
+    const project = await prepared("order-follows");
+
+    const response = await onVariant(
+      variants.PATCH,
+      "PATCH",
+      "order-follows",
       "a.html",
-      "a-copy.html",
-    ]);
+      { name: "c" },
+    );
+
+    expect(response.status).toBe(200);
+    const data = pageData(project);
+    expect((data.notes[0] as { file: string }).file).toBe("c.html");
+    expect(data.widths).toEqual({ "c.html": 800 });
+    expect(data.order).toEqual(["b.html", "c.html"]);
   });
 });

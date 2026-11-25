@@ -5,9 +5,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  pageData,
+  PROJECT_FILE,
   projectMeta,
   type ProjectsModule,
   useTempProjects,
+  writePageData,
   writeVariant,
   writeVariantsInTurn,
 } from "./helpers";
@@ -28,11 +31,7 @@ const seed = (slug: string, files: string[]): string => {
   return project;
 };
 
-const savedOrder = (project: string): string[] => {
-  return JSON.parse(
-    readFileSync(path.join(project, projects.ORDER_FILE), "utf8"),
-  );
-};
+const savedOrder = (project: string): string[] => pageData(project).order;
 
 describe("the variant index", () => {
   it("is written on first listing, in the order the files were made", async () => {
@@ -103,11 +102,7 @@ describe("the variant index", () => {
 
   it("keeps one entry for a name the index holds twice", async () => {
     const project = seed("doubled", ["a.html", "b.html"]);
-    writeFileSync(
-      path.join(project, projects.ORDER_FILE),
-      JSON.stringify(["b.html", "a.html", "b.html"]),
-      "utf8",
-    );
+    writePageData(project, "", { order: ["b.html", "a.html", "b.html"] });
 
     await expect(projects.listVariants("doubled")).resolves.toEqual([
       "b.html",
@@ -119,17 +114,13 @@ describe("the variant index", () => {
   it("falls back to creation order when the index cannot be parsed", async () => {
     const project = seed("broken", []);
     await writeVariantsInTurn(project, ["b.html", "a.html"]);
-    writeFileSync(
-      path.join(project, projects.ORDER_FILE),
-      "{ not json",
-      "utf8",
-    );
+    writeFileSync(path.join(project, PROJECT_FILE), "{ not json", "utf8");
 
     await expect(projects.listVariants("broken")).resolves.toEqual([
       "b.html",
       "a.html",
     ]);
-    expect(readFileSync(path.join(project, projects.ORDER_FILE), "utf8")).toBe(
+    expect(readFileSync(path.join(project, PROJECT_FILE), "utf8")).toBe(
       "{ not json",
     );
   });

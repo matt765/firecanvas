@@ -1,80 +1,67 @@
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
-  ConflictError,
-  isMissing,
+  editSection,
+  markArranged,
+  type ProjectFile,
+  readSection,
+  updateProjectFile,
+  type VariantData,
+  viewProjectFile,
+} from "@/utils/project-file";
+import {
   isValidVariantFile,
-  reportOnce,
+  projectDir,
   variantDir,
 } from "@/utils/project-meta";
-import { writeJson } from "@/utils/project-writes";
-
-export const WIDTHS_FILE = "_widths.json";
 
 /** The lowest and highest a canvas width may be set to, matching the dialog. */
 export const MIN_WIDTH = 200;
 export const MAX_WIDTH = 4000;
 
+/** A measured height above this is a page feeding its own frame, not a page. */
+export const MAX_HEIGHT = 100000;
+
+const isWidth = (value: number): boolean =>
+  Number.isFinite(value) && value >= MIN_WIDTH && value <= MAX_WIDTH;
+
+/** The widths the file holds that are in range, rounded the way they are shown. */
+export const cleanWidths = (
+  widths: Record<string, number>,
+): Record<string, number> => {
+  const out: Record<string, number> = {};
+  for (const [file, value] of Object.entries(widths)) {
+    if (isWidth(value)) out[file] = Math.round(value);
+  }
+  return out;
+};
+
 /**
  * Widths chosen on the canvas, per variant file.
  *
- * They live here rather than in the variant itself: a width picked to look at a
- * design is not the width the design was written for, and the app never edits a
- * variant's own markup. Keeping them on disk rather than in one browser is what
- * lets the project list show a card the same way this canvas does.
+ * They live with the project rather than in the variant itself: a width
+ * picked to look at a design is not the width the design was written for,
+ * and the app never edits a variant's own markup. Keeping them on disk rather
+ * than in one browser is what lets the project list show a card the same way
+ * this canvas does.
  */
 export const readVariantWidths = async (
   slug: string,
   page = "",
 ): Promise<Record<string, number>> => {
-  const dir = variantDir(slug, page);
-  if (!dir) return {};
-  try {
-    return await loadWidths(dir);
-  } catch (error) {
-    reportOnce("read", path.join(dir, WIDTHS_FILE), error);
-    return {};
-  }
+  const root = projectDir(slug);
+  if (!root) return {};
+  return cleanWidths(readSection(await viewProjectFile(root), page).widths);
 };
 
-const damagedWidths = (cause?: unknown): ConflictError =>
-  new ConflictError(
-    `${WIDTHS_FILE} cannot be read, so it was not changed. Fix the file and try again.`,
-    { cause },
-  );
-
-/**
- * What a write starts from. A file that is there but unreadable throws instead
- * of reading as empty, so the write cannot replace the widths it holds.
- */
-export const loadWidths = async (
-  dir: string,
-): Promise<Record<string, number>> => {
-  let parsed: unknown;
-  try {
-    const raw = await readFile(path.join(dir, WIDTHS_FILE), "utf8");
-    parsed = JSON.parse(raw.replace(/^\uFEFF/, ""));
-  } catch (error) {
-    if (isMissing(error)) return {};
-    throw error instanceof SyntaxError ? damagedWidths(error) : error;
-  }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw damagedWidths();
-  }
-  const widths: Record<string, number> = {};
-  for (const [file, value] of Object.entries(parsed)) {
-    if (
-      typeof value === "number" &&
-      Number.isFinite(value) &&
-      value >= MIN_WIDTH &&
-      value <= MAX_WIDTH
-    ) {
-      widths[file] = Math.round(value);
-    }
-  }
-  return widths;
+/** Every page's data at once, for a reader that needs more than the widths. */
+export const readPageData = async (
+  slug: string,
+  page = "",
+): Promise<VariantData> => {
+  const root = projectDir(slug);
+  return readSection(root ? await viewProjectFile(root) : null, page);
 };
 
 /**
@@ -87,40 +74,52 @@ export const setVariantWidth = async (
   width: number,
   page = "",
 ): Promise<Record<string, number> | null> => {
+  const root = projectDir(slug);
   const dir = variantDir(slug, page);
-  if (!dir || !existsSync(dir)) return null;
+  if (!root || !dir || !existsSync(dir)) return null;
   if (!isValidVariantFile(file)) return null;
 
-  const widths = await loadWidths(dir);
-  if (width >= MIN_WIDTH && width <= MAX_WIDTH) {
-    widths[file] = Math.round(width);
-  } else {
-    delete widths[file];
-  }
-
-  await writeJson(dir, WIDTHS_FILE, widths);
-  return widths;
+  return updateProjectFile(root, (data) => {
+    const section = editSection(data, page);
+    if (!section) return null;
+    const before = section.widths[file];
+    if (isWidth(width)) section.widths[file] = Math.round(width);
+    else delete section.widths[file];
+    if (section.widths[file] !== before) markArranged(data);
+    return cleanWidths(section.widths);
+  });
 };
 
 /**
- * A width belongs to the file it was picked for, so it follows the file when
- * it is renamed, copied or deleted. Best effort: the file itself has already
- * changed by then.
+ * What the project keeps about one file - the width picked for it and the
+ * height it was measured at - follows the file when it is renamed, copied,
+ * moved or deleted. Best effort: the file itself has already changed by then.
  */
-const changeWidths = async (
+const changeSizes = async (
   slug: string,
-  page: string,
-  change: (widths: Record<string, number>) => boolean,
+  change: (data: ProjectFile) => boolean,
 ): Promise<void> => {
-  const dir = variantDir(slug, page);
-  if (!dir) return;
+  const root = projectDir(slug);
+  if (!root) return;
   try {
-    const widths = await loadWidths(dir);
-    if (!change(widths)) return;
-    await writeJson(dir, WIDTHS_FILE, widths);
+    await updateProjectFile(root, (data) => {
+      if (change(data)) markArranged(data);
+    });
   } catch (error) {
-    console.error(`Could not update ${WIDTHS_FILE}:`, error);
+    console.error(`Could not update the sizes kept for "${slug}":`, error);
   }
+};
+
+const copySizes = (
+  from: VariantData,
+  to: VariantData,
+  a: string,
+  b: string,
+) => {
+  if (a in from.widths) to.widths[b] = from.widths[a];
+  else delete to.widths[b];
+  if (a in from.heights) to.heights[b] = from.heights[a];
+  else delete to.heights[b];
 };
 
 /**
@@ -133,32 +132,65 @@ export const shareWidth = (
   from: string,
   to: string,
 ) =>
-  changeWidths(slug, page, (widths) => {
-    if (!(from in widths) && !(to in widths)) return false;
-    if (from in widths) widths[to] = widths[from];
-    else delete widths[to];
-    return true;
+  changeSizes(slug, (data) => {
+    const section = editSection(data, page);
+    if (!section) return false;
+    const had = section.widths[to];
+    copySizes(section, section, from, to);
+    return section.widths[to] !== had;
   });
 
-/** `shareWidth` for a file going to another page, whose widths are in another folder. */
-export const carryWidth = async (
+/** `shareWidth` for a file going to another page. */
+export const carryWidth = (
   slug: string,
   from: string,
   to: string,
   file: string,
-) => {
-  const width = (await readVariantWidths(slug, from))[file];
-  await changeWidths(slug, to, (widths) => {
-    if (width === undefined && !(file in widths)) return false;
-    if (width === undefined) delete widths[file];
-    else widths[file] = width;
+) =>
+  changeSizes(slug, (data) => {
+    const source = editSection(data, from);
+    const target = editSection(data, to);
+    if (!source || !target) return false;
+    const had = target.widths[file];
+    copySizes(source, target, file, file);
+    return target.widths[file] !== had;
+  });
+
+export const dropWidth = (slug: string, page: string, file: string) =>
+  changeSizes(slug, (data) => {
+    const section = editSection(data, page);
+    if (!section) return false;
+    const had = file in section.widths;
+    delete section.widths[file];
+    delete section.heights[file];
+    return had;
+  });
+
+/**
+ * Heights the canvas measured, each with the width it was measured at: a page
+ * at another width is another height. Only a change is written, and a height
+ * changes nothing the project list shows, so `arrangedAt` stays as it was.
+ */
+export const recordHeights = async (
+  slug: string,
+  page: string,
+  heights: Record<string, { width: number; height: number }>,
+): Promise<boolean> => {
+  const root = projectDir(slug);
+  const dir = variantDir(slug, page);
+  if (!root || !dir || !existsSync(dir)) return false;
+  return updateProjectFile(root, (data) => {
+    const section = editSection(data, page);
+    if (!section) return false;
+    for (const [file, size] of Object.entries(heights)) {
+      if (!isValidVariantFile(file) || !existsSync(path.join(dir, file))) {
+        continue;
+      }
+      const width = Math.round(size.width);
+      const height = Math.round(size.height);
+      if (!(width > 0) || !(height > 0) || height > MAX_HEIGHT) continue;
+      section.heights[file] = { width, height };
+    }
     return true;
   });
 };
-
-export const dropWidth = (slug: string, page: string, file: string) =>
-  changeWidths(slug, page, (widths) => {
-    if (!(file in widths)) return false;
-    delete widths[file];
-    return true;
-  });

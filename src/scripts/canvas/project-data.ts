@@ -8,6 +8,8 @@ export interface ProjectData {
   pages: ProjectPages;
   pageDir: string;
   pageVariants: number;
+  /** Page heights the project keeps, by file name, measured at the width shown now. */
+  heights: Record<string, number>;
   isMobile: boolean;
   refHeight: number;
   projectDir: string;

@@ -21,8 +21,10 @@ import {
 
 import {
   makeProject,
+  PROJECT_FILE,
   projectMeta,
   type ProjectsModule,
+  readProjectFile,
   useTempProjects,
   writeVariant,
 } from "./helpers";
@@ -134,7 +136,7 @@ describe("a name held by a folder that is no project", () => {
     expect(existsSync(path.join(dir, "create"))).toBe(false);
   });
 
-  it("takes over a folder with no variants and no _meta.json", async () => {
+  it("takes over a folder with no variants and no _project.json", async () => {
     const folder = makeProject(dir, "leftover");
     writeFileSync(path.join(folder, "_order.json"), "[]\n");
     writeFileSync(path.join(folder, "notes.txt"), "kept");
@@ -142,7 +144,7 @@ describe("a name held by a folder that is no project", () => {
     expect((await create("Leftover")).status).toBe(201);
     expect(readFileSync(path.join(folder, "notes.txt"), "utf8")).toBe("kept");
     expect(existsSync(path.join(folder, "_order.json"))).toBe(true);
-    expect(existsSync(path.join(folder, "_meta.json"))).toBe(true);
+    expect(existsSync(path.join(folder, PROJECT_FILE))).toBe(true);
     const listed = await projects.getProjectsWithCounts();
     expect(listed.some((entry) => entry.slug === "leftover")).toBe(true);
   });
@@ -158,14 +160,14 @@ describe("a name held by a folder that is no project", () => {
     const folder = makeProject(dir, "has-variant");
     writeVariant(folder, "a.html");
     expect((await create("Has Variant")).status).toBe(409);
-    expect(existsSync(path.join(folder, "_meta.json"))).toBe(false);
+    expect(existsSync(path.join(folder, PROJECT_FILE))).toBe(false);
   });
 
-  it("refuses a folder whose _meta.json cannot be read", async () => {
+  it("refuses a folder whose _project.json cannot be read", async () => {
     const folder = makeProject(dir, "broken-meta");
-    writeFileSync(path.join(folder, "_meta.json"), "{ not json");
+    writeFileSync(path.join(folder, PROJECT_FILE), "{ not json");
     expect((await create("Broken Meta")).status).toBe(409);
-    expect(readFileSync(path.join(folder, "_meta.json"), "utf8")).toBe(
+    expect(readFileSync(path.join(folder, PROJECT_FILE), "utf8")).toBe(
       "{ not json",
     );
   });
@@ -180,7 +182,7 @@ describe("a name held by a folder that is no project", () => {
     const outside = makeProject(dir, "_outside");
     symlinkSync(outside, path.join(dir, "linked-away"), "junction");
     expect((await create("Linked Away")).status).toBe(409);
-    expect(existsSync(path.join(outside, "_meta.json"))).toBe(false);
+    expect(existsSync(path.join(outside, PROJECT_FILE))).toBe(false);
   });
 
   it.runIf(process.platform === "win32")(
@@ -188,7 +190,7 @@ describe("a name held by a folder that is no project", () => {
     async () => {
       const folder = makeProject(dir, "Mixed-Case");
       expect((await create("Mixed Case")).status).toBe(409);
-      expect(existsSync(path.join(folder, "_meta.json"))).toBe(false);
+      expect(existsSync(path.join(folder, PROJECT_FILE))).toBe(false);
     },
   );
 });
@@ -211,7 +213,7 @@ describe("deleting a project that something holds", () => {
     expect(response.status).toBe(409);
     await expect(response.text()).resolves.toMatch(/in use/);
     expect(readdirSync(folder).sort()).toEqual([
-      "_meta.json",
+      "_project.json",
       "a.html",
       "b.html",
     ]);
@@ -266,7 +268,7 @@ describe("deleting a project that something holds", () => {
         await expect(projects.deleteProject("real-hold")).rejects.toThrow(
           /in use/,
         );
-        expect(readdirSync(folder)).toContain("_meta.json");
+        expect(readdirSync(folder)).toContain("_project.json");
       } finally {
         holder.kill();
         await new Promise((resolve) => holder.once("exit", resolve));
@@ -348,20 +350,18 @@ describe("duplicating a project", () => {
     expect(leftovers()).toEqual(before);
     expect(readdirSync(outside)).toEqual(["x.css"]);
     if (response.status === 201) {
-      expect(readdirSync(copy)).toContain("_meta.json");
+      expect(readdirSync(copy)).toContain("_project.json");
     } else {
       expect(existsSync(copy)).toBe(false);
     }
   });
 
-  it("writes the copy's own _meta.json before it appears", async () => {
+  it("writes the copy's own _project.json before it appears", async () => {
     source("whole");
     const meta = await projects.duplicateProject("whole");
     expect(meta?.slug).toBe("whole-copy");
-    const written = JSON.parse(
-      readFileSync(path.join(dir, "whole-copy", "_meta.json"), "utf8"),
-    );
-    expect(written.slug).toBe("whole-copy");
+    const written = readProjectFile(path.join(dir, "whole-copy"));
+    expect(written.slug).toBeUndefined();
     expect(written.name).toBe("Source copy");
     expect(written.createdAt).not.toBe(projectMeta("whole").createdAt);
     expect(existsSync(path.join(dir, "whole-copy", "assets", "b.html"))).toBe(
@@ -429,7 +429,7 @@ describe("a file that something holds", () => {
     expect(response.status).toBe(409);
   });
 
-  it("answers 409 when _meta.json cannot be written", async () => {
+  it("answers 409 when _project.json cannot be written", async () => {
     quietly();
     withVariant("held-meta");
     faults.writeFile = () => inUse("EACCES");
@@ -446,10 +446,9 @@ describe("a file that something holds", () => {
 
   it("answers 409 when the notes cannot be read", async () => {
     quietly();
-    const folder = withVariant("held-notes");
-    writeFileSync(path.join(folder, "_notes.json"), "[]");
+    withVariant("held-notes");
     faults.readFile = (file) =>
-      file?.endsWith("_notes.json") ? inUse("EPERM") : null;
+      file?.endsWith(PROJECT_FILE) ? inUse("EPERM") : null;
     const response = await notesRoute({
       params: { slug: "held-notes" },
       url: new URL("http://localhost/api/projects/held-notes/notes"),

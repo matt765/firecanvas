@@ -91,6 +91,13 @@ const isMobile = meta.kind === "mobile";
  */
 const initialView = { scale: 0.25, x: 80, y: 80 };
 
+/** What the project keeps of each page height, for the parts the script draws itself. */
+const heights = Object.fromEntries(
+  variants.flatMap((variant) =>
+    variant.measuredHeight ? [[variant.file, variant.measuredHeight]] : [],
+  ),
+);
+
 const projectData = JSON.stringify({
   slug,
   projectName: meta.name,
@@ -99,6 +106,7 @@ const projectData = JSON.stringify({
   pages,
   pageDir: diskDir,
   pageVariants: variants.length,
+  heights,
   isMobile,
   refHeight,
   projectDir,

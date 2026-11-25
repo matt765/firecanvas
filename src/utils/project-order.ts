@@ -1,18 +1,21 @@
 import { existsSync } from "node:fs";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
 import {
-  isMissing,
+  editSection,
+  locateFolder,
+  markArranged,
+  readProjectFile,
+  readSection,
+  updateProjectFile,
+} from "@/utils/project-file";
+import {
   isValidVariantFile,
   pageStaysInProject,
-  reportedFiles,
   reportOnce,
   variantDir,
 } from "@/utils/project-meta";
-import { writeJson } from "@/utils/project-writes";
-
-export const ORDER_FILE = "_order.json";
 
 const byName = (a: string, b: string): number =>
   a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
@@ -40,67 +43,42 @@ const byCreation = async (dir: string, files: string[]): Promise<string[]> => {
 };
 
 /**
- * Null when the file is there but cannot be read: the order it holds was
- * arranged by hand or by an agent, so nothing may write over it until it is
- * fixed.
+ * Null when the project file is there but cannot be read: the order it holds
+ * was arranged by hand or by an agent, so nothing may write over it until it
+ * is fixed. The order it last held whole still lists the variants.
  */
-const readOrder = async (dir: string): Promise<string[] | null> => {
-  const file = path.join(dir, ORDER_FILE);
-  try {
-    const raw = await readFile(file, "utf8");
-    const parsed: unknown = JSON.parse(raw.replace(/^\uFEFF/, ""));
-    if (!Array.isArray(parsed)) {
-      reportOnce(
-        "read",
-        file,
-        new Error(`${ORDER_FILE} does not hold an array`),
-      );
-      return null;
-    }
-    reportedFiles.delete(`read ${file}`);
-    return parsed.filter((entry): entry is string => typeof entry === "string");
-  } catch (error) {
-    if (isMissing(error)) return [];
-    reportOnce("read", file, error);
-    return null;
-  }
+const readOrder = async (
+  dir: string,
+): Promise<{ order: string[]; writable: boolean }> => {
+  const place = locateFolder(dir);
+  if (!place) return { order: [], writable: false };
+  const read = await readProjectFile(place.root);
+  if (read.state === "missing") return { order: [], writable: true };
+  return {
+    order: readSection(read.data, place.page).order,
+    writable: read.state === "ok",
+  };
 };
 
 /**
- * What the server last wrote to each `_order.json`, keyed by its full path. The
- * writes are queued in call order, so the last one recorded is the one the
- * file ends up holding; the watcher compares against it to tell the server's
- * own writes from a change made by hand or by an agent.
+ * Only an arrangement counts as work on the project: appending files new to
+ * the order is bookkeeping, as those files carry dates of their own, so it
+ * leaves `arrangedAt` as it was.
  */
-const ownOrders = new Map<string, string>();
-
-export const isOwnOrderWrite = (file: string, content: string): boolean =>
-  ownOrders.get(file) === content;
-
-/**
- * When each `_order.json` was last written only to append files new to it.
- * Those files carry dates of their own, so such a write is bookkeeping, not
- * work on the project, and `lastUpdated` leaves it out.
- */
-export const appendStamps = new Map<string, number>();
-
-const writeOrder = (dir: string, files: string[]) => {
-  appendStamps.delete(path.join(dir, ORDER_FILE));
-  ownOrders.set(
-    path.join(dir, ORDER_FILE),
-    JSON.stringify(files, null, 2) + "\n",
-  );
-  return writeJson(dir, ORDER_FILE, files);
-};
-
-const rememberAppend = async (dir: string, files: string[]) => {
-  const file = path.join(dir, ORDER_FILE);
-  if (ownOrders.get(file) !== JSON.stringify(files, null, 2) + "\n") return;
-  try {
-    appendStamps.set(file, (await stat(file)).mtimeMs);
-  } catch (error) {
-    console.error(`Could not read the date of ${file}:`, error);
-  }
+const writeOrder = async (
+  dir: string,
+  files: string[],
+  append = false,
+): Promise<void> => {
+  const place = locateFolder(dir);
+  if (!place) return;
+  await updateProjectFile(place.root, (data) => {
+    const section = editSection(data, place.page);
+    if (!section) return;
+    if (JSON.stringify(section.order) === JSON.stringify(files)) return;
+    section.order = files;
+    if (!append) markArranged(data);
+  });
 };
 
 /**
@@ -115,7 +93,7 @@ const reconcile = async (
   writable: boolean,
 ): Promise<string[]> => {
   const read = await readOrder(dir);
-  const saved = read ?? [];
+  const saved = read.order;
   const exists = new Set(present);
   const seen = new Set<string>();
   const ordered: string[] = [];
@@ -135,17 +113,17 @@ const reconcile = async (
   /** A read-only folder still lists; it just cannot remember an arrangement. */
   if (
     writable &&
-    read !== null &&
+    read.writable &&
     (ordered.length !== saved.length || ordered.some((f, i) => f !== saved[i]))
   ) {
     try {
-      await writeOrder(dir, ordered);
+      await writeOrder(
+        dir,
+        ordered,
+        saved.every((file, at) => ordered[at] === file),
+      );
     } catch (error) {
-      reportOnce("write", path.join(dir, ORDER_FILE), error);
-      return ordered;
-    }
-    if (saved.every((file, at) => ordered[at] === file)) {
-      await rememberAppend(dir, ordered);
+      reportOnce("write", dir, error);
     }
   }
   return ordered;
@@ -203,34 +181,42 @@ export const setVariantOrder = async (
   return ordered;
 };
 
+/** Reads and edits the order in one step, so no other change lands in between. */
+const changeOrder = async (
+  dir: string,
+  change: (order: string[]) => string[] | null,
+): Promise<void> => {
+  const place = locateFolder(dir);
+  if (!place) return;
+  await updateProjectFile(place.root, (data) => {
+    const section = editSection(data, place.page);
+    if (!section) return;
+    const next = change([...section.order]);
+    if (!next || JSON.stringify(next) === JSON.stringify(section.order)) return;
+    section.order = next;
+    markArranged(data);
+  });
+};
+
 /** Keeps a renamed variant where it was instead of sending it to the end. */
-export const replaceInOrder = async (
+export const replaceInOrder = (
   dir: string,
   from: string,
   to: string,
-): Promise<void> => {
-  const saved = await readOrder(dir);
-  if (!saved) return;
-  const at = saved.indexOf(from);
-  if (at === -1 || saved.includes(to)) return;
-  saved[at] = to;
-  await writeOrder(dir, saved);
-};
+): Promise<void> =>
+  changeOrder(dir, (saved) => {
+    const at = saved.indexOf(from);
+    if (at === -1 || saved.includes(to)) return null;
+    saved[at] = to;
+    return saved;
+  });
 
-export const removeFromOrder = async (
-  dir: string,
-  file: string,
-): Promise<void> => {
-  const saved = await readOrder(dir);
-  if (!saved) return;
-  const next = saved.filter((entry) => entry !== file);
-  if (next.length === saved.length) return;
-  await writeOrder(dir, next);
-};
+export const removeFromOrder = (dir: string, file: string): Promise<void> =>
+  changeOrder(dir, (saved) => saved.filter((entry) => entry !== file));
 
 /**
  * A variant moved in keeps its old creation date, so the listing alone could
- * put it anywhere. That listing also brings the index up to date first, or the
+ * put it anywhere. That listing also brings the order up to date first, or the
  * page's own files would land after the newcomer.
  */
 export const appendToOrder = async (
@@ -241,23 +227,23 @@ export const appendToOrder = async (
   const dir = variantDir(slug, page);
   if (!dir) return;
   await listVariants(slug, page);
-  const saved = await readOrder(dir);
-  if (!saved) return;
-  await writeOrder(dir, [...saved.filter((entry) => entry !== file), file]);
+  await changeOrder(dir, (saved) => [
+    ...saved.filter((entry) => entry !== file),
+    file,
+  ]);
 };
 
 /** A copy is made to be compared with its original, so it lands next to it. */
-export const insertAfterInOrder = async (
+export const insertAfterInOrder = (
   dir: string,
   anchor: string,
   file: string,
-): Promise<void> => {
-  /** A listing between the copy and this write has already appended it at the end. */
-  const read = await readOrder(dir);
-  if (!read) return;
-  const saved = read.filter((entry) => entry !== file);
-  const at = saved.indexOf(anchor);
-  if (at === -1) return;
-  saved.splice(at + 1, 0, file);
-  await writeOrder(dir, saved);
-};
+): Promise<void> =>
+  changeOrder(dir, (read) => {
+    /** A listing between the copy and this write has already appended it at the end. */
+    const saved = read.filter((entry) => entry !== file);
+    const at = saved.indexOf(anchor);
+    if (at === -1) return null;
+    saved.splice(at + 1, 0, file);
+    return saved;
+  });

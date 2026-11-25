@@ -133,8 +133,8 @@ describe("refusing everything else", () => {
   });
 
   it("refuses metadata, including through a normalised path", async () => {
-    expect((await get("served", "_meta.json")).status).toBe(404);
-    expect((await get("served", "frames/../_meta.json")).status).toBe(404);
+    expect((await get("served", "_project.json")).status).toBe(404);
+    expect((await get("served", "frames/../_project.json")).status).toBe(404);
   });
 
   it("refuses an unsafe or unknown project slug", async () => {

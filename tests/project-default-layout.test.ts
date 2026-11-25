@@ -6,7 +6,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  PROJECT_FILE,
   type ProjectsModule,
+  readProjectFile,
   removeTempDir,
   useTempProjects,
   writeVariant,
@@ -37,16 +39,19 @@ const entryOf = async (slug: string) =>
   (await projects.getProjectsWithCounts()).find((p) => p.slug === slug);
 
 describe("the layout of a project that does not name one", () => {
-  it("takes the configured layout for a folder with no _meta.json, without writing one", async () => {
+  it("takes the configured layout for a folder with no _project.json, without writing one into it", async () => {
     const root = makeProject(dir, "bare");
     writeVariant(root, "a.html");
 
     expect((await projects.getProjectMeta("bare"))?.layout).toBe("single");
     expect((await entryOf("bare"))?.layout).toBe("single");
-    expect(existsSync(path.join(root, "_meta.json"))).toBe(false);
+    expect(
+      !existsSync(path.join(root, PROJECT_FILE)) ||
+        readProjectFile(root).layout === undefined,
+    ).toBe(true);
   });
 
-  it("takes the same layout for a _meta.json that carries none", async () => {
+  it("takes the same layout for a _project.json that carries none", async () => {
     const root = makeProject(dir, "layoutless", { name: "Layoutless" });
     writeVariant(root, "a.html");
 

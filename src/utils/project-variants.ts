@@ -4,6 +4,13 @@ import path from "node:path";
 
 import { config, type VariantPreset } from "@/utils/config";
 import {
+  editSection,
+  markArranged,
+  updateProjectFile,
+  type VariantData,
+  viewProjectFile,
+} from "@/utils/project-file";
+import {
   inferProjectMeta,
   isMissing,
   projectDir,
@@ -17,21 +24,18 @@ import {
   variantDir,
   variantPath,
 } from "@/utils/project-meta";
-import { appendStamps, listVariants, ORDER_FILE } from "@/utils/project-order";
+import { listVariants } from "@/utils/project-order";
 import {
-  loadWidths,
+  cleanWidths,
   MAX_WIDTH,
   MIN_WIDTH,
-  readVariantWidths,
-  WIDTHS_FILE,
+  readPageData,
 } from "@/utils/project-widths";
-import { writeJson } from "@/utils/project-writes";
 
 /**
  * One width for every variant on every page of the project, or zero to clear
- * them all. Each page's file is written once: a request per variant would read
- * and rewrite the same file over and over. A width equal to what a variant
- * declares is not kept, as on the canvas.
+ * them all, in one write. A width equal to what a variant declares is not
+ * kept, as on the canvas.
  */
 export const setProjectWidth = async (
   slug: string,
@@ -41,20 +45,30 @@ export const setProjectWidth = async (
   if (!root || !existsSync(root)) return false;
   const keep = width >= MIN_WIDTH && width <= MAX_WIDTH;
 
-  for (const page of registeredPages(readPages(await readProjectMeta(slug)))) {
+  const declared = new Map<string, VariantInfo[]>();
+  const pages = registeredPages(readPages(await readProjectMeta(slug)));
+  for (const page of pages) {
     const dir = variantDir(slug, page);
     if (!dir || !existsSync(dir)) continue;
-    const before = await loadWidths(dir);
-    const widths: Record<string, number> = keep ? { ...before } : {};
-    if (keep) {
-      for (const variant of await listVariantsWithMtime(slug, page)) {
-        if (variant.width === Math.round(width)) delete widths[variant.file];
-        else widths[variant.file] = Math.round(width);
-      }
-    }
-    if (JSON.stringify(widths) === JSON.stringify(before)) continue;
-    await writeJson(dir, WIDTHS_FILE, widths);
+    declared.set(page, keep ? await listVariantsWithMtime(slug, page) : []);
   }
+
+  await updateProjectFile(root, (data) => {
+    let changed = false;
+    for (const [page, variants] of declared) {
+      const section = editSection(data, page);
+      if (!section) continue;
+      const before = JSON.stringify(section.widths);
+      if (!keep) section.widths = {};
+      for (const variant of variants) {
+        if (variant.width === Math.round(width)) {
+          delete section.widths[variant.file];
+        } else section.widths[variant.file] = Math.round(width);
+      }
+      if (JSON.stringify(section.widths) !== before) changed = true;
+    }
+    if (changed) markArranged(data);
+  });
   return true;
 };
 
@@ -93,6 +107,8 @@ export interface VariantInfo extends VariantViewport {
   mtime: number;
   /** A width chosen in the canvas, kept beside what the file declares. */
   widthOverride: number | null;
+  /** The whole page as the canvas last measured it at the width shown now. */
+  measuredHeight: number | null;
 }
 
 const VIEWPORT_META = /<meta[^>]*firecanvas:viewport[^>]*>/i;
@@ -166,16 +182,28 @@ export const parseViewport = (
   return { width: Number(size[1]), height: size[2] ? Number(size[2]) : null };
 };
 
+/** An unreadable date sorts as the oldest instead of breaking the sort. */
+export const timeOf = (iso: string): number => Date.parse(iso) || 0;
+
+const dateIn = (data: Record<string, unknown> | null, key: string): number =>
+  typeof data?.[key] === "string" ? timeOf(data[key] as string) : 0;
+
+/** When the order or a width last changed, kept in the project file as `arrangedAt`. */
+const arrangedAt = async (slug: string): Promise<number> => {
+  const root = projectDir(slug);
+  return dateIn(root ? await viewProjectFile(root) : null, "arrangedAt");
+};
+
 /**
  * When what a project's card should show last changed.
  *
  * Three things decide that picture: the cover variant itself, which variant is
- * the cover, and the width it is shown at. The last two live in files this app
- * writes, so their timestamps are enough - a picture older than any of them is
- * a picture of something else. Both the freshness check and the address the
- * card asks for are built from this one number, so they cannot disagree.
+ * the cover, and the width it is shown at. The last two are kept as
+ * `arrangedAt` - a picture older than that is a picture of something else.
+ * Both the freshness check and the address the card asks for are built from
+ * this one number, so they cannot disagree.
  *
- * `_meta.json` counts too. A rename or a duplicate writes it, and both move or
+ * `updatedAt` counts too. A rename or a duplicate sets it, and both move or
  * copy files with their old dates, so without it a picture left under the new
  * slug by an earlier project of that name would pass as current - and the
  * card's address would repeat one the browser already keeps for good.
@@ -183,38 +211,25 @@ export const parseViewport = (
 export const coverStamp = async (
   slug: string,
   coverMtime: number,
-  page = "",
+  _page = "",
 ): Promise<number> => {
-  const dir = variantDir(slug, page);
   const root = projectDir(slug);
-  if (!dir || !root) return coverMtime;
-
-  const when = async (file: string) => {
-    try {
-      return Math.trunc((await stat(file)).mtimeMs);
-    } catch (error) {
-      if (!isMissing(error)) reportOnce("read", file, error);
-      return 0;
-    }
-  };
-  const [order, widths, meta] = await Promise.all([
-    when(path.join(dir, ORDER_FILE)),
-    when(path.join(dir, WIDTHS_FILE)),
-    when(path.join(root, "_meta.json")),
-  ]);
-  return Math.max(Math.trunc(coverMtime), order, widths, meta);
+  if (!root) return coverMtime;
+  const data = await viewProjectFile(root);
+  return Math.max(
+    Math.trunc(coverMtime),
+    Math.trunc(dateIn(data, "arrangedAt")),
+    Math.trunc(dateIn(data, "updatedAt")),
+  );
 };
 
-/** An unreadable date sorts as the oldest instead of breaking the sort. */
-export const timeOf = (iso: string): number => Date.parse(iso) || 0;
-
 /**
- * When the project was last worked on: the newest of the recorded `updatedAt`
- * and every file that decides what its variants show - the variants, their
- * order and their widths - on every registered page, hidden ones included.
+ * When the project was last worked on: the newest of the recorded `updatedAt`,
+ * the last change to the order or a width, and every variant on every
+ * registered page, hidden ones included.
  *
- * Agents write variants straight to disk and never touch `_meta.json`, so the
- * recorded date alone would miss most of the work done on a project.
+ * Agents write variants straight to disk and never touch the project file, so
+ * the recorded date alone would miss most of the work done on a project.
  */
 export const lastUpdated = async (
   slug: string,
@@ -223,20 +238,17 @@ export const lastUpdated = async (
 ): Promise<string> => {
   const when = async (file: string) => {
     try {
-      const stamp = (await stat(file)).mtimeMs;
-      return appendStamps.get(file) === stamp ? 0 : stamp;
+      return (await stat(file)).mtimeMs;
     } catch (error) {
       if (!isMissing(error)) reportOnce("read", file, error);
       return 0;
     }
   };
-  const stamps: Promise<number>[] = [];
+  const stamps: Promise<number>[] = [arrangedAt(slug)];
   for (const [page, files] of lists) {
     const dir = variantDir(slug, page);
     if (!dir) continue;
-    for (const name of [...files, ORDER_FILE, WIDTHS_FILE]) {
-      stamps.push(when(path.join(dir, name)));
-    }
+    for (const name of files) stamps.push(when(path.join(dir, name)));
   }
   const newest = (await Promise.all(stamps)).reduce(
     (max, stamp) => Math.max(max, stamp),
@@ -254,17 +266,23 @@ const readVariantInfo = async (
   dir: string,
   file: string,
   fallback: VariantViewport,
-  widths: Record<string, number>,
+  data: VariantData,
 ): Promise<VariantInfo | null> => {
   const full = path.join(dir, file);
   try {
     const stats = await stat(full);
     const viewport = parseViewport(await readViewportHint(full), fallback);
+    const widthOverride = cleanWidths(data.widths)[file] ?? null;
+    const measured = data.heights[file];
     return {
       file,
       mtime: stats.mtimeMs,
       ...viewport,
-      widthOverride: widths[file] ?? null,
+      widthOverride,
+      measuredHeight:
+        measured && measured.width === (widthOverride ?? viewport.width)
+          ? measured.height
+          : null,
     };
   } catch (error) {
     if (!isMissing(error)) reportOnce("read", full, error);
@@ -279,14 +297,14 @@ export const listVariantsWithMtime = async (
 ): Promise<VariantInfo[]> => {
   const dir = variantDir(slug, page);
   if (!dir) return [];
-  const widths = await readVariantWidths(slug, page);
   const meta = await getProjectMeta(slug);
   const fallback = fallbackViewport(meta?.kind ?? "web");
   const files = await listVariants(slug, page);
+  const data = await readPageData(slug, page);
 
   const infos: VariantInfo[] = [];
   for (const file of files) {
-    const info = await readVariantInfo(dir, file, fallback, widths);
+    const info = await readVariantInfo(dir, file, fallback, data);
     if (info) infos.push(info);
   }
   return infos;
@@ -316,7 +334,7 @@ export const coverOf = async (
     dir,
     files[0],
     fallbackViewport(kind),
-    await readVariantWidths(slug, page),
+    await readPageData(slug, page),
   );
   return info ? { page, info } : null;
 };

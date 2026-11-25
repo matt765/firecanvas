@@ -1,6 +1,3 @@
-import { writeFileSync } from "node:fs";
-import path from "node:path";
-
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildCanvasExport, readAppearance } from "@/utils/export-canvas";
@@ -18,6 +15,7 @@ import {
   makeProject,
   projectMeta,
   useTempProjects,
+  writeFolderData,
   writeVariant,
 } from "./helpers";
 
@@ -36,6 +34,7 @@ const variant = (
   width: 1440,
   height: null,
   widthOverride: null,
+  measuredHeight: null,
   ...overrides,
 });
 
@@ -228,10 +227,7 @@ describe("POST /api/export/[slug]/canvas", () => {
     const project = makeProject(dir, "sized", projectMeta("sized"));
     writeVariant(project, "wide.html");
     writeVariant(project, "phone.html", { viewport: "393x852" });
-    writeFileSync(
-      path.join(project, "_widths.json"),
-      JSON.stringify({ "wide.html": 1024 }),
-    );
+    writeFolderData(project, { widths: { "wide.html": 1024 } });
 
     const response = await post("sized", {
       fixedHeight: 1200,

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Example",
+  "kind": "web",
+  "layout": "canvas",
+  "createdAt": "2026-11-02T00:00:00.000Z",
+  "updatedAt": "2026-11-02T00:00:00.000Z",
+  "variants": {
+    "order": [],
+    "widths": {},
+    "heights": {},
+    "notes": []
+  }
+}

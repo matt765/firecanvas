@@ -5,9 +5,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  PROJECT_FILE,
   projectMeta,
+  toProjectFile,
   useTempProjects,
   waitFor,
+  writePageData,
   writeVariant,
 } from "./helpers";
 
@@ -125,11 +128,7 @@ describe("GET /api/watch notes event", () => {
       const statesBefore = stream.events.filter(
         (item) => item.event === "state",
       ).length;
-      writeFileSync(
-        path.join(project, "_notes.json"),
-        JSON.stringify({ version: 1, notes: [note] }),
-        "utf8",
-      );
+      writePageData(project, "", { notes: [note] });
       expect(
         await waitFor(() =>
           stream.events.some((item) => item.event === "notes"),
@@ -151,7 +150,7 @@ describe("GET /api/watch notes event", () => {
     const stream = await connect("broken");
 
     try {
-      writeFileSync(path.join(project, "_notes.json"), "{ not json", "utf8");
+      writeFileSync(path.join(project, PROJECT_FILE), "{ not json", "utf8");
       expect(
         await waitFor(() =>
           stream.events.some((item) => item.event === "notes"),
@@ -171,13 +170,12 @@ describe("GET /api/watch notes event", () => {
     const mine = makeProject(dir, "mine", projectMeta("mine"));
     const scoped = await connect("mine");
     const home = await connect();
-    const notesFile = JSON.stringify({ version: 1, notes: [] });
 
     try {
-      writeFileSync(path.join(other, "_notes.json"), notesFile, "utf8");
+      writePageData(other, "", { notes: [note] });
       /** The project's own change arrives last, so silence is not just slowness. */
       await settle();
-      writeFileSync(path.join(mine, "_notes.json"), notesFile, "utf8");
+      writePageData(mine, "", { notes: [note] });
       expect(
         await waitFor(() =>
           scoped.events.some((item) => item.event === "notes"),
@@ -232,8 +230,10 @@ describe("GET /api/watch on a page", () => {
 
     try {
       writeFileSync(
-        path.join(project, "_meta.json"),
-        JSON.stringify(projectMeta("switching", { layout: "canvas" })),
+        path.join(project, PROJECT_FILE),
+        JSON.stringify(
+          toProjectFile(projectMeta("switching", { layout: "canvas" })),
+        ),
         "utf8",
       );
       expect(
@@ -260,14 +260,9 @@ describe("GET /api/watch on a page", () => {
     const onRoot = await connect("paged-notes");
 
     try {
-      writeFileSync(
-        path.join(project, "pricing", "_notes.json"),
-        JSON.stringify({
-          version: 1,
-          notes: [{ ...note, file: "cards.html" }],
-        }),
-        "utf8",
-      );
+      writePageData(project, "pricing", {
+        notes: [{ ...note, file: "cards.html" }],
+      });
       expect(
         await waitFor(() => onPage.events.some((e) => e.event === "notes")),
       ).toBe(true);

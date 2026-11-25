@@ -5,10 +5,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  PROJECT_FILE,
   projectMeta,
+  toProjectFile,
   useTempProjects,
   waitFor,
   watcherCaughtUp,
+  writePageData,
   writeVariant,
 } from "./helpers";
 
@@ -51,11 +54,21 @@ describe("subscribeNotes", () => {
     try {
       await caughtUp(states);
       states.length = 0;
-      writeFileSync(
-        path.join(project, "_notes.json"),
-        JSON.stringify({ version: 1, notes: [] }),
-        "utf8",
-      );
+      writePageData(project, "", {
+        notes: [
+          {
+            id: "n1",
+            file: "seed.html",
+            x: 1,
+            y: 1,
+            width: 1440,
+            text: "hi",
+            anchor: null,
+            done: false,
+            createdAt: "2026-01-01T00:00:00.000Z",
+          },
+        ],
+      });
       expect(await waitFor(() => notes.includes("noted"))).toBe(true);
       await caughtUp(states);
       expect(states).not.toContain("noted");
@@ -159,7 +172,7 @@ describe("page folders", () => {
     }
   });
 
-  it("starts watching a page added to _meta.json while running", async () => {
+  it("starts watching a page added to _project.json while running", async () => {
     const project = makeProject(dir, "growing", projectMeta("growing"));
     writeVariant(path.join(project, "checkout"), "seed.html");
     const events: (string | null)[] = [];
@@ -168,8 +181,8 @@ describe("page folders", () => {
     try {
       await caughtUp(events);
       writeFileSync(
-        path.join(project, "_meta.json"),
-        JSON.stringify(pagedMeta("growing", ["checkout"])),
+        path.join(project, PROJECT_FILE),
+        JSON.stringify(toProjectFile(pagedMeta("growing", ["checkout"]))),
         "utf8",
       );
       expect(await waitFor(() => events.includes("growing"))).toBe(true);
@@ -266,11 +279,21 @@ describe("page folders", () => {
     try {
       await caughtUp(states);
       states.length = 0;
-      writeFileSync(
-        path.join(project, "pricing", "_notes.json"),
-        JSON.stringify({ version: 1, notes: [] }),
-        "utf8",
-      );
+      writePageData(project, "pricing", {
+        notes: [
+          {
+            id: "n1",
+            file: "seed.html",
+            x: 1,
+            y: 1,
+            width: 1440,
+            text: "hi",
+            anchor: null,
+            done: false,
+            createdAt: "2026-01-01T00:00:00.000Z",
+          },
+        ],
+      });
       expect(
         await waitFor(() =>
           notes.some(

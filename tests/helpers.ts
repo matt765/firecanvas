@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -29,6 +29,59 @@ export const useTempProjects = async (): Promise<{
   };
 };
 
+export const PROJECT_FILE = "_project.json";
+
+/**
+ * The project file from fields given the way the app hands a project around:
+ * `pages` as `{ enabled, rootName, list }`, which the file keeps flat.
+ */
+export const toProjectFile = (
+  meta: Record<string, unknown>,
+): Record<string, unknown> => {
+  const data: Record<string, unknown> = { ...meta };
+  delete data.slug;
+  const pages = meta.pages as Record<string, unknown> | undefined;
+  if (pages && typeof pages === "object" && !Array.isArray(pages)) {
+    delete data.pages;
+    if (pages.enabled !== undefined) data.pagesEnabled = pages.enabled;
+    if (pages.rootName !== undefined) data.rootName = pages.rootName;
+    if (pages.list !== undefined) data.pages = pages.list;
+  }
+  return data;
+};
+
+export const writeProjectFile = (
+  dir: string,
+  data: Record<string, unknown>,
+): void => {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    path.join(dir, PROJECT_FILE),
+    JSON.stringify(data, null, 2),
+    "utf8",
+  );
+};
+
+/** The fields a test reads back; anything else is there too, unchecked. */
+export interface ProjectFileData extends Record<string, unknown> {
+  version?: number;
+  slug?: string;
+  name?: string;
+  kind?: string;
+  layout?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  arrangedAt?: string;
+  rootName?: string;
+  pagesEnabled?: boolean;
+  pages?: { dir: string; name: string; variants?: Record<string, unknown> }[];
+}
+
+export const readProjectFile = (dir: string): ProjectFileData => {
+  const raw = readFileSync(path.join(dir, PROJECT_FILE), "utf8");
+  return JSON.parse(raw.replace(/^\uFEFF/, "")) as ProjectFileData;
+};
+
 export const makeProject = (
   root: string,
   slug: string,
@@ -36,14 +89,81 @@ export const makeProject = (
 ): string => {
   const dir = path.join(root, slug);
   mkdirSync(dir, { recursive: true });
-  if (meta) {
-    writeFileSync(
-      path.join(dir, "_meta.json"),
-      JSON.stringify(meta, null, 2),
-      "utf8",
-    );
-  }
+  if (meta) writeProjectFile(dir, toProjectFile(meta));
   return dir;
+};
+
+export interface PageData {
+  order: string[];
+  widths: Record<string, number>;
+  heights: Record<string, { width: number; height: number }>;
+  notes: unknown[];
+}
+
+const holder = (
+  data: Record<string, unknown>,
+  page: string,
+): Record<string, unknown> | undefined =>
+  page
+    ? (data.pages as Record<string, unknown>[] | undefined)?.find(
+        (entry) => entry.dir === page,
+      )
+    : data;
+
+/** One page's data as the project file holds it, `""` for the root page. */
+export const pageData = (projectDir: string, page = ""): PageData => {
+  const data = existsSync(path.join(projectDir, PROJECT_FILE))
+    ? readProjectFile(projectDir)
+    : {};
+  const variants = (holder(data, page)?.variants ?? {}) as Partial<PageData>;
+  return {
+    order: variants.order ?? [],
+    widths: variants.widths ?? {},
+    heights: variants.heights ?? {},
+    notes: variants.notes ?? [],
+  };
+};
+
+/** The project folder and page of a folder of variants: its own, or its parent's. */
+const placeOf = (folder: string): { root: string; page: string } =>
+  existsSync(path.join(folder, PROJECT_FILE))
+    ? { root: folder, page: "" }
+    : { root: path.dirname(folder), page: path.basename(folder) };
+
+/** `pageData` for a folder of variants, root or page alike. */
+export const folderData = (folder: string): PageData => {
+  const { root, page } = placeOf(folder);
+  return pageData(root, page);
+};
+
+/** `writePageData` for a folder of variants, root or page alike. */
+export const writeFolderData = (
+  folder: string,
+  patch: Partial<PageData>,
+): void => {
+  const { root, page } = placeOf(folder);
+  writePageData(root, page, patch);
+};
+
+/**
+ * Sets parts of one page's data in the project file, the way an agent or the
+ * user editing it by hand would. The page has to be listed already.
+ */
+export const writePageData = (
+  projectDir: string,
+  page: string,
+  patch: Partial<PageData>,
+): void => {
+  const data = existsSync(path.join(projectDir, PROJECT_FILE))
+    ? readProjectFile(projectDir)
+    : {};
+  const target = holder(data, page);
+  if (!target) throw new Error(`Page "${page}" is not in the project file`);
+  target.variants = {
+    ...((target.variants as Record<string, unknown> | undefined) ?? {}),
+    ...patch,
+  };
+  writeProjectFile(projectDir, data);
 };
 
 export const projectMeta = (

@@ -55,7 +55,7 @@ export const PUT: APIRoute = async ({ params, request }) => {
     } catch (error) {
       return saveFailed(
         `Could not save the widths of "${slug}":`,
-        "The project's _widths.json",
+        "The project's _project.json",
         error,
       );
     }
@@ -91,7 +91,7 @@ export const PUT: APIRoute = async ({ params, request }) => {
   } catch (error) {
     return saveFailed(
       `Could not save the width of ${file} in "${slug}":`,
-      "The project's _widths.json",
+      "The project's _project.json",
       error,
     );
   }

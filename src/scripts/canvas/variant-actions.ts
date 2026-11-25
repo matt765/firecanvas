@@ -1,5 +1,5 @@
 import { stage } from "@/scripts/canvas/canvas-dom";
-import { heights, SIZE_KEY } from "@/scripts/canvas/frames";
+import { heights } from "@/scripts/canvas/heights";
 import {
   closeVariantMenu,
   menuFile,
@@ -76,9 +76,10 @@ export const toast = (message: string, tone?: string) => {
 };
 
 /**
- * What this browser keeps per file name - the place free placement gave
- * it and the height it measured - moves to the new name on a rename and
- * goes on a delete (no `to`), so a later file of either name starts clean.
+ * What is kept per file name - the place free placement gave it in this
+ * browser, and the height the project holds - moves to the new name on a
+ * rename and goes on a delete (no `to`), so a later file of either name starts
+ * clean. The server moves the project's own copy of the height.
  */
 const moveRemembered = (from: string, to?: string) => {
   if (from === to) return;
@@ -91,11 +92,6 @@ const moveRemembered = (from: string, to?: string) => {
   delete view.places[from];
   delete heights[from];
   saveView();
-  try {
-    localStorage.setItem(SIZE_KEY, JSON.stringify(heights));
-  } catch (error) {
-    console.error(error);
-  }
   scheduleLayout();
 };
 

@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { projectMeta, removeTempDir } from "./helpers";
+import { PROJECT_FILE, projectMeta, removeTempDir } from "./helpers";
 
 type Route = (context: {
   params: Record<string, string | undefined>;
@@ -39,7 +39,7 @@ const addProject = (slug: string) => {
   const dir = path.join(root, "projects", slug);
   mkdirSync(dir, { recursive: true });
   writeFileSync(
-    path.join(dir, "_meta.json"),
+    path.join(dir, PROJECT_FILE),
     JSON.stringify(projectMeta(slug)),
     "utf8",
   );
@@ -149,12 +149,12 @@ describe("choosing a design system for a project", () => {
     expect(existsSync(designOf("shop"))).toBe(true);
   });
 
-  it("leaves _meta.json as it was", async () => {
+  it("leaves _project.json as it was", async () => {
     const dir = addProject("shop");
-    const before = readFileSync(path.join(dir, "_meta.json"), "utf8");
+    const before = readFileSync(path.join(dir, PROJECT_FILE), "utf8");
     await put("shop", "alpha");
 
-    expect(readFileSync(path.join(dir, "_meta.json"), "utf8")).toBe(before);
+    expect(readFileSync(path.join(dir, PROJECT_FILE), "utf8")).toBe(before);
   });
 
   it("answers 404 for a style outside the catalog or a missing project", async () => {

@@ -1,4 +1,4 @@
-import { utimesSync, writeFileSync } from "node:fs";
+import { utimesSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -8,6 +8,7 @@ import {
   projectMeta,
   type ProjectsModule,
   useTempProjects,
+  writePageData,
   writeVariant,
 } from "./helpers";
 
@@ -34,8 +35,8 @@ const png = (): Uint8Array => {
 const oldProject = (slug: string): string => {
   const project = makeProject(dir, slug, projectMeta(slug));
   writeVariant(project, "one.html");
-  writeFileSync(path.join(project, "_order.json"), '["one.html"]\n', "utf8");
-  for (const name of ["one.html", "_order.json", "_meta.json"]) {
+  writePageData(project, "", { order: ["one.html"] });
+  for (const name of ["one.html", "_project.json"]) {
     utimesSync(path.join(project, name), minutesAgo(60), minutesAgo(60));
   }
   return project;
@@ -81,7 +82,7 @@ describe("a slug that held another project before", () => {
     const copy = await projects.duplicateProject("origin");
     expect(copy?.slug).toBe("origin-copy");
     const copied = path.join(dir, "origin-copy");
-    for (const name of ["one.html", "_order.json"]) {
+    for (const name of ["one.html", "_project.json"]) {
       utimesSync(path.join(copied, name), minutesAgo(60), minutesAgo(60));
     }
 

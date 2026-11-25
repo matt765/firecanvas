@@ -9,7 +9,7 @@ import {
   RESERVED_NAME_MESSAGE,
 } from "@/utils/names";
 import { FOLDER_IN_USE } from "@/utils/project-actions";
-import { isMissing } from "@/utils/project-meta";
+import { isMissing, writeProjectMeta } from "@/utils/project-meta";
 import {
   changeMeta,
   checkMetaReadable,
@@ -19,7 +19,6 @@ import {
   type ProjectPages,
   readPages,
   variantDir,
-  writeJson,
 } from "@/utils/projects";
 import { slugify } from "@/utils/slugify";
 
@@ -64,7 +63,7 @@ const updatePages = async (
     const meta = await getProjectMeta(slug);
     if (!meta) return null;
     const pages = await edit(readPages(meta));
-    await writeJson(dir, "_meta.json", { ...meta, pages });
+    await writeProjectMeta({ ...meta, pages });
     return pages;
   });
 };
@@ -160,7 +159,7 @@ export const renamePage = async (
 /**
  * The folder a page delete may remove, or null when it is gone already. The
  * removal is recursive and `variantDir` answers the project folder for an
- * empty page, so this checks the path on top of `_meta.json`: a real folder
+ * empty page, so this checks the path on top of `_project.json`: a real folder
  * directly inside the project, never a link leading somewhere else.
  */
 const deletableFolder = async (

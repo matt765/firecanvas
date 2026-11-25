@@ -10,6 +10,7 @@ export {
   renameVariant,
   setProjectLayout,
 } from "@/utils/project-actions";
+export { PROJECT_FILE } from "@/utils/project-file";
 export { getProjectsWithCounts, type IndexEntry } from "@/utils/project-index";
 export {
   checkMetaReadable,
@@ -35,12 +36,7 @@ export {
   variantDir,
   withDefaultLayout,
 } from "@/utils/project-meta";
-export {
-  isOwnOrderWrite,
-  listVariants,
-  ORDER_FILE,
-  setVariantOrder,
-} from "@/utils/project-order";
+export { listVariants, setVariantOrder } from "@/utils/project-order";
 export {
   coverStamp,
   defaultViewport,
@@ -58,8 +54,8 @@ export {
   MAX_WIDTH,
   MIN_WIDTH,
   readVariantWidths,
+  recordHeights,
   setVariantWidth,
-  WIDTHS_FILE,
 } from "@/utils/project-widths";
 export { writeJson } from "@/utils/project-writes";
 

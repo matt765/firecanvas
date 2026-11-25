@@ -160,7 +160,7 @@ const ageTree = (folder: string): void => {
   }
 };
 
-/** Listed first: the first listing writes `_order.json` itself, with today's date. */
+/** Listed first: the first listing writes the order itself, with today's date. */
 const settle = async (root: string) => {
   await projects.getProjectsWithCounts();
   ageTree(root);
@@ -174,7 +174,7 @@ const oldMeta = (slug: string) =>
   projectMeta(slug, { updatedAt: OLD.toISOString() });
 
 describe("getProjectsWithCounts updatedAt", { timeout: 60_000 }, () => {
-  it("moves a project up when an agent adds a variant without touching _meta.json", async () => {
+  it("moves a project up when an agent adds a variant without touching _project.json", async () => {
     const worked = makeProject(dir, "agent-worked", oldMeta("agent-worked"));
     writeVariant(worked, "a.html");
     const idle = makeProject(dir, "agent-idle", oldMeta("agent-idle"));

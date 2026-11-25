@@ -42,14 +42,15 @@ export interface PlacedTile {
 
 /**
  * The width is the one the canvas shows: picked there and kept beside the
- * project, else declared. The height is only a first guess at the page; the
- * exported file measures every page once it has loaded.
+ * project, else declared. The height is only a first guess at the page - the
+ * one the canvas measured and the project keeps; the exported file measures
+ * every page once it has loaded.
  */
 const size = (
   variant: VariantInfo,
   view: ExportView,
 ): { width: number; height: number; viewportHeight: number; crop: number } => {
-  const height = view.heights?.[variant.file];
+  const height = view.heights?.[variant.file] ?? variant.measuredHeight;
   const fixed = view.fixedHeight ?? 0;
   return {
     width:

@@ -103,18 +103,16 @@ differently than on a normal site:
 
 ## Works with any agent
 
-The instructions in [`AGENTS.md`](AGENTS.md) are read **natively** by Codex,
-Cursor, GitHub Copilot, Windsurf, Zed, and most modern coding agents -
-`AGENTS.md` is the cross-tool standard.
+The rules your agent follows are in [`AGENTS.md`](AGENTS.md). Not every agent
+reads this file on its own, and an agent that skips it writes variants without
+the rules FireCanvas relies on.
 
-**Claude Code** reads `AGENTS.md` when there is no `CLAUDE.md` or
-`CLAUDE.local.md` in the folder it runs in or in a folder above it.
+**Before you start, make sure your agent has read `AGENTS.md`.** Ask it, for
+example, what the file says about the size of a variant.
 
-**Gemini CLI** reads `GEMINI.md` by default. To make it read `AGENTS.md`, set
-`context.fileName` to `AGENTS.md` in its settings.
-
-**Aider** reads `AGENTS.md` only when its configuration names the file, for
-example `read: AGENTS.md` in `.aider.conf.yml`.
+**We recommend renaming `AGENTS.md` to the file your agent reads by default**,
+for example `CLAUDE.md` for Claude Code or `GEMINI.md` for Gemini CLI. The
+rules are then loaded at the start of every session, with nothing to set up.
 
 FireCanvas ships no files for any single agent on purpose - it doesn't favor
 any of them.
@@ -198,8 +196,8 @@ touch screen one finger pans, two fingers pinch to zoom.
 
 The keys stand down while a dialog, a menu or the Settings drawer is open, and
 while you type in a text field. Every project opens at the same starting zoom
-and position. A note is pinned to a spot on a variant and kept in
-`_notes.json`, where your agent can read it and apply it.
+and position. A note is pinned to a spot on a variant and kept in the
+project's `_project.json`, where your agent can read it and apply it.
 
 Nothing inside a variant can be clicked on the canvas: its buttons and links do
 not react there.
@@ -267,13 +265,13 @@ not an endorsement by the brands they are named after.
 The number on a variant is its position, and the position is yours to set:
 drag a variant by its title bar to move it, or use the `‹` `›` arrows in its
 options menu (`⋯`) to shift it one place. The arrangement is saved in
-`_order.json` in the project folder and survives a reload. While **Free
+`_project.json` in the project folder and survives a reload. While **Free
 placement** is on, variants are placed anywhere on the canvas instead, and
 reordering is off.
 
 Variants your agent adds later are appended at the end, in the order the files
 were made, so a fresh batch arrives together and nothing you arranged moves. A
-project with no `_order.json` yet gets one on first view, oldest file first.
+project with no order saved yet gets one on first view, oldest file first.
 
 Since the order is kept against file names, **Rename** in the app keeps a
 variant's place and **Duplicate** puts the copy right after its original, at
@@ -349,7 +347,7 @@ extension; files starting with `_` are the app's own). Rename, duplicate and
 delete projects and variants in the app rather than in the folders: it carries
 the order, the widths and the notes along, and clears a project's cached
 thumbnails when the project is renamed or deleted. A folder created by hand,
-with or without a `_meta.json`, gets the layout set in `newProject.layout` when
+with or without a `_project.json`, gets the layout set in `newProject.layout` when
 it does not name one.
 
 ## Project thumbnails
@@ -408,14 +406,14 @@ sensible defaults already filled in:
 ```
 
 - `newProject.layout` - the layout preselected when you create a project, and
-  the one a project folder gets when its `_meta.json` names none or is
+  the one a project folder gets when its `_project.json` names none or is
   missing. A new project is always `web`; every variant sets its own size.
 - `canvas` - `referenceHeight` is the screen height used to substitute `vh`
   units to fixed px while rendering, for variants that declare no height of
   their own (your variant files on disk keep their real `vh`/`vw`).
   `referenceWidth` is unused: `vw` always follows the variant's own width.
 - `variants` - the size a variant without the tag falls back to (`web`;
-  `mobile` only for a project whose `_meta.json` says `"kind": "mobile"`), and
+  `mobile` only for a project whose `_project.json` says `"kind": "mobile"`), and
   the presets: the names a variant can give in its `firecanvas:viewport` meta
   tag, and the widths offered in the width menus. A preset is either
   `[width, height]` or `{ "size": [width, height], "label": "Name" }`; the
@@ -442,6 +440,8 @@ default).
 
 ```
 .
+├── .github/                 CI workflow, issue and pull request templates,
+│                            security policy
 ├── AGENTS.md                rules your agent follows when generating variants
 ├── firecanvas.config.json   defaults: new project, canvas reference size,
 │                            variant sizes, device presets, thumbnails
@@ -451,6 +451,7 @@ default).
 │                            picker, and the font substitutes they use
 ├── projects/                variants (git-ignored, except the empty example
 │                            project)
+├── public/                  files served as they are (the favicon)
 ├── src/                     the Astro app
 └── tests/                   tests for the helpers, the API endpoints and
                              the file watcher

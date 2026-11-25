@@ -1,10 +1,13 @@
-import { existsSync, mkdirSync, readFileSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, symlinkSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  folderData,
   makeProject,
+  pageData,
+  PROJECT_FILE,
   projectMeta,
   type ProjectsModule,
   useTempProjects,
@@ -42,12 +45,13 @@ const linkedOutside = (slug: string): string => {
 };
 
 describe("a page folder that is a link out of the project", () => {
-  it("still lists its variants but writes no _order.json there", async () => {
+  it("still lists its variants but keeps no order for it", async () => {
     const outside = linkedOutside("listed");
 
     const listed = await projects.listVariants("listed", "pricing");
     expect([...listed].sort()).toEqual(["a.html", "b.html"]);
-    expect(existsSync(path.join(outside, "_order.json"))).toBe(false);
+    expect(pageData(path.join(dir, "listed"), "pricing").order).toEqual([]);
+    expect(existsSync(path.join(outside, PROJECT_FILE))).toBe(false);
   });
 
   it("refuses a new order and writes nothing there", async () => {
@@ -56,7 +60,8 @@ describe("a page folder that is a link out of the project", () => {
     await expect(
       projects.setVariantOrder("reordered", ["b.html", "a.html"], "pricing"),
     ).resolves.toBeNull();
-    expect(existsSync(path.join(outside, "_order.json"))).toBe(false);
+    expect(pageData(path.join(dir, "reordered"), "pricing").order).toEqual([]);
+    expect(existsSync(path.join(outside, PROJECT_FILE))).toBe(false);
   });
 
   it("is still refused by a page delete with status 409", async () => {
@@ -70,23 +75,21 @@ describe("a page folder that is a link out of the project", () => {
 });
 
 describe("a page folder that stays in the project", () => {
-  it("keeps its _order.json for a real folder", async () => {
+  it("keeps its order for a real folder", async () => {
     const pricing = path.join(pagedProject("real"), "pricing");
     writeVariant(pricing, "a.html");
 
     await projects.setVariantOrder("real", ["a.html"], "pricing");
-    expect(
-      JSON.parse(readFileSync(path.join(pricing, "_order.json"), "utf8")),
-    ).toEqual(["a.html"]);
+    expect(folderData(pricing).order).toEqual(["a.html"]);
   });
 
-  it("keeps its _order.json for a link inside the project", async () => {
+  it("keeps its order for a link inside the project", async () => {
     const root = pagedProject("inner");
     const shared = path.join(root, "shared");
     writeVariant(shared, "a.html");
     symlinkSync(shared, path.join(root, "pricing"), "junction");
 
     await projects.setVariantOrder("inner", ["a.html"], "pricing");
-    expect(existsSync(path.join(shared, "_order.json"))).toBe(true);
+    expect(pageData(root, "pricing").order).toEqual(["a.html"]);
   });
 });

@@ -89,12 +89,21 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
   {/* Empty on purpose: it holds the canvas layout until the real
                   frame is mounted, and never navigates, so the back button
                   keeps pointing at the project list. */}
+  {/* Drawn at the height the page was last measured at, kept with the
+                  project, so a browser that never saw it lays the card out
+                  right from the first paint. */}
   <div class="variant-crop">
     <iframe
       title={variant.file}
       sandbox="allow-scripts"
       scrolling="no"
       tabindex="-1"
+      data-content-height={variant.measuredHeight ?? undefined}
+      style={
+        variant.measuredHeight
+          ? `height: ${variant.measuredHeight}px`
+          : undefined
+      }
     />
   </div>
   <div class="variant-loading" aria-hidden="true">

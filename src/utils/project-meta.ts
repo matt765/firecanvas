@@ -1,9 +1,14 @@
-import { existsSync, lstatSync, realpathSync } from "node:fs";
-import { mkdir, readFile, stat } from "node:fs/promises";
+import { lstatSync, realpathSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 
 import { config } from "@/utils/config";
-import { writeJson } from "@/utils/project-writes";
+import {
+  PROJECT_FILE,
+  readProjectFile,
+  updateProjectFile,
+  viewProjectFile,
+} from "@/utils/project-file";
 
 /** A change refused on purpose, which an endpoint answers with 409. */
 export class ConflictError extends Error {
@@ -138,7 +143,7 @@ export const variantDir = (slug: string, page = ""): string | null => {
 export const DEFAULT_ROOT_NAME = "Home";
 
 /**
- * Agents edit `_meta.json` too, so what is read here is checked rather than
+ * Agents edit the project file too, so what is read here is checked rather than
  * trusted: an entry that could not name a folder of this project is dropped.
  */
 export const readPages = (meta: ProjectMeta | null): ProjectPages => {
@@ -171,7 +176,7 @@ export const shownPages = (meta: ProjectMeta | null): string[] => {
   return pages.enabled ? registeredPages(pages) : [""];
 };
 
-/** Every page in `_meta.json`, root first. */
+/** Every page in the project file, root first. */
 export const registeredPages = (pages: ProjectPages): string[] => {
   return ["", ...pages.list.map((entry) => entry.dir)];
 };
@@ -195,53 +200,105 @@ export const resolvePage = async (
   return pages.list.some((entry) => entry.dir === page) ? page : null;
 };
 
+/** The fields of the project file that are not the project's own. */
+const NOT_META = [
+  "version",
+  "arrangedAt",
+  "variants",
+  "pages",
+  "rootName",
+  "pagesEnabled",
+];
+
+/**
+ * The project file keeps the pages flat - `rootName`, `pagesEnabled` and a
+ * list - and every reader here takes them in the shape `readPages` checks.
+ */
+export const metaFromFile = (data: Record<string, unknown>): ProjectMeta => {
+  const meta: Record<string, unknown> = { ...data };
+  for (const key of NOT_META) delete meta[key];
+  if (
+    data.pages !== undefined ||
+    data.rootName !== undefined ||
+    data.pagesEnabled !== undefined
+  ) {
+    /** A page's data stays in the file: the meta carries what names the page. */
+    const list = Array.isArray(data.pages)
+      ? data.pages.map((entry: unknown) => {
+          if (!entry || typeof entry !== "object") return entry;
+          const { dir, name } = entry as Record<string, unknown>;
+          return { dir, name };
+        })
+      : data.pages;
+    meta.pages = {
+      enabled: data.pagesEnabled,
+      rootName: data.rootName,
+      list,
+    };
+  }
+  if (meta.kind !== "web" && meta.kind !== "mobile") meta.kind = "web";
+  return meta as unknown as ProjectMeta;
+};
+
+/** Writes the project's own fields and its pages, keeping every page's data by its folder. */
+export const applyMeta = (
+  data: Record<string, unknown>,
+  meta: ProjectMeta,
+): void => {
+  data.name = meta.name;
+  data.kind = meta.kind;
+  data.layout = meta.layout;
+  data.createdAt = meta.createdAt;
+  data.updatedAt = meta.updatedAt;
+  delete data.slug;
+  if (!meta.pages) return;
+  const before = Array.isArray(data.pages) ? data.pages : [];
+  const byDir = new Map<string, Record<string, unknown>>();
+  for (const entry of before) {
+    if (entry && typeof entry === "object" && typeof entry.dir === "string") {
+      byDir.set(entry.dir, entry as Record<string, unknown>);
+    }
+  }
+  data.pagesEnabled = meta.pages.enabled;
+  data.rootName = meta.pages.rootName;
+  data.pages = meta.pages.list.map((page) => ({
+    ...(byDir.get(page.dir) ?? {}),
+    dir: page.dir,
+    name: page.name,
+  }));
+};
+
 export const readProjectMeta = async (
   slug: string,
 ): Promise<ProjectMeta | null> => {
   const dir = projectDir(slug);
   if (!dir) return null;
-  const file = path.join(dir, "_meta.json");
-  if (!existsSync(file)) return null;
+  const data = await viewProjectFile(dir);
+  if (!data) return null;
   try {
-    const raw = await readFile(file, "utf8");
-    const parsed: unknown = JSON.parse(raw.replace(/^\uFEFF/, ""));
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      reportOnce("read", file, new Error("_meta.json does not hold an object"));
-      return null;
-    }
-    const meta = await withFolderIdentity(slug, dir, parsed as ProjectMeta);
-    reportedFiles.delete(`read ${file}`);
-    return meta;
+    return await withFolderIdentity(slug, dir, metaFromFile(data));
   } catch (error) {
-    if (!isMissing(error)) reportOnce("read", file, error);
+    if (!isMissing(error)) reportOnce("read", dir, error);
     return null;
   }
 };
 
+/** Spelled out: the two modules import each other, so nothing of the other is read at load. */
 const UNREADABLE_META_MESSAGE =
-  "The project's _meta.json could not be read, so it was left unchanged. Fix or remove the file and try again.";
+  "The project's _project.json could not be read, so it was left unchanged. Fix or remove the file and try again.";
 
 /**
- * Every change to `_meta.json` starts from what it holds, and a file that
+ * Every change to the project file starts from what it holds, and a file that
  * cannot be read would come back as a fresh one, without what it held. Such a
  * file is left alone until it is fixed by hand.
  */
 export const checkMetaReadable = async (slug: string): Promise<void> => {
   const dir = projectDir(slug);
   if (!dir) return;
-  let parsed: unknown;
-  try {
-    const raw = await readFile(path.join(dir, "_meta.json"), "utf8");
-    parsed = JSON.parse(raw.replace(/^\uFEFF/, ""));
-  } catch (error) {
-    if (isMissing(error)) return;
-    console.error(`Could not read the _meta.json of "${slug}":`, error);
-    throw new ConflictError(UNREADABLE_META_MESSAGE, { cause: error });
-  }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    console.error(`The _meta.json of "${slug}" does not hold an object`);
-    throw new ConflictError(UNREADABLE_META_MESSAGE);
-  }
+  const read = await readProjectFile(dir);
+  if (read.state !== "broken") return;
+  console.error(`Could not read the ${PROJECT_FILE} of "${slug}":`, read.error);
+  throw new ConflictError(UNREADABLE_META_MESSAGE, { cause: read.error });
 };
 
 const isDate = (value: unknown): value is string =>
@@ -251,7 +308,7 @@ const isLayout = (value: unknown): value is ProjectLayout =>
   value === "canvas" || value === "single";
 
 /**
- * A `_meta.json` written by hand may carry no layout, or one this app does not
+ * A project file written by hand may carry no layout, or one this app does not
  * know. Every reader then takes the one a new project gets, so the project
  * list and the project's own view cannot disagree about it.
  */
@@ -265,9 +322,9 @@ const defaultLayout = (): ProjectLayout => {
 
 /**
  * The folder name is the project's identity: a folder copied by hand keeps the
- * `_meta.json` of its original, and an agent may write one with no name or
+ * project file of its original, and an agent may write one with no name or
  * dates. Missing dates fall back to the folder's, as for a folder with no
- * `_meta.json` at all.
+ * project file at all.
  */
 const withFolderIdentity = async (
   slug: string,
@@ -293,12 +350,13 @@ const withFolderIdentity = async (
 export const writeProjectMeta = async (meta: ProjectMeta): Promise<void> => {
   const dir = projectDir(meta.slug);
   if (!dir) throw new Error(`Invalid project slug "${meta.slug}"`);
-  await mkdir(dir, { recursive: true });
-  await writeJson(dir, "_meta.json", meta);
+  await updateProjectFile(dir, (data) => {
+    applyMeta(data, meta);
+  });
 };
 
 /**
- * A folder an agent created by hand has no _meta.json. Treating it as a
+ * A folder an agent created by hand has no project file. Treating it as a
  * project keeps variants that exist on disk from being invisible in the UI.
  */
 export const inferProjectMeta = async (

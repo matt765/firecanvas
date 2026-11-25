@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  folderData,
   makeProject,
   projectMeta,
   useTempProjects,
@@ -130,7 +130,7 @@ describe("POST /api/export/[slug]/canvas with a page", () => {
     }
   });
 
-  it("exports a page an older _meta.json turned off", async () => {
+  it("exports a page an older _project.json turned off", async () => {
     const response = await call(exportCanvas, "shop-off", {
       query: { page: "pricing" },
       body: {},
@@ -166,17 +166,17 @@ describe("order and width of a page", () => {
     });
     expect(saved.status).toBe(200);
     const pricing = path.join(dir, "shop", "pricing");
-    expect(
-      JSON.parse(readFileSync(path.join(pricing, "_order.json"), "utf8")),
-    ).toEqual(["table.html", "cards.html"]);
+    expect(folderData(pricing).order).toEqual(["table.html", "cards.html"]);
 
     const sized = await call(width, "shop", {
       method: "PUT",
       body: { file: "cards.html", width: 393, page: "pricing" },
     });
     expect(sized.status).toBe(200);
-    expect(existsSync(path.join(pricing, "_widths.json"))).toBe(true);
-    expect(existsSync(path.join(dir, "shop", "_widths.json"))).toBe(false);
+    expect(Object.keys(folderData(pricing).widths).length > 0).toBe(true);
+    expect(
+      Object.keys(folderData(path.join(dir, "shop")).widths).length > 0,
+    ).toBe(false);
   });
 
   it("refuses a page that is not registered, or not a string", async () => {
@@ -200,10 +200,10 @@ describe("notes of a page", () => {
       body: { file: "cards.html", x: 1, y: 2, width: 1440, text: "Tighter" },
     });
     expect(created.status).toBe(201);
-    expect(existsSync(path.join(dir, "shop", "pricing", "_notes.json"))).toBe(
+    expect(folderData(path.join(dir, "shop", "pricing")).notes.length > 0).toBe(
       true,
     );
-    expect(existsSync(path.join(dir, "shop", "_notes.json"))).toBe(false);
+    expect(folderData(path.join(dir, "shop")).notes.length > 0).toBe(false);
 
     const listed = await call(notes.GET, "shop", {
       method: "GET",

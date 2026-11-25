@@ -155,7 +155,6 @@ export const initShareProjectDialog = () => {
       console.error(failure);
     }
     return {
-      heights: stored("firecanvas.sizes." + slug + suffix) || {},
       perRow: view.perRow || storedPerRow(),
       oneRow: view.oneRow === true,
       free: view.free === true,

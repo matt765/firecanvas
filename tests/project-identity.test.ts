@@ -1,18 +1,14 @@
-import {
-  readdirSync,
-  readFileSync,
-  renameSync,
-  utimesSync,
-  writeFileSync,
-} from "node:fs";
+import { readdirSync, renameSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  PROJECT_FILE,
   projectMeta,
   type ProjectsModule,
+  readProjectFile,
   useTempProjects,
   writeVariant,
 } from "./helpers";
@@ -55,8 +51,7 @@ const ageTree = (folder: string): void => {
 const entryOf = async (slug: string) =>
   (await projects.getProjectsWithCounts()).find((p) => p.slug === slug);
 
-const readMetaFile = (slug: string) =>
-  JSON.parse(readFileSync(path.join(dir, slug, "_meta.json"), "utf8"));
+const readMetaFile = (slug: string) => readProjectFile(path.join(dir, slug));
 
 /** The entry names of an archive, read from its central directory. */
 const zipNames = (zip: Buffer): string[] => {
@@ -93,7 +88,7 @@ describe("project names", { timeout: 30_000 }, () => {
     makeProject(dir, "renamable", projectMeta("renamable"));
     const meta = await projects.renameProject("renamable", "-projekt_v2-");
     expect(meta?.slug).toBe("projekt-v2");
-    expect(readMetaFile("projekt-v2").slug).toBe("projekt-v2");
+    expect(readMetaFile("projekt-v2").slug).toBeUndefined();
   });
 });
 
@@ -119,7 +114,7 @@ describe("the folder is the project's identity", { timeout: 30_000 }, () => {
       "landing-2",
     );
     /** Reading alone leaves the user's file as it was. */
-    expect(readMetaFile("landing-2").slug).toBe("landing");
+    expect(readMetaFile("landing-2")).toEqual(readMetaFile("landing"));
   });
 
   it("saves a change to the copy into the copy's own folder", async () => {
@@ -128,17 +123,11 @@ describe("the folder is the project's identity", { timeout: 30_000 }, () => {
 
     await projects.setProjectLayout("saved-2", "single");
 
-    expect(readMetaFile("saved-2")).toMatchObject({
-      slug: "saved-2",
-      layout: "single",
-    });
-    expect(readMetaFile("saved")).toMatchObject({
-      slug: "saved",
-      layout: "canvas",
-    });
+    expect(readMetaFile("saved-2").layout).toBe("single");
+    expect(readMetaFile("saved").layout).toBe("canvas");
   });
 
-  it("gives a _meta.json with no slug the folder's", async () => {
+  it("gives a _project.json with no slug the folder's", async () => {
     const meta: Record<string, unknown> = projectMeta("unslugged");
     delete meta.slug;
     const root = makeProject(dir, "unslugged", meta);
@@ -147,7 +136,7 @@ describe("the folder is the project's identity", { timeout: 30_000 }, () => {
   });
 });
 
-describe("a _meta.json with fields missing", { timeout: 30_000 }, () => {
+describe("a _project.json with fields missing", { timeout: 30_000 }, () => {
   it("takes the folder's name and dates", async () => {
     const root = makeProject(dir, "pages-only", {
       pages: { enabled: false, rootName: "Home", list: [] },
@@ -169,10 +158,10 @@ describe("a _meta.json with fields missing", { timeout: 30_000 }, () => {
     expect(Date.parse(entry?.updatedAt ?? "")).not.toBeNaN();
   });
 
-  it("treats a _meta.json that holds no object as missing", async () => {
+  it("treats a _project.json that holds no object as missing", async () => {
     const root = makeProject(dir, "array-meta");
     writeVariant(root, "a.html");
-    writeFileSync(path.join(root, "_meta.json"), "[]", "utf8");
+    writeFileSync(path.join(root, PROJECT_FILE), "[]", "utf8");
 
     const entry = await entryOf("array-meta");
     expect(entry?.name).toBe("array-meta");
@@ -240,7 +229,7 @@ describe("single layout with pages", { timeout: 30_000 }, () => {
     expect(entry?.pageCount).toBe(2);
     expect(entry?.storedVariantCount).toBe(3);
     expect(entry?.firstVariant).toBe("home.html");
-    expect(readMetaFile("single-paged").pages.enabled).toBe(true);
+    expect(readMetaFile("single-paged").pagesEnabled).toBe(true);
   });
 
   it("takes the cover from the next page when the root one is empty", async () => {
@@ -305,11 +294,11 @@ describe("what does not count as an update", { timeout: 30_000 }, () => {
     expect(Date.parse(entry?.updatedAt ?? "")).toBeGreaterThanOrEqual(
       before - 1000,
     );
-    /** The card's picture still goes stale: `_meta.json` was written. */
+    /** The card's picture still goes stale: `_project.json` was written. */
     expect(entry?.coverStamp).toBeGreaterThan(entry?.firstVariantMtime ?? 0);
   });
 
-  it("leaves the date alone when the server first writes _order.json", async () => {
+  it("leaves the date alone when the server first writes the order", async () => {
     const root = makeProject(dir, "agent-made", oldMeta("agent-made"));
     writeVariant(root, "a.html");
     writeVariant(root, "b.html");

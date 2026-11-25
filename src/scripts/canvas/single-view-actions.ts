@@ -1,4 +1,4 @@
-import { heights, initHeights } from "@/scripts/canvas/frames";
+import { heights, initHeights } from "@/scripts/canvas/heights";
 import { initShareButton } from "@/scripts/canvas/layout-controls";
 import {
   initMenuPanels,

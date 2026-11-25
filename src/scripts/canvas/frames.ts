@@ -1,6 +1,6 @@
 import { stage } from "@/scripts/canvas/canvas-dom";
+import { heights, initHeights, rememberHeight } from "@/scripts/canvas/heights";
 import { readProjectData } from "@/scripts/canvas/project-data";
-import { PAGE_KEY_SUFFIX } from "@/scripts/canvas/project-keys";
 import { scheduleLayout } from "@/scripts/canvas/tile-layout";
 import { screenHeight, transform } from "@/scripts/canvas/variant-html";
 import { restoreWidth, variantWidth } from "@/scripts/canvas/widths";
@@ -145,33 +145,8 @@ export const updateVariantSize = (host: HTMLElement) => {
   const height = declared > 0 ? declared : reported;
   label.textContent =
     (height > 0 ? width + "×" + height : String(width)) + " px";
-  if (height > 0) rememberHeight(host.dataset.file as string, height);
+  if (height > 0) rememberHeight(host.dataset.file as string, width, height);
 };
-
-/**
- * Only the canvas ever measures a variant that grows to its content, so
- * the reading is kept for the project list, which exports from there.
- */
-export const SIZE_KEY = "firecanvas.sizes." + slug + PAGE_KEY_SUFFIX;
-
-const readHeights = (): Record<string, number> => {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SIZE_KEY) || "{}");
-    return raw && typeof raw === "object" ? raw : {};
-  } catch (error) {
-    console.error(error);
-    return {};
-  }
-};
-
-export let heights: Record<string, number> = {};
-
-/** Read before anything is written back: the store is replaced whole. */
-export const initHeights = () => {
-  heights = readHeights();
-};
-
-let heightTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
  * The frame is sized from last visit's reading before it loads. Left at
@@ -186,20 +161,6 @@ export const restoreHeight = (host: HTMLElement) => {
   frame.dataset.contentHeight = String(height);
   frame.style.height = height + "px";
   updateVariantSize(host);
-};
-
-const rememberHeight = (file: string, height: number) => {
-  if (!file || heights[file] === height) return;
-  heights[file] = height;
-  if (heightTimer) return;
-  heightTimer = setTimeout(() => {
-    heightTimer = null;
-    try {
-      localStorage.setItem(SIZE_KEY, JSON.stringify(heights));
-    } catch (error) {
-      console.error(error);
-    }
-  }, 400);
 };
 
 /**

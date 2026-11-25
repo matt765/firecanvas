@@ -2,7 +2,6 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  readFileSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -12,8 +11,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  pageData,
+  PROJECT_FILE,
   projectMeta,
   type ProjectsModule,
+  readProjectFile,
   useTempProjects,
   writeVariant,
   writeVariantsInTurn,
@@ -30,9 +32,6 @@ beforeAll(async () => {
 });
 
 afterAll(() => cleanup());
-
-const readJson = (...parts: string[]) =>
-  JSON.parse(readFileSync(path.join(dir, ...parts), "utf8"));
 
 /** A project with one page, "pricing", besides the root one. */
 const pagedProject = (slug: string, extra: Record<string, unknown> = {}) => {
@@ -114,19 +113,17 @@ describe("variants of one page", () => {
     writeVariant(root, "home.html");
     await writeVariantsInTurn(pricing, ["b.html", "a.html"]);
     await projects.listVariants("ordered");
-    const rootOrder = readFileSync(path.join(root, "_order.json"), "utf8");
+    const rootOrder = JSON.stringify(pageData(root).order);
 
     expect(await projects.listVariants("ordered", "pricing")).toEqual([
       "b.html",
       "a.html",
     ]);
-    expect(readJson("ordered", "pricing", "_order.json")).toEqual([
+    expect(pageData(path.join(dir, "ordered"), "pricing").order).toEqual([
       "b.html",
       "a.html",
     ]);
-    expect(readFileSync(path.join(root, "_order.json"), "utf8")).toBe(
-      rootOrder,
-    );
+    expect(JSON.stringify(pageData(root).order)).toBe(rootOrder);
   });
 
   it("keeps order and widths apart for the same file on two pages", async () => {
@@ -170,7 +167,7 @@ describe("variants of one page", () => {
     ).toBe("final.html");
     expect(existsSync(path.join(pricing, "final.html"))).toBe(true);
     expect(existsSync(path.join(root, "draft.html"))).toBe(true);
-    expect(readJson("acts", "pricing", "_order.json")).toEqual([
+    expect(pageData(path.join(dir, "acts"), "pricing").order).toEqual([
       "final.html",
       "other.html",
     ]);
@@ -178,7 +175,7 @@ describe("variants of one page", () => {
     expect(
       await projects.duplicateVariant("acts", "final.html", "pricing"),
     ).toBe("final-copy.html");
-    expect(readJson("acts", "pricing", "_order.json")).toEqual([
+    expect(pageData(path.join(dir, "acts"), "pricing").order).toEqual([
       "final.html",
       "final-copy.html",
       "other.html",
@@ -188,7 +185,7 @@ describe("variants of one page", () => {
       true,
     );
     expect(existsSync(path.join(pricing, "other.html"))).toBe(false);
-    expect(readJson("acts", "pricing", "_order.json")).toEqual([
+    expect(pageData(path.join(dir, "acts"), "pricing").order).toEqual([
       "final.html",
       "final-copy.html",
     ]);
@@ -205,13 +202,15 @@ describe("page changes", () => {
       { dir: "pricing-plans", name: "Pricing Plans" },
     ]);
     expect(existsSync(path.join(dir, "maker", "pricing-plans"))).toBe(true);
-    expect(readJson("maker", "_meta.json").pages.list).toHaveLength(1);
+    expect(readProjectFile(path.join(dir, "maker")).pages).toHaveLength(1);
 
     await expect(pages.createPage("maker", "pricing plans")).rejects.toThrow(
       /already exists/,
     );
     await pages.createPage("maker", "Checkout");
-    expect(readJson("maker", "_meta.json").pages.list[1].dir).toBe("checkout");
+    expect(readProjectFile(path.join(dir, "maker")).pages?.[1].dir).toBe(
+      "checkout",
+    );
   });
 
   it("refuses a name a file or a filled folder has, and takes over an empty folder", async () => {
@@ -262,7 +261,7 @@ describe("page changes", () => {
 
     const left = await pages.removePage("remover", "pricing");
     expect(left?.list).toEqual([]);
-    expect(readJson("remover", "_meta.json").pages.list).toEqual([]);
+    expect(readProjectFile(path.join(dir, "remover")).pages).toEqual([]);
     expect(existsSync(pricing)).toBe(false);
     expect(existsSync(path.join(root, "home.html"))).toBe(true);
     expect(existsSync(path.join(root, "assets", "logo.html"))).toBe(true);
@@ -306,13 +305,13 @@ describe("page changes", () => {
     }
     expect(await pages.removePage("../guarded", "pricing")).toBeNull();
     expect(await pages.removePage("nowhere", "pricing")).toBeNull();
-    expect(existsSync(path.join(root, "_meta.json"))).toBe(true);
+    expect(existsSync(path.join(root, PROJECT_FILE))).toBe(true);
     expect(existsSync(path.join(root, "home.html"))).toBe(true);
     expect(existsSync(path.join(root, "assets", "helper.html"))).toBe(true);
     expect(existsSync(path.join(pricing, "cards.html"))).toBe(true);
   });
 
-  it("ignores a _meta.json entry that points out of the project", async () => {
+  it("ignores a _project.json entry that points out of the project", async () => {
     const victim = makeProject(dir, "victim", projectMeta("victim"));
     writeVariant(victim, "keep.html");
     const root = makeProject(
@@ -337,7 +336,7 @@ describe("page changes", () => {
       });
     }
     expect(existsSync(path.join(victim, "keep.html"))).toBe(true);
-    expect(existsSync(path.join(root, "_meta.json"))).toBe(true);
+    expect(existsSync(path.join(root, PROJECT_FILE))).toBe(true);
   });
 
   it("leaves a link alone instead of following it out of the project", async () => {
@@ -351,8 +350,8 @@ describe("page changes", () => {
     });
     expect(existsSync(path.join(outside, "keep.html"))).toBe(true);
     expect(lstatSync(pricing).isSymbolicLink()).toBe(true);
-    expect(readJson("linked", "_meta.json").pages.list).toHaveLength(1);
-    expect(existsSync(path.join(root, "_meta.json"))).toBe(true);
+    expect(readProjectFile(path.join(dir, "linked")).pages).toHaveLength(1);
+    expect(existsSync(path.join(root, PROJECT_FILE))).toBe(true);
   });
 
   it("does not follow a link inside the page folder", async () => {
@@ -375,7 +374,7 @@ describe("page changes", () => {
       status: 409,
     });
     expect(existsSync(pricing)).toBe(true);
-    expect(existsSync(path.join(root, "_meta.json"))).toBe(true);
+    expect(existsSync(path.join(root, PROJECT_FILE))).toBe(true);
   });
 
   it("only takes the tab off when the folder is gone already", async () => {
@@ -385,10 +384,10 @@ describe("page changes", () => {
     expect(left?.list).toEqual([]);
   });
 
-  it("deletes nothing while _meta.json cannot be read", async () => {
+  it("deletes nothing while _project.json cannot be read", async () => {
     const { root, pricing } = pagedProject("broken");
     writeVariant(pricing, "cards.html");
-    writeFileSync(path.join(root, "_meta.json"), "{ not json", "utf8");
+    writeFileSync(path.join(root, PROJECT_FILE), "{ not json", "utf8");
 
     await expect(pages.removePage("broken", "pricing")).rejects.toThrow(
       /could not be read/,
@@ -406,7 +405,7 @@ describe("page changes", () => {
     expect(created?.dir).toBe("pricing");
     expect(existsSync(pricing)).toBe(true);
     expect(await projects.listVariants("again", "pricing")).toEqual([]);
-    expect(existsSync(path.join(pricing, "_order.json"))).toBe(false);
+    expect(pageData(path.dirname(pricing), "pricing").order).toEqual([]);
   });
 
   it("leaves an orphaned folder alone instead of bringing its variants back", async () => {
@@ -433,7 +432,7 @@ describe("page changes", () => {
     ]);
     expect(reordered?.rootName).toBe("Home");
     expect(
-      readJson("shuffle", "_meta.json").pages.list.map(
+      readProjectFile(path.join(dir, "shuffle")).pages?.map(
         (p: { dir: string }) => p.dir,
       ),
     ).toEqual(["checkout", "pricing"]);
@@ -450,7 +449,7 @@ describe("page changes", () => {
     expect(await pages.reorderPages("nowhere", [])).toBeNull();
   });
 
-  it("shows the pages even when an older _meta.json turned them off", async () => {
+  it("shows the pages even when an older _project.json turned them off", async () => {
     makeProject(
       dir,
       "toggle",
@@ -471,12 +470,12 @@ describe("page changes", () => {
     expect(await projects.resolvePage("toggle", "../x")).toBeNull();
   });
 
-  it("keeps every other field of _meta.json", async () => {
+  it("keeps every other field of _project.json", async () => {
     pagedProject("fields", { designSystem: "linear", custom: 7 });
 
     await pages.createPage("fields", "Checkout");
     await pages.renamePage("fields", null, "Landing");
-    const meta = readJson("fields", "_meta.json");
+    const meta = readProjectFile(path.join(dir, "fields"));
     expect(meta.designSystem).toBe("linear");
     expect(meta.custom).toBe(7);
     expect(meta.updatedAt).toBe("2026-01-01T00:00:00.000Z");
@@ -490,12 +489,12 @@ describe("page changes", () => {
       pages.createPage("racing", "Two"),
       projects.setProjectLayout("racing", "single"),
     ]);
-    const meta = readJson("racing", "_meta.json");
-    expect(meta.pages.list.map((p: { dir: string }) => p.dir).sort()).toEqual([
+    const meta = readProjectFile(path.join(dir, "racing"));
+    expect(meta.pages?.map((p: { dir: string }) => p.dir).sort()).toEqual([
       "one",
       "two",
     ]);
-    expect(meta.pages.enabled).toBe(true);
+    expect(meta.pagesEnabled).toBe(true);
     expect(meta.layout).toBe("single");
   });
 
@@ -510,7 +509,7 @@ describe("projects with pages", () => {
     writeVariant(pricing, "cards.html");
 
     await projects.renameProject("carried", "Carried On");
-    expect(readJson("carried-on", "_meta.json").pages.list).toHaveLength(1);
+    expect(readProjectFile(path.join(dir, "carried-on")).pages).toHaveLength(1);
     expect(await projects.listVariants("carried-on", "pricing")).toEqual([
       "cards.html",
     ]);

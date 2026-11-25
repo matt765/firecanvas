@@ -1,12 +1,14 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  PROJECT_FILE,
   projectMeta,
   type ProjectsModule,
+  readProjectFile,
   useTempProjects,
   writeVariant,
   writeVariantsInTurn,
@@ -23,7 +25,7 @@ beforeAll(async () => {
 afterAll(() => cleanup());
 
 describe("createProject", () => {
-  it("writes _meta.json for a new project", async () => {
+  it("writes _project.json for a new project", async () => {
     const meta = await projects.createProject({
       slug: "fresh",
       name: "Fresh",
@@ -32,12 +34,10 @@ describe("createProject", () => {
     });
 
     expect(meta.slug).toBe("fresh");
-    const written = JSON.parse(
-      readFileSync(path.join(dir, "fresh", "_meta.json"), "utf8"),
-    );
+    const written = readProjectFile(path.join(dir, "fresh"));
     expect(written.name).toBe("Fresh");
     expect(written.kind).toBe("web");
-    expect(Date.parse(written.createdAt)).not.toBeNaN();
+    expect(Date.parse(written.createdAt ?? "")).not.toBeNaN();
   });
 
   it("refuses a colliding slug without touching the existing project", async () => {
@@ -52,9 +52,7 @@ describe("createProject", () => {
       }),
     ).rejects.toThrow(/already exists/);
 
-    const untouched = JSON.parse(
-      readFileSync(path.join(dir, "taken", "_meta.json"), "utf8"),
-    );
+    const untouched = readProjectFile(path.join(dir, "taken"));
     expect(untouched.name).toBe("Original");
     expect(untouched.kind).toBe("web");
     expect(untouched.createdAt).toBe("2026-01-01T00:00:00.000Z");
@@ -126,7 +124,7 @@ describe("listVariants", () => {
 });
 
 describe("getProjectMeta", () => {
-  it("reads _meta.json when it is there", async () => {
+  it("reads _project.json when it is there", async () => {
     makeProject(dir, "declared", projectMeta("declared", { name: "Declared" }));
     const meta = await projects.getProjectMeta("declared");
     expect(meta?.name).toBe("Declared");
@@ -172,10 +170,9 @@ describe("renameProject", () => {
 
     const after = path.join(dir, "brand-new");
     expect(existsSync(path.join(after, "hero.html"))).toBe(true);
-    const written = JSON.parse(
-      readFileSync(path.join(after, "_meta.json"), "utf8"),
-    );
-    expect(written.slug).toBe("brand-new");
+    const written = readProjectFile(path.join(after));
+    expect(written.slug).toBeUndefined();
+    expect(written.name).toBe("Brand New");
   });
 
   it("keeps the folder when the name slugifies to the same thing", async () => {
@@ -193,7 +190,7 @@ describe("renameProject", () => {
 
     const meta = await projects.renameProject("bare", "Now Named");
     expect(meta?.slug).toBe("now-named");
-    expect(existsSync(path.join(dir, "now-named", "_meta.json"))).toBe(true);
+    expect(existsSync(path.join(dir, "now-named", PROJECT_FILE))).toBe(true);
   });
 
   it("refuses to rename onto a project that is already there", async () => {
@@ -309,7 +306,7 @@ describe("variant actions", () => {
     writeVariant(project, "safe.html");
 
     for (const file of [
-      "_meta.json",
+      "_project.json",
       "../escape.html",
       "sub/deep.html",
       "safe",

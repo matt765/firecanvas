@@ -163,9 +163,9 @@ describe("GET /api/export/[slug]/png", () => {
     expect((await png("demo", { ...valid, file: "../x.html" })).status).toBe(
       400,
     );
-    expect((await png("demo", { ...valid, file: "_meta.json" })).status).toBe(
-      400,
-    );
+    expect(
+      (await png("demo", { ...valid, file: "_project.json" })).status,
+    ).toBe(400);
     expect((await png("demo", { ...valid, width: "wide" })).status).toBe(400);
     expect((await png("demo", { ...valid, height: "-5" })).status).toBe(400);
     expect((await png("demo", { ...valid, height: "12.5" })).status).toBe(400);

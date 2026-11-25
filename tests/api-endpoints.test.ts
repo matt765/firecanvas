@@ -1,11 +1,13 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
+  PROJECT_FILE,
   projectMeta,
+  readProjectFile,
   useTempProjects,
   writeVariant,
 } from "./helpers";
@@ -79,7 +81,7 @@ describe("POST /api/projects", () => {
     const response = await create(valid);
     expect(response.status).toBe(302);
     expect(response.headers.get("Location")).toBe("/");
-    expect(existsSync(path.join(dir, "my-landing", "_meta.json"))).toBe(true);
+    expect(existsSync(path.join(dir, "my-landing", PROJECT_FILE))).toBe(true);
   });
 
   it("answers with the slug when asked for JSON", async () => {
@@ -107,9 +109,7 @@ describe("POST /api/projects", () => {
       kind: "watch",
     });
     expect(response.status).toBe(302);
-    const meta = JSON.parse(
-      readFileSync(path.join(dir, "kindless", "_meta.json"), "utf8"),
-    );
+    const meta = readProjectFile(path.join(dir, "kindless"));
     expect(meta.kind).toBe("web");
   });
 
@@ -307,7 +307,7 @@ describe("/api/variants/[slug]", () => {
     const project = makeProject(dir, "vary4", projectMeta("vary4"));
     writeVariant(project, "kept.html");
 
-    for (const file of ["_meta.json", "../kept.html", "sub/kept.html"]) {
+    for (const file of ["_project.json", "../kept.html", "sub/kept.html"]) {
       const response = await variant.DELETE(variantContext("vary4", file));
       expect(response.status, file).toBe(400);
     }
@@ -385,10 +385,7 @@ describe("/api/projects/[slug]/pages", () => {
     makeProject(dir, "lone", projectMeta("lone", { layout: "single" }));
     expect((await call("PUT", "lone", { enabled: true })).status).toBe(200);
     expect((await call("PUT", "lone", { enabled: false })).status).toBe(200);
-    expect(
-      JSON.parse(readFileSync(path.join(dir, "lone", "_meta.json"), "utf8"))
-        .pages.enabled,
-    ).toBe(false);
+    expect(readProjectFile(path.join(dir, "lone")).pagesEnabled).toBe(false);
   });
 
   it("creates a page, and refuses an empty or a taken name", async () => {
@@ -460,12 +457,12 @@ describe("/api/projects/[slug]/pages", () => {
       "pricing/../..",
       "..\\paged",
       path.join(dir, "paged"),
-      "_meta.json",
+      "_project.json",
     ]) {
       const refused = await call("DELETE", "paged", {}, page);
       expect(refused.status, page).toBe(404);
     }
-    expect(existsSync(path.join(dir, "paged", "_meta.json"))).toBe(true);
+    expect(existsSync(path.join(dir, "paged", PROJECT_FILE))).toBe(true);
     expect(existsSync(path.join(dir, "paged", "home.html"))).toBe(true);
     expect(existsSync(path.join(dir, "paged", "assets", "helper.html"))).toBe(
       true,
