@@ -49,7 +49,9 @@ const HTML_TOKENS = new RegExp(
 /**
  * Turns viewport units into pixels in a variant's styles and nowhere else, so
  * text, addresses and inline images reach the browser as they were written.
- * `vw` and `vh` are the size of one unit in px.
+ * `vw` and `vh` are the size of one unit in px. `keepWidth` leaves `vw` to a
+ * frame that is exactly as wide as the variant, so it follows a new width
+ * without a reload.
  *
  * Kept free of Node imports: the browser draws thumbnails with the same rules.
  */
@@ -57,6 +59,7 @@ export const replaceViewportUnits = (
   html: string,
   vw: number,
   vh: number,
+  keepWidth = false,
 ): string => {
   const factors: Record<string, number> = {
     vh,
@@ -66,7 +69,9 @@ export const replaceViewportUnits = (
   };
   const resolveCss = (css: string): string =>
     css.replace(CSS_TOKENS, (token, value?: string, unit?: string) =>
-      value === undefined || unit === undefined
+      value === undefined ||
+      unit === undefined ||
+      (keepWidth && unit.toLowerCase() === "vw")
         ? token
         : `${parseFloat(value) * factors[unit.toLowerCase()]}px`,
     );

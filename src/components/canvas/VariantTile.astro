@@ -383,6 +383,15 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
     opacity: 1;
   }
   /**
+   * A frame loading over the one on screen, so a variant drawn again keeps its
+   * old page until the new one fades in over it (frame-swap.ts).
+   */
+  .variant-crop iframe[data-incoming] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+  /**
    * A cropped variant is scrolled from out here rather than from inside the
    * frame: the frame takes no pointer on the canvas, so its own bar could be
    * neither turned with the wheel nor dragged. The card widens by the bar so

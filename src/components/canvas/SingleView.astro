@@ -152,6 +152,7 @@ const shownWidth = (variant: VariantInfo) =>
    * variant's document by itself.
    */
   .single-stage {
+    position: relative;
     flex: 1;
     display: flex;
     min-inline-size: 0;
@@ -187,5 +188,11 @@ const shownWidth = (variant: VariantInfo) =>
   }
   .single-stage iframe[data-ready="true"] {
     opacity: 1;
+  }
+  /** A frame loading over the one on screen, until it fades in (frame-swap.ts). */
+  .single-stage iframe[data-incoming] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
   }
 </style>

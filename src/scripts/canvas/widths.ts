@@ -1,5 +1,5 @@
 import { stage } from "@/scripts/canvas/canvas-dom";
-import { loadVariant, updateVariantSize } from "@/scripts/canvas/frames";
+import { updateVariantSize } from "@/scripts/canvas/frames";
 import { openMenu, reopening, widthMenu } from "@/scripts/canvas/menus";
 import { readProjectData } from "@/scripts/canvas/project-data";
 import { scheduleLayout } from "@/scripts/canvas/tile-layout";
@@ -10,7 +10,7 @@ const { slug, page } = readProjectData();
 const widthReset = document.getElementById("width-reset");
 let widthHost: HTMLElement | null = null;
 
-/** How the frame of a variant is drawn again; the canvas and the single view differ. */
+/** How the single view draws its frame again; the canvas frame follows a width by itself. */
 type ReloadVariant = (host: HTMLElement) => void;
 
 let widthReload: ReloadVariant | undefined;
@@ -30,7 +30,6 @@ export const applyVariantWidth = (host: HTMLElement) => {
   const width = variantWidth(host);
   if (!width) return;
   host.style.setProperty("--variant-width", width + "px");
-  /** The transform resolves `vw` against this, so it moves with the width. */
   host.dataset.vw = String(width / 100);
   updateVariantSize(host);
 };
@@ -76,26 +75,21 @@ const saveVariantWidth = async (file: string, width: number) => {
   }
 };
 
-/** Puts a width back on the tile and reloads its frame, since the width is baked in at load. */
-const reloadIfLoaded = (host: HTMLElement) => {
-  if (host.dataset.loaded === "true") loadVariant(host);
-};
-
 const restoreOverride = (
   host: HTMLElement,
   override: string | undefined,
-  reload: ReloadVariant = reloadIfLoaded,
+  reload?: ReloadVariant,
 ) => {
   if (override) host.dataset.widthOverride = override;
   else delete host.dataset.widthOverride;
   applyVariantWidth(host);
-  reload(host);
+  reload?.(host);
 };
 
 const setVariantWidth = async (
   host: HTMLElement,
   width: number,
-  reload: ReloadVariant = loadVariant,
+  reload?: ReloadVariant,
 ) => {
   const declared = parseInt(host.dataset.width || "0", 10);
   const keep = width && width !== declared;
@@ -108,7 +102,7 @@ const setVariantWidth = async (
   const shown = host.dataset.widthOverride;
   applyVariantWidth(host);
   scheduleLayout();
-  reload(host);
+  reload?.(host);
   if (await saveVariantWidth(host.dataset.file as string, keep ? width : 0))
     return;
   /** A refused save puts the old width back, unless a newer one was picked meanwhile. */
@@ -163,8 +157,6 @@ export const setCommonWidth = async (width: number) => {
     if (wanted[i]) host.dataset.widthOverride = String(wanted[i]);
     else delete host.dataset.widthOverride;
     applyVariantWidth(host);
-    /** A width is baked into the frame at load, so the frame goes again. */
-    if (host.dataset.loaded === "true") loadVariant(host);
   });
   scheduleLayout();
 
@@ -181,7 +173,7 @@ export const setCommonWidth = async (width: number) => {
   scheduleLayout();
 };
 
-/** Applied before the first fetch: the transform bakes `vw` at load. */
+/** Applied before the first fetch, so the frame starts at its width. */
 export const restoreWidth = (host: HTMLElement) => {
   applyVariantWidth(host);
 };

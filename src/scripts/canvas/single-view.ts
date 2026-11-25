@@ -1,3 +1,4 @@
+import { swapWhenLoaded } from "@/scripts/canvas/frame-swap";
 import { variantUrl } from "@/scripts/canvas/frames";
 import {
   followLayoutChange,
@@ -69,28 +70,45 @@ export const initSingleView = () => {
    * in turn writes an entry into the session history, and the back button
    * would then step through them instead of leaving the project.
    */
-  const showVariant = (html: string, title: string, vw: number) => {
-    const current = stage.querySelector("iframe");
+  const showVariant = (
+    html: string,
+    title: string,
+    vw: number,
+    failed = false,
+  ) => {
+    const current = stage.querySelector<HTMLIFrameElement>(
+      "iframe:not([data-incoming])",
+    );
     if (!current) return;
 
     /** Cloned to keep Astro's scoped style attribute - see the canvas. */
     const frame = current.cloneNode(false) as HTMLIFrameElement;
     frame.title = title;
     delete frame.dataset.ready;
+    delete frame.dataset.incoming;
     seedFrameHeight(frame, title);
     frame.removeAttribute("srcdoc");
     frame.srcdoc = html;
     const markReady = () => {
       frame.dataset.ready = "true";
     };
-    frame.addEventListener("load", markReady);
-    // a frame that never fires load must not stay invisible
-    setTimeout(markReady, 2500);
     if (vw > 0) {
       stage.style.setProperty("--single-variant-width", vw * 100 + "px");
     } else {
       stage.style.removeProperty("--single-variant-width");
     }
+    /** The same variant drawn again keeps its page on screen until the new one is in. */
+    if (
+      current.dataset.ready === "true" &&
+      current.title === title &&
+      !failed
+    ) {
+      swapWhenLoaded(current, frame, markReady, () => {});
+      return;
+    }
+    frame.addEventListener("load", markReady);
+    // a frame that never fires load must not stay invisible
+    setTimeout(markReady, 2500);
     current.replaceWith(frame);
   };
 
@@ -135,6 +153,7 @@ export const initSingleView = () => {
             "},'*')\">Retry</button></body>",
           title,
           vw,
+          true,
         );
       });
   };

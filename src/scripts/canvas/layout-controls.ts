@@ -6,7 +6,6 @@ import {
   DEFAULT_FIXED_HEIGHT,
   HEIGHT_KEY,
   initCropScroll,
-  loadVariant,
   MODE_KEY,
   setHeightSettings,
   updateHeightUI,
@@ -294,11 +293,9 @@ const resetAllSettings = async () => {
   const overridden: HTMLElement[] = Array.prototype.slice.call(
     stage.querySelectorAll(".variant[data-width-override]"),
   );
-  /** A width is baked into the frame at load, so the frame goes again. */
   overridden.forEach((node) => {
     delete node.dataset.widthOverride;
     applyVariantWidth(node);
-    if (node.dataset.loaded === "true") loadVariant(node);
   });
 
   setHeightSettings("auto", DEFAULT_FIXED_HEIGHT, false);

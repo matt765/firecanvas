@@ -140,7 +140,6 @@ const syncVariants = (list: VariantItem[]) => {
         /** A width set elsewhere leaves the file's `mtime` alone. */
         applyVariantWidth(node);
         scheduleLayout();
-        if (node.dataset.loaded === "true") loadVariant(node);
       }
     }
 

@@ -1,4 +1,5 @@
 import { stage } from "@/scripts/canvas/canvas-dom";
+import { swapWhenLoaded } from "@/scripts/canvas/frame-swap";
 import { heights, initHeights, rememberHeight } from "@/scripts/canvas/heights";
 import { readProjectData } from "@/scripts/canvas/project-data";
 import { scheduleLayout } from "@/scripts/canvas/tile-layout";
@@ -50,7 +51,9 @@ export const setHeightSettings = (
  * the project.
  */
 const showVariant = (host: HTMLElement, html: string, failed = false) => {
-  const current = host.querySelector("iframe");
+  const current = host.querySelector<HTMLIFrameElement>(
+    ".variant-crop iframe:not([data-incoming])",
+  );
   if (!current) return;
 
   /**
@@ -60,7 +63,7 @@ const showVariant = (host: HTMLElement, html: string, failed = false) => {
    */
   const frame = current.cloneNode(false) as HTMLIFrameElement;
   delete frame.dataset.ready;
-  delete host.dataset.ready;
+  delete frame.dataset.incoming;
   frame.removeAttribute("srcdoc");
   frame.srcdoc = html;
   if (failed) host.dataset.failed = "";
@@ -68,6 +71,12 @@ const showVariant = (host: HTMLElement, html: string, failed = false) => {
   /** A short variant's frame would cut the message and its button off. */
   frame.style.minHeight = failed ? "160px" : "";
 
+  /** A page already on screen stays there until the new one is in (frame-swap.ts). */
+  if (current.dataset.ready === "true" && !failed) {
+    swapWhenLoaded(current, frame, markReady, applyHeightToIframe);
+    return;
+  }
+  delete host.dataset.ready;
   current.replaceWith(frame);
   attachIframe(frame);
   applyHeightToIframe(frame);

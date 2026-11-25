@@ -99,7 +99,7 @@ export const transform = (
 ) => {
   const VH = vh || projectView.vh || 9;
   const VW = vw || projectView.vw || 14.4;
-  const out = withBase(replaceViewportUnits(html, VW, VH), baseHref);
+  const out = withBase(replaceViewportUnits(html, VW, VH, growing), baseHref);
   return (
     out + (growing ? STILL : "") + reporter(growing ? screenHeight(vh) : 0)
   );
