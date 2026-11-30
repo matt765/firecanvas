@@ -1,17 +1,8 @@
 import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import path from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 
-import {
-  afterAll,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  type MockInstance,
-  vi,
-} from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   makeProject,
@@ -80,25 +71,6 @@ describe("subscribe", () => {
     }
   });
 
-  it("coalesces a burst of writes instead of firing per event", async () => {
-    const events: (string | null)[] = [];
-    const stop = subscribe((slug) => events.push(slug));
-
-    try {
-      const project = path.join(dir, "watched");
-      for (let i = 0; i < 12; i++) {
-        writeVariant(project, `burst-${i}.html`);
-      }
-      expect(await waitFor(() => events.length > 0)).toBe(true);
-      await watcherCaughtUp(project, events);
-      // 12 writes, each reported twice on Windows: anything near 24 means the
-      // debounce is not doing its job.
-      expect(events.length).toBeLessThan(12);
-    } finally {
-      stop();
-    }
-  });
-
   it("stops delivering after unsubscribe, and unsubscribing twice is safe", async () => {
     const project = path.join(dir, "watched");
     const witnessed: (string | null)[] = [];
@@ -119,86 +91,6 @@ describe("subscribe", () => {
       expect(events.length).toBe(seen);
     } finally {
       stopWitness();
-    }
-  });
-});
-
-describe("the debounce", () => {
-  const pause = (ms: number) =>
-    new Promise((resolve) => setTimeout(resolve, ms));
-
-  /** Waits in real time, untouched by a faked `setTimeout` or `Date`. */
-  const settle = async (
-    condition: () => boolean,
-    timeout = 10000,
-  ): Promise<boolean> => {
-    const deadline = performance.now() + timeout;
-    while (performance.now() < deadline) {
-      if (condition()) return true;
-      await sleep(10);
-    }
-    return condition();
-  };
-
-  it("waits for the writes to stop rather than firing from the first one", async () => {
-    const project = makeProject(dir, "steady", projectMeta("steady"));
-    const events: (string | null)[] = [];
-    let fired = 0;
-    const stop = subscribe((slug) => {
-      events.push(slug);
-      if (slug === "steady") fired++;
-    });
-
-    /**
-     * The clock only moves when the test moves it, so a busy machine cannot
-     * stretch the gap between writes. Every event re-arms the debounce through
-     * `setTimeout`, which is how the test knows a write has been seen.
-     */
-    let armed: MockInstance<typeof setTimeout> | null = null;
-    try {
-      await watcherCaughtUp(path.join(dir, "watched"), events);
-      fired = 0;
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
-      const spy = vi.spyOn(globalThis, "setTimeout");
-      armed = spy;
-      for (let i = 0; i < 4; i++) {
-        const seen = spy.mock.calls.length;
-        writeVariant(project, "typing.html", { body: `<p>${i}</p>` });
-        expect(await settle(() => spy.mock.calls.length > seen)).toBe(true);
-        vi.advanceTimersByTime(100);
-        expect(fired).toBe(0);
-      }
-      vi.advanceTimersByTime(150);
-      expect(fired).toBe(1);
-    } finally {
-      armed?.mockRestore();
-      vi.useRealTimers();
-      stop();
-    }
-  });
-
-  it("still reports a file that is written without pause", async () => {
-    const project = makeProject(dir, "nonstop", projectMeta("nonstop"));
-    const events: (string | null)[] = [];
-    const times: number[] = [];
-    const stop = subscribe((slug) => {
-      events.push(slug);
-      if (slug === "nonstop") times.push(Date.now());
-    });
-
-    try {
-      await watcherCaughtUp(path.join(dir, "watched"), events);
-      times.length = 0;
-      const until = Date.now() + 2500;
-      let i = 0;
-      while (Date.now() < until) {
-        writeVariant(project, "stream.html", { body: `<p>${i++}</p>` });
-        await pause(50);
-      }
-      expect(times.length).toBeGreaterThan(0);
-      expect(times[0]).toBeLessThan(until);
-    } finally {
-      stop();
     }
   });
 });

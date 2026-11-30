@@ -4,6 +4,16 @@ import { initDesignSystemStage } from "@/scripts/dialogs/design-system-stage";
 const NONE = ":none";
 const OWN = ":own";
 
+/** A term found in the card's name or its one-line blurb, in any letter case. */
+export const matchesStyle = (name: string, blurb: string, term: string) => {
+  const wanted = term.trim().toLowerCase();
+  if (!wanted) return true;
+  return (
+    name.toLowerCase().indexOf(wanted) !== -1 ||
+    blurb.toLowerCase().indexOf(wanted) !== -1
+  );
+};
+
 /**
  * One grid, one pick: no style, the project's own DESIGN.md when it has one,
  * or a catalog style. A click saves at once by copying the style into the
@@ -31,6 +41,7 @@ export const initDesignSystemDialog = () => {
 
   const slug = dialog.dataset.slug as string;
   const ownName = dialog.dataset.ownName || "DESIGN.md";
+  const trashText = dialog.dataset.trash || "";
   let saved = dialog.dataset.current || NONE;
   let picked = saved;
   /** The last key asked for, and whether a save is under way: saves run one at a time. */
@@ -87,10 +98,13 @@ export const initDesignSystemDialog = () => {
   };
 
   const filter = () => {
-    const term = search.value.trim().toLowerCase();
     let count = 0;
     cells.forEach((cell) => {
-      const hit = !term || (cell.dataset.name as string).indexOf(term) !== -1;
+      const hit = matchesStyle(
+        cell.dataset.name as string,
+        cell.dataset.blurb || "",
+        search.value,
+      );
       cell.hidden = !hit;
       if (hit) count += 1;
     });
@@ -127,17 +141,18 @@ export const initDesignSystemDialog = () => {
     if (!window.fcDialog) return false;
     const action =
       key === NONE
-        ? "Choosing no design system deletes it"
-        : 'Using "' + labelOf(key) + '" replaces it';
+        ? "Choosing no design system moves it to " +
+          trashText +
+          ". Move it back from there to restore it."
+        : 'Using "' +
+          labelOf(key) +
+          '" replaces it. Your DESIGN.md goes to ' +
+          trashText +
+          ". Move it back from there to restore it.";
     return window.fcDialog.open({
       title: "Replace your own DESIGN.md?",
-      text:
-        'This project has its own DESIGN.md ("' +
-        ownName +
-        '"). ' +
-        action +
-        ". The file is deleted for good and cannot be brought back.",
-      confirmLabel: key === NONE ? "Delete it" : "Replace it",
+      text: 'This project has its own DESIGN.md ("' + ownName + '"). ' + action,
+      confirmLabel: key === NONE ? "Move to trash" : "Replace it",
       danger: true,
     });
   };

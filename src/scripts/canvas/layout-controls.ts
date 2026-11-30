@@ -71,8 +71,6 @@ const FREE_NOTICE_KEY = "firecanvas.freePlacementSeen";
 const applyView = () => {
   if (view.free) stage.dataset.free = "true";
   else delete stage.dataset.free;
-  if (view.noButtons) stage.dataset.noButtons = "true";
-  else delete stage.dataset.noButtons;
   if (inputPerRow) {
     inputPerRow.value = String(view.perRow);
     inputPerRow.disabled = view.oneRow || view.free;
@@ -287,7 +285,6 @@ const resetAllSettings = async () => {
   setOwnPerRow(false);
   view.oneRow = false;
   view.free = false;
-  view.noButtons = true;
   view.places = {};
 
   const overridden: HTMLElement[] = Array.prototype.slice.call(

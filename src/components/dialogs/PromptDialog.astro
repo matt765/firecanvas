@@ -1,5 +1,7 @@
 ---
+import CheckIcon from "@/assets/check.svg";
 import CloseIcon from "@/assets/close.svg";
+import CopyIcon from "@/assets/copy.svg";
 import Button from "@/components/common/Button.astro";
 import Select from "@/components/common/Select.astro";
 import TextInput from "@/components/common/TextInput.astro";
@@ -26,6 +28,31 @@ import Modal from "@/components/dialogs/Modal.astro";
     </Tooltip>
     <h2 class="title" id="fc-dialog-title"></h2>
     <p class="text" id="fc-dialog-text"></p>
+    <div class="paths" id="fc-dialog-paths" hidden></div>
+    <template id="fc-dialog-path-template">
+      <div class="path-item">
+        <p class="path-label"></p>
+        <div class="path-row">
+          <code class="path"></code>
+          <Tooltip text="Copy path" placement="bottom" offset="-1rem">
+            <Button class="path-copy" type="button" aria-label="Copy path">
+              <CopyIcon
+                class="copy-idle"
+                width={16}
+                height={16}
+                aria-hidden="true"
+              />
+              <CheckIcon
+                class="copy-done"
+                width={16}
+                height={16}
+                aria-hidden="true"
+              />
+            </Button>
+          </Tooltip>
+        </div>
+      </div>
+    </template>
     <div class="field" id="fc-dialog-field">
       <label for="fc-dialog-input" id="fc-dialog-label"></label>
       <Select id="fc-dialog-select" aria-describedby="fc-dialog-error" hidden />
@@ -84,6 +111,74 @@ import Modal from "@/components/dialogs/Modal.astro";
     color: var(--text-muted);
     font-size: 0.875rem;
     white-space: pre-line;
+  }
+
+  .paths {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .paths[hidden] {
+    display: none;
+  }
+
+  .path-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .path-label {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .path-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-3) var(--space-2);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .path {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-block: var(--space-2);
+    overflow-wrap: anywhere;
+    color: var(--text-path);
+    font-size: 0.8125rem;
+  }
+
+  .path-copy {
+    display: inline-grid;
+    place-items: center;
+    padding: var(--space-1);
+    background: none;
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+  }
+
+  .path-copy .copy-done,
+  .path-copy[data-copied] .copy-idle {
+    display: none;
+  }
+
+  .path-copy[data-copied] .copy-done {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    .path-copy:hover {
+      background: var(--bg-hover);
+      border-color: transparent;
+      color: var(--text);
+    }
   }
 
   .field {

@@ -24,6 +24,7 @@ import {
   projectDir,
 } from "@/utils/project-meta";
 import { retryInUse } from "@/utils/project-writes";
+import { moveToTrash } from "@/utils/trash";
 
 export const PROJECT_DESIGN_FILE = "DESIGN.md";
 
@@ -102,8 +103,8 @@ export const NOT_A_FILE_MESSAGE =
 /**
  * Copies the chosen catalog file into the project, or removes the copy for
  * null. A byte-for-byte copy of a catalog file is replaced or removed freely;
- * a file the user or an agent wrote only when `replaceOwn` says the user agreed
- * to lose it, and otherwise the call is refused with a conflict. Returns null
+ * a file the user or an agent wrote goes to the trash, and only when
+ * `replaceOwn` says the user agreed, or the call is refused with a conflict. Returns null
  * for a project that does not exist.
  */
 export const setProjectDesign = async (
@@ -127,9 +128,12 @@ export const setProjectDesign = async (
     return current;
   };
 
+  const trashOwn = () => moveToTrash(file, `${slug}-design-md`);
+
   const current = await guard();
   if (id === null) {
-    if (current.kind !== "none") await retryInUse(() => unlink(file));
+    if (current.kind === "own") await trashOwn();
+    else if (current.kind !== "none") await retryInUse(() => unlink(file));
     return { kind: "none" };
   }
 
@@ -139,7 +143,7 @@ export const setProjectDesign = async (
   try {
     await copyFile(source, temp);
     /** Checked again right before the swap, so a file written meanwhile is not lost. */
-    await guard();
+    if ((await guard()).kind === "own") await trashOwn();
     await retryInUse(() => rename(temp, file));
   } catch (error) {
     await rm(temp, { force: true }).catch((cleanupError: unknown) => {

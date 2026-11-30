@@ -19,7 +19,7 @@ import {
 } from "./helpers";
 
 const faults = vi.hoisted(() => ({
-  rm: null as Error | null,
+  rename: null as Error | null,
   stat: null as ((file: string) => unknown) | null,
 }));
 
@@ -27,9 +27,9 @@ vi.mock("node:fs/promises", async (original) => {
   const real = await original<typeof import("node:fs/promises")>();
   return {
     ...real,
-    rm: async (...args: Parameters<typeof real.rm>) => {
-      if (faults.rm) throw faults.rm;
-      return real.rm(...args);
+    rename: async (...args: Parameters<typeof real.rename>) => {
+      if (faults.rename) throw faults.rename;
+      return real.rename(...args);
     },
     stat: async (...args: Parameters<typeof real.stat>) => {
       const faked = faults.stat?.(String(args[0]));
@@ -55,7 +55,7 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
-  faults.rm = null;
+  faults.rename = null;
   faults.stat = null;
   vi.restoreAllMocks();
 });
@@ -130,7 +130,7 @@ describe("an action refused because something holds the file", () => {
     const { slug, folder } = newProject();
     writeVariant(folder, "a.html");
     const held = coded("EBUSY");
-    faults.rm = held;
+    faults.rename = held;
 
     const refused = await projects
       .deleteVariant(slug, "a.html")
@@ -147,7 +147,7 @@ describe("an action refused because something holds the file", () => {
     const { slug, folder } = newProject();
     writeVariant(folder, "a.html");
     const full = coded("ENOSPC");
-    faults.rm = full;
+    faults.rename = full;
 
     await expect(projects.deleteVariant(slug, "a.html")).rejects.toBe(full);
   });

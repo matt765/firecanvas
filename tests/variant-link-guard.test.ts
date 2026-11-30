@@ -10,6 +10,8 @@ vi.mock("@/scripts/canvas/canvas-dom", () => ({ stage: null }));
 vi.mock("@/scripts/canvas/frames", () => ({
   variantUrl: (file: string) => "/variant/demo/" + file,
 }));
+vi.mock("@/scripts/canvas/order", () => ({ order: [] }));
+vi.mock("@/scripts/canvas/tile-layout", () => ({ nodeFor: () => null }));
 
 let variantHtml!: typeof import("@/scripts/canvas/variant-html");
 

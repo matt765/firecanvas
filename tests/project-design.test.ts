@@ -10,7 +10,12 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PROJECT_FILE, projectMeta, removeTempDir } from "./helpers";
+import {
+  PROJECT_FILE,
+  projectMeta,
+  removeTempDir,
+  trashFolders,
+} from "./helpers";
 
 type Route = (context: {
   params: Record<string, string | undefined>;
@@ -124,7 +129,7 @@ describe("choosing a design system for a project", () => {
     expect(readFileSync(designOf("shop"), "utf8")).toContain("My own rule.");
   });
 
-  it("replaces or removes the project's own file once the user agreed", async () => {
+  it("moves the project's own file into the trash once the user agreed", async () => {
     addProject("shop");
     writeFileSync(designOf("shop"), "# Own\n\nMy own rule.\n", "utf8");
     const replace = await put("shop", "beta", true);
@@ -132,11 +137,30 @@ describe("choosing a design system for a project", () => {
     expect(replace.status).toBe(200);
     expect(readFileSync(designOf("shop"), "utf8")).toBe(STYLE("beta"));
 
-    writeFileSync(designOf("shop"), "# Own\n\nMy own rule.\n", "utf8");
+    writeFileSync(designOf("shop"), "# Own\n\nMy second rule.\n", "utf8");
     const remove = await put("shop", null, true);
 
     expect(remove.status).toBe(200);
     expect(existsSync(designOf("shop"))).toBe(false);
+    const trashed = trashFolders(path.join(root, "projects"), "shop-design-md");
+    expect(trashed).toHaveLength(2);
+    const kept = trashed.map((folder) =>
+      readFileSync(path.join(folder, "DESIGN.md"), "utf8"),
+    );
+    expect(kept.sort()).toEqual([
+      "# Own\n\nMy own rule.\n",
+      "# Own\n\nMy second rule.\n",
+    ]);
+  });
+
+  it("replaces or removes an untouched copy without the trash", async () => {
+    addProject("shop");
+    await put("shop", "alpha");
+    await put("shop", "beta");
+    await put("shop", null);
+
+    expect(existsSync(designOf("shop"))).toBe(false);
+    expect(existsSync(path.join(root, "projects", "_trash"))).toBe(false);
   });
 
   it("never removes a folder that carries the file's name", async () => {

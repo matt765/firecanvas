@@ -6,9 +6,12 @@ export interface Props {
   refHeight: number;
   /** The page's variant URL prefix, ending in a slash. */
   variantBase: string;
+  /** The variant shown first, picked from the address by the page. */
+  activeIndex?: number;
 }
 
-const { variants, refHeight, variantBase } = Astro.props;
+const { variants, refHeight, variantBase, activeIndex = 0 } = Astro.props;
+const active = variants[activeIndex] ?? variants[0];
 
 const shownWidth = (variant: VariantInfo) =>
   variant.widthOverride ?? variant.width;
@@ -21,7 +24,7 @@ const shownWidth = (variant: VariantInfo) =>
         type="button"
         class="single-tab"
         data-file={variant.file}
-        data-active={idx === 0 ? "true" : "false"}
+        data-active={variant === active ? "true" : "false"}
         data-width={variant.width}
         data-width-override={variant.widthOverride ?? undefined}
         data-vw={shownWidth(variant) / 100}
@@ -36,10 +39,10 @@ const shownWidth = (variant: VariantInfo) =>
   </div>
   <div
     class="single-stage"
-    data-src={`${variantBase}${encodeURIComponent(variants[0].file)}?v=${Math.trunc(variants[0].mtime)}`}
-    style={`--single-variant-width: ${shownWidth(variants[0])}px`}
+    data-src={`${variantBase}${encodeURIComponent(active.file)}?v=${Math.trunc(active.mtime)}`}
+    style={`--single-variant-width: ${shownWidth(active)}px`}
   >
-    <iframe title={variants[0].file} sandbox="allow-scripts" tabindex="-1" />
+    <iframe title={active.file} sandbox="allow-scripts" tabindex="-1" />
   </div>
 </div>
 

@@ -25,7 +25,6 @@ vi.mock("@/scripts/canvas/menus", () => ({
 vi.mock("@/scripts/canvas/notes", () => ({ initNotes: vi.fn() }));
 vi.mock("@/scripts/canvas/order", () => ({
   initDragReorder: vi.fn(),
-  initMoveButtons: vi.fn(),
   initOrder: vi.fn(),
   startOrder: vi.fn(),
 }));

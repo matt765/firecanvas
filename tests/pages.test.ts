@@ -16,6 +16,7 @@ import {
   projectMeta,
   type ProjectsModule,
   readProjectFile,
+  trashFolders,
   useTempProjects,
   writeVariant,
   writeVariantsInTurn,
@@ -251,7 +252,7 @@ describe("page changes", () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
-  it("deletes the folder with everything in it, and only that", async () => {
+  it("moves the folder with everything in it into the trash, and only that", async () => {
     const { root, pricing } = pagedProject("remover");
     writeVariant(root, "home.html");
     writeVariant(path.join(root, "assets"), "logo.html");
@@ -263,6 +264,11 @@ describe("page changes", () => {
     expect(left?.list).toEqual([]);
     expect(readProjectFile(path.join(dir, "remover")).pages).toEqual([]);
     expect(existsSync(pricing)).toBe(false);
+    const trashed = trashFolders(dir, "remover-pricing");
+    expect(trashed).toHaveLength(1);
+    const kept = path.join(trashed[0], "pricing");
+    expect(existsSync(path.join(kept, "cards.html"))).toBe(true);
+    expect(existsSync(path.join(kept, "images", "nested.html"))).toBe(true);
     expect(existsSync(path.join(root, "home.html"))).toBe(true);
     expect(existsSync(path.join(root, "assets", "logo.html"))).toBe(true);
     await expect(pages.removePage("remover", "pricing")).rejects.toMatchObject({

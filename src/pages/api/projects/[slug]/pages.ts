@@ -150,7 +150,7 @@ export const PATCH: APIRoute = async ({ params, request, url }) => {
   }
 };
 
-/** Deletes the folder of `?dir=` from disk, with all it holds, and its tab. */
+/** Moves the folder of `?dir=`, with all it holds, to the trash and drops its tab. */
 export const DELETE: APIRoute = async ({ params, url }) => {
   const slug = checkSlug(params.slug);
   if (slug instanceof Response) return slug;
@@ -159,7 +159,7 @@ export const DELETE: APIRoute = async ({ params, url }) => {
     return new Response("The root page cannot be deleted", { status: 400 });
   }
 
-  /** Windows refuses to remove a folder while it is being watched. */
+  /** Windows refuses to move a folder while it is being watched. */
   const resume = pauseProject(slug);
   try {
     const cover = await projectCover(slug);

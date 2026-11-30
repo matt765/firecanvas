@@ -25,6 +25,10 @@ export const initPromptDialog = () => {
     "fc-dialog-select",
   ) as HTMLSelectElement;
   const suffix = document.getElementById("fc-dialog-suffix") as HTMLElement;
+  const paths = document.getElementById("fc-dialog-paths") as HTMLElement;
+  const pathTemplate = document.getElementById(
+    "fc-dialog-path-template",
+  ) as HTMLTemplateElement;
   const error = document.getElementById("fc-dialog-error") as HTMLElement;
   const cancel = document.getElementById(
     "fc-dialog-cancel",
@@ -142,6 +146,41 @@ export const initPromptDialog = () => {
     close(true);
   };
 
+  const renderPaths = (list: { label: string; value: string }[]) => {
+    paths.replaceChildren(
+      ...list.map((entry) => {
+        const item = pathTemplate.content.firstElementChild?.cloneNode(
+          true,
+        ) as HTMLElement;
+        const name = item.querySelector(".path-label");
+        const code = item.querySelector(".path");
+        if (name) name.textContent = entry.label;
+        if (code) code.textContent = entry.value;
+        return item;
+      }),
+    );
+    paths.hidden = list.length === 0;
+  };
+
+  paths.addEventListener("click", async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>(
+      ".path-copy",
+    );
+    if (!button || !navigator.clipboard) return;
+    const code = button.closest(".path-row")?.querySelector(".path");
+    try {
+      await navigator.clipboard.writeText(code?.textContent || "");
+      button.dataset.copied = "";
+      setTimeout(() => {
+        delete button.dataset.copied;
+      }, 1500);
+      if (window.fcToast) window.fcToast("Path copied");
+    } catch (error) {
+      console.error(error);
+      if (window.fcToast) window.fcToast("Could not copy the path", "error");
+    }
+  });
+
   form.addEventListener("submit", submit);
   cancel.addEventListener("click", () => {
     close(false);
@@ -175,6 +214,7 @@ export const initPromptDialog = () => {
       title.textContent = config.title || "";
       text.textContent = config.text || "";
       text.hidden = !config.text;
+      renderPaths(config.paths || []);
 
       field.hidden = !config.label;
       label.textContent = config.label || "";

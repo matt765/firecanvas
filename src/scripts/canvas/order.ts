@@ -50,13 +50,6 @@ export const applyOrder = (files: string[]) => {
     if (!node) return;
     const num = node.querySelector(".variant-num");
     if (num) num.textContent = String(i + 1).padStart(2, "0");
-    node
-      .querySelectorAll<HTMLButtonElement>(".variant-move")
-      .forEach((button) => {
-        const step = Number(button.dataset.move);
-        const target = i + step;
-        button.disabled = target < 0 || target >= order.length;
-      });
   });
   scheduleLayout();
   if (orderListener) orderListener();
@@ -193,35 +186,6 @@ export const startOrder = () => {
   savedOrder = order.slice();
   applyOrder(order);
   startLayout();
-};
-
-export const initMoveButtons = () => {
-  /** Two frames: long enough for the jump and the hover it invalidates. */
-  const freezeShift = () => {
-    stage.dataset.shifting = "true";
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        delete stage.dataset.shifting;
-      });
-    });
-  };
-
-  stage.addEventListener("click", (event) => {
-    const button = (event.target as Element).closest<HTMLElement>(
-      ".variant-move",
-    );
-    if (!button) return;
-    event.stopPropagation();
-    freezeShift();
-    const host = button.closest<HTMLElement>(".variant");
-    if (!host) return;
-    const from = order.indexOf(host.dataset.file as string);
-    if (
-      moveTo(host.dataset.file as string, from + Number(button.dataset.move))
-    ) {
-      saveOrder();
-    }
-  });
 };
 
 // === reorder by dragging the label ===

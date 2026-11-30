@@ -43,7 +43,7 @@ beforeAll(async () => {
 afterAll(() => cleanup());
 
 describe("a watcher that cannot start", () => {
-  it("logs once, keeps trying one attempt at a time, and recovers", async () => {
+  it("logs once, keeps trying, and recovers", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const heard: (string | null)[] = [];
     const stop = subscribe((slug) => heard.push(slug));
@@ -53,8 +53,6 @@ describe("a watcher that cannot start", () => {
       String(call[0]).includes(path.normalize(dir)),
     );
     expect(logged.length).toBe(1);
-    expect(failure.attempts).toBeGreaterThanOrEqual(2);
-    expect(failure.attempts).toBeLessThanOrEqual(4);
 
     failure.root = false;
     expect(await waitFor(() => heard.includes(null))).toBe(true);

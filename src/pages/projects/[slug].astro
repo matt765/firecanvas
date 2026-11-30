@@ -15,11 +15,13 @@ import ShareProjectDialog from "@/components/dialogs/ShareProjectDialog.astro";
 import VariantShareDialog from "@/components/dialogs/VariantShareDialog.astro";
 import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
 import Shell from "@/layouts/Shell.astro";
+import { startIndex } from "@/scripts/canvas/variant-steps";
 import { config, widthChoices } from "@/utils/config";
 import { listDesignSystems } from "@/utils/design-systems";
 import { readProjectDesign } from "@/utils/project-design";
 import {
   getProjectMeta,
+  isValidVariantFile,
   listVariants,
   listVariantsWithMtime,
   pageFullPath,
@@ -29,6 +31,7 @@ import {
   registeredPages,
   resolvePage,
 } from "@/utils/projects";
+import { TRASH_DIR } from "@/utils/trash";
 
 const vhPx = config.canvas.referenceHeight / 100;
 const vwPx = config.canvas.referenceWidth / 100;
@@ -69,6 +72,17 @@ const totalVariants =
 const canDeleteProject = page === "" && totalVariants === 0;
 /** An empty page of a project that is not empty as a whole: its actions act on the page. */
 const isEmptyPage = variants.length === 0 && !canDeleteProject;
+/**
+ * The single view opens on the variant the address names. The name is only
+ * matched against this page's own list, never turned into a path.
+ */
+const requestedVariant = Astro.url.searchParams.get("variant");
+const activeIndex = startIndex(
+  variants.map((variant) => variant.file),
+  requestedVariant && isValidVariantFile(requestedVariant)
+    ? requestedVariant
+    : null,
+);
 const variantBase = `/variant/${encodeURIComponent(slug)}/${page ? `${encodeURIComponent(page)}/` : ""}`;
 const pageTabs = [{ dir: "", name: pages.rootName }, ...pages.list];
 const designSystems = await listDesignSystems();
@@ -110,6 +124,7 @@ const projectData = JSON.stringify({
   isMobile,
   refHeight,
   projectDir,
+  trashDir: TRASH_DIR,
   initialView,
   vh: vhPx,
   vw: vwPx,
@@ -187,6 +202,7 @@ const projectData = JSON.stringify({
         variants={variants}
         refHeight={refHeight}
         variantBase={variantBase}
+        activeIndex={activeIndex}
       />
       <WidthMenu widthPresets={widthPresets} />
       <LayoutMenu
@@ -238,16 +254,6 @@ const projectData = JSON.stringify({
   }
   .canvas-wrap.dragging {
     cursor: grabbing;
-  }
-  /**
-   * A tile that jumps leaves the pointer behind, and the browser only notices
-   * on the next layout — so the button that was clicked keeps its hover for a
-   * moment, now somewhere else entirely. Muting transitions while that settles
-   * makes the leftover state vanish instead of fading out over its own 120ms,
-   * which is what reads as a flash at the new position.
-   */
-  .canvas-stage[data-shifting] :global(*) {
-    transition: none !important;
   }
   /**
    * Every tile is placed by the script instead of by a flow layout. A grid

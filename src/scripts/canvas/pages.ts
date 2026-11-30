@@ -2,6 +2,7 @@ import { trackMenu, wireMenu } from "@/scripts/canvas/menus";
 import { canvasShared, readProjectData } from "@/scripts/canvas/project-data";
 import { dropPageKeys } from "@/scripts/canvas/project-keys";
 import { apiErrorMessage, apiFetch } from "@/scripts/common/api";
+import { trashToast } from "@/scripts/common/trash-path";
 
 const {
   slug,
@@ -9,6 +10,7 @@ const {
   pages: loadedPages,
   pageDir,
   pageVariants,
+  trashDir,
 } = readProjectData();
 
 export const pages = loadedPages;
@@ -233,13 +235,16 @@ export const initPages = () => {
       window.fcDialog.open({
         title: "Delete page",
         text:
-          "This permanently deletes “" +
+          "Are you sure you want to delete the page “" +
           current +
-          "” from disk: its folder, the " +
+          "”? This action will move the entire page folder, with the " +
           count +
           (count === 1 ? " variant" : " variants") +
-          " on this page and every other file in the folder. This cannot be undone.\n\n" +
-          pageDir,
+          " on this page and every other file in it, to the trash folder. To restore it, move it back from there.",
+        paths: [
+          { label: "Current location", value: pageDir },
+          { label: "Destination", value: trashDir },
+        ],
         confirmLabel: "Delete page",
         danger: true,
         onConfirm: () => {
@@ -247,7 +252,7 @@ export const initPages = () => {
             "DELETE",
             query,
             null,
-            'Page "' + current + '" deleted',
+            trashToast(current),
             () => {
               dropPageKeys(page);
               location.href = pageHref("");

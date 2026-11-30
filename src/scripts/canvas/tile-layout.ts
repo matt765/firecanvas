@@ -15,7 +15,6 @@ export interface CanvasView {
   perRow: number;
   oneRow: boolean;
   free: boolean;
-  noButtons: boolean;
   places: Record<string, Place>;
 }
 
@@ -247,7 +246,6 @@ export const initTileLayout = () => {
     perRow: clampPerRow(storedView.perRow),
     oneRow: storedView.oneRow === true,
     free: storedView.free === true,
-    noButtons: true,
     places:
       storedPlaces && typeof storedPlaces === "object" ? storedPlaces : {},
   };

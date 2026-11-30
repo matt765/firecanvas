@@ -9,6 +9,7 @@ import DesignSystemStage from "@/components/dialogs/DesignSystemStage.astro";
 import Modal from "@/components/dialogs/Modal.astro";
 import type { DesignSystemEntry } from "@/utils/design-systems";
 import type { ProjectDesign } from "@/utils/project-design";
+import { TRASH_DIR } from "@/utils/trash";
 
 export interface Props {
   slug: string;
@@ -42,6 +43,7 @@ const ownPreview =
   data-slug={slug}
   data-current={current}
   data-own-name={design.kind === "own" ? design.name : undefined}
+  data-trash={TRASH_DIR}
 >
   <form class="ds-panel fc-modal-panel" id="ds-form" data-view="browse">
     <div class="ds-browse" id="ds-browse">
@@ -73,7 +75,7 @@ const ownPreview =
       {design.kind === "own" && (
         <p class="ds-note" id="ds-own-note">
           This project has its own DESIGN.md. Picking another style, or none,
-          deletes that file for good, after you confirm it.
+          moves that file to {TRASH_DIR}, after you confirm it.
         </p>
       )}
 
@@ -95,7 +97,12 @@ const ownPreview =
         role="radiogroup"
         aria-label="Design systems"
       >
-        <div class="ds-cell" data-key={NONE} data-name="no design system none">
+        <div
+          class="ds-cell"
+          data-key={NONE}
+          data-name="no design system none"
+          data-blurb="The agent decides the look."
+        >
           <DesignSystemLook look={null} />
           <span class="ds-cell-foot">
             <button
@@ -117,6 +124,7 @@ const ownPreview =
             class="ds-cell"
             data-key={OWN}
             data-name={`own ${design.name.toLowerCase()}`}
+            data-blurb={design.blurb || undefined}
             data-preview={ownPreview || undefined}
           >
             <DesignSystemLook look={design.look} />
@@ -156,6 +164,7 @@ const ownPreview =
             class="ds-cell"
             data-key={entry.id}
             data-name={entry.name.toLowerCase()}
+            data-blurb={entry.blurb || undefined}
             data-preview={`/design-system/${entry.id}/preview`}
           >
             <DesignSystemLook look={entry.look} />

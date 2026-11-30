@@ -93,6 +93,8 @@ describe("getProjectsWithCounts", { timeout: 30_000 }, () => {
   it("shows the card at the width the canvas was set to", async () => {
     const project = makeProject(dir, "resized", projectMeta("resized"));
     writeVariant(project, "only.html", { viewport: "1440" });
+    /** Dated in the past, so the width change is always later than the file. */
+    ageTree(project);
 
     await projects.setVariantWidth("resized", "only.html", 393);
     const chosen = (await projects.getProjectsWithCounts()).find(
@@ -298,6 +300,8 @@ describe("getProjectsWithCounts with pages", { timeout: 30_000 }, () => {
     writeVariant(path.join(root, "checkout"), "pay.html", {
       viewport: "1440",
     });
+    /** Dated in the past, so the width change is always later than the file. */
+    ageTree(root);
     await projects.setVariantWidth("covered", "pay.html", 393, "checkout");
 
     const entry = await entryOf("covered");

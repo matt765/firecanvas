@@ -9,6 +9,7 @@ import {
   projectMeta,
   type ProjectsModule,
   readProjectFile,
+  trashFolders,
   useTempProjects,
   writeVariant,
   writeVariantsInTurn,
@@ -71,12 +72,15 @@ describe("createProject", () => {
 });
 
 describe("deleteProject", () => {
-  it("removes the project folder", async () => {
+  it("moves the project folder into the trash", async () => {
     const target = makeProject(dir, "doomed", projectMeta("doomed"));
     writeVariant(target, "a.html");
 
     await expect(projects.deleteProject("doomed")).resolves.toBe(true);
     expect(existsSync(target)).toBe(false);
+    const trashed = trashFolders(dir, "doomed");
+    expect(trashed).toHaveLength(1);
+    expect(existsSync(path.join(trashed[0], "doomed", "a.html"))).toBe(true);
   });
 
   it("reports a miss instead of throwing", async () => {
@@ -292,12 +296,15 @@ describe("variant actions", () => {
     expect(existsSync(path.join(project, "hero.html"))).toBe(true);
   });
 
-  it("deletes a variant and reports a miss for one that is gone", async () => {
+  it("moves a deleted variant into the trash and reports a miss for one that is gone", async () => {
     const project = makeProject(dir, "removals", projectMeta("removals"));
     writeVariant(project, "gone.html");
 
     expect(await projects.deleteVariant("removals", "gone.html")).toBe(true);
     expect(existsSync(path.join(project, "gone.html"))).toBe(false);
+    const trashed = trashFolders(dir, "removals-gone");
+    expect(trashed).toHaveLength(1);
+    expect(existsSync(path.join(trashed[0], "gone.html"))).toBe(true);
     expect(await projects.deleteVariant("removals", "gone.html")).toBe(false);
   });
 

@@ -202,7 +202,7 @@ export const initHomePage = () => {
     });
   }
   setView(
-    list.dataset.view === "grid" || storedView === "grid" ? "grid" : "list",
+    list.dataset.view === "list" || storedView === "list" ? "list" : "grid",
   );
 
   initLiveUpdates({ list, sort, state, ...listing, ...frames, placeMenu });

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { lstat, mkdir, readdir, rm, stat } from "node:fs/promises";
+import { lstat, mkdir, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
 import {
@@ -21,6 +21,7 @@ import {
   variantDir,
 } from "@/utils/projects";
 import { slugify } from "@/utils/slugify";
+import { moveToTrash } from "@/utils/trash";
 
 /** A refused page change, with the status an endpoint should answer with. */
 export class PageError extends Error {
@@ -157,9 +158,9 @@ export const renamePage = async (
 };
 
 /**
- * The folder a page delete may remove, or null when it is gone already. The
- * removal is recursive and `variantDir` answers the project folder for an
- * empty page, so this checks the path on top of `_project.json`: a real folder
+ * The folder a page delete may move to the trash, or null when it is gone
+ * already. The whole folder goes and `variantDir` answers the project folder
+ * for an empty page, so this checks the path on top of `_project.json`: a real folder
  * directly inside the project, never a link leading somewhere else.
  */
 const deletableFolder = async (
@@ -184,29 +185,28 @@ const deletableFolder = async (
   );
 };
 
-const deleteFolder = async (folder: string): Promise<void> => {
+const trashFolder = async (
+  slug: string,
+  dir: string,
+  folder: string,
+): Promise<void> => {
   try {
-    await rm(folder, {
-      recursive: true,
-      force: true,
-      maxRetries: 5,
-      retryDelay: 100,
-    });
+    await moveToTrash(folder, `${slug}-${dir}`);
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (!code || !FOLDER_IN_USE.has(code)) throw error;
-    console.error(`Could not delete the folder ${folder}:`, error);
+    console.error(`Could not move the folder ${folder} to the trash:`, error);
     throw new PageError(
-      "The page folder is in use by another program (an editor, a file watcher or an antivirus), so it may be only partly deleted. Close it and try again.",
+      "The page folder is in use by another program (an editor, a file watcher or an antivirus), so it was not deleted. Close it and try again.",
       409,
     );
   }
 };
 
 /**
- * Deletes the page's folder from disk, then takes it off the tabs. In that
- * order: a delete that fails halfway keeps the tab to try again from, and a
- * folder that is gone already only loses its tab.
+ * Moves the page's folder into the trash, then takes it off the tabs. In that
+ * order: a move that fails keeps the tab to try again from, and a folder that
+ * is gone already only loses its tab.
  */
 export const removePage = (
   slug: string,
@@ -215,7 +215,7 @@ export const removePage = (
   updatePages(slug, async (pages) => {
     if (!hasPage(pages, dir)) throw new PageError("Page not found", 404);
     const folder = await deletableFolder(slug, dir);
-    if (folder) await deleteFolder(folder);
+    if (folder) await trashFolder(slug, dir, folder);
     return { ...pages, list: pages.list.filter((entry) => entry.dir !== dir) };
   });
 

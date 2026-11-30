@@ -17,6 +17,7 @@ import {
   thumbFile,
   thumbVersion,
 } from "@/utils/thumb-cache";
+import { TRASH_DIR } from "@/utils/trash";
 
 /**
  * Never kept by the browser: the back button would otherwise show the list as
@@ -61,9 +62,9 @@ const projects = await Promise.all(
 );
 
 const view =
-  Astro.cookies.get("firecanvas.projectView")?.value === "grid"
-    ? "grid"
-    : "list";
+  Astro.cookies.get("firecanvas.projectView")?.value === "list"
+    ? "list"
+    : "grid";
 ---
 
 <Shell>
@@ -83,6 +84,7 @@ const view =
         id="projects"
         data-view={view}
         data-server-thumbs={serverDraws ? "" : undefined}
+        data-trash={TRASH_DIR}
       >
         {projects.map((p) => (
           <ProjectCard project={p} />

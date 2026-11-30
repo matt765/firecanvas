@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -30,6 +36,22 @@ export const useTempProjects = async (): Promise<{
 };
 
 export const PROJECT_FILE = "_project.json";
+
+export const TRASH_FOLDER = "_trash";
+
+/** The folders one deletion each put in the trash, matched by what follows the date and time. */
+export const trashFolders = (root: string, label: string): string[] => {
+  const trash = path.join(root, TRASH_FOLDER);
+  if (!existsSync(trash)) return [];
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(
+    `^\\d{4}-\\d{2}-\\d{2}-\\d{6}-${escaped}(-\\d+)?$`,
+  );
+  return readdirSync(trash)
+    .filter((name) => pattern.test(name))
+    .sort()
+    .map((name) => path.join(trash, name));
+};
 
 /**
  * The project file from fields given the way the app hands a project around:

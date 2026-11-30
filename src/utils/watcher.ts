@@ -26,6 +26,7 @@ import {
   withDefaultLayout,
 } from "@/utils/projects";
 import { THUMBS_FOLDER } from "@/utils/thumb-cache";
+import { TRASH_FOLDER } from "@/utils/trash";
 
 type Listener = (slug: string | null) => void;
 /** `page` is `""` for the notes kept in the project folder itself. */
@@ -385,8 +386,8 @@ const start = (): void => {
         scheduleRestart();
         return;
       }
-      /** The picture cache is the app's own and changes no project. */
-      if (name === THUMBS_FOLDER) return;
+      /** The picture cache and the trash are the app's own and change no project. */
+      if (name === THUMBS_FOLDER || name === TRASH_FOLDER) return;
       syncWatchers();
       if (isProjectTouch(event, name)) return;
       schedule(null);

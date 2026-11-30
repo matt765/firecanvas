@@ -33,6 +33,12 @@ import {
   renameVariant,
 } from "@/scripts/canvas/variant-actions";
 import { transform } from "@/scripts/canvas/variant-html";
+import {
+  SINGLE_STEP_KEYS,
+  stepFile,
+  stepForKey,
+  stepKeysBlocked,
+} from "@/scripts/canvas/variant-steps";
 import { variantWidth } from "@/scripts/canvas/widths";
 import {
   hideConnectionLost,
@@ -54,6 +60,24 @@ const announceChange = (file: string) => {
   document.dispatchEvent(
     new CustomEvent("firecanvas:variant-changed", { detail: { file } }),
   );
+};
+
+/**
+ * The address names the variant on screen, so a reload or a copied link opens
+ * on it. Replaced rather than pushed, for the reason the frames are rebuilt.
+ */
+const rememberVariant = (file: string) => {
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("variant", file);
+    history.replaceState(
+      history.state,
+      "",
+      url.pathname + url.search + url.hash,
+    );
+  } catch (error) {
+    console.error(error);
+  }
 };
 
 export const initSingleView = () => {
@@ -176,6 +200,11 @@ export const initSingleView = () => {
       initialTab ? parseFloat(initialTab.dataset.vh as string) : 0,
     );
   }
+  /** The toolbar is drawn with the first variant's width, and the list starts at its top. */
+  if (initialTab) {
+    showTabWidth(initialTab);
+    initialTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
 
   const activeTab = () => {
     return sidebar.querySelector<HTMLElement>(
@@ -201,6 +230,7 @@ export const initSingleView = () => {
       other.dataset.active = "false";
     });
     tab.dataset.active = "true";
+    rememberVariant(file);
     showTabWidth(tab);
     stage.scrollLeft = 0;
     tab.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -230,6 +260,7 @@ export const initSingleView = () => {
       "",
     );
     currentTitle = to;
+    if (tab.dataset.active === "true") rememberVariant(to);
     const frame = stage.querySelector("iframe");
     if (frame) frame.title = to;
     applyOrder(
@@ -242,6 +273,27 @@ export const initSingleView = () => {
   sidebar.addEventListener("click", (event) => {
     const tab = (event.target as Element).closest<HTMLElement>(".single-tab");
     if (tab) selectTab(tab);
+  });
+
+  /** The arrows step through the list in its order and stop at either end. */
+  document.addEventListener("keydown", (event) => {
+    const step = stepForKey(event, SINGLE_STEP_KEYS);
+    if (!step || stepKeysBlocked(event)) return;
+    event.preventDefault();
+    const current = activeFile();
+    if (!current) return;
+    const files = Array.prototype.map.call(
+      sidebar.querySelectorAll<HTMLElement>(".single-tab"),
+      (tab) => {
+        return tab.dataset.file;
+      },
+    ) as string[];
+    const next = stepFile(files, current, step);
+    const tab = next ? tabFor(sidebar, next) : null;
+    if (!tab) return;
+    const focused = document.activeElement === activeTab();
+    selectTab(tab);
+    if (focused) tab.focus();
   });
 
   // === toolbar menu ===

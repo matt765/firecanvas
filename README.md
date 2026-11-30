@@ -54,7 +54,9 @@ design discipline it reads is in `AGENTS.md` and `design-skills/`.
 1. Open `http://localhost:4321` - you see your projects (at first only the empty
    `example` project).
 2. Click **New project**, name it and pick a layout (canvas or single view).
-3. In your editor, ask your AI agent to generate variants, e.g.:
+3. In your editor, ask your AI agent to generate variants (an empty project
+   shows a random example prompt with its own name, a button that picks
+   another one and a **Copy prompt** button), e.g.:
    > _Generate 8 homepage variants for the project `my-app`. Different styles,
    > each a distinct direction._
 4. The agent reads the design discipline in `design-skills/` and writes
@@ -116,6 +118,27 @@ rules are then loaded at the start of every session, with nothing to set up.
 
 FireCanvas ships no files for any single agent on purpose - it doesn't favor
 any of them.
+
+**Let your agent look at its variants.** An agent with a browser tool opens
+each variant and checks it before it reports that it is done. One such tool is
+Microsoft's [Playwright MCP server](https://github.com/microsoft/playwright-mcp):
+add it in your agent's MCP configuration, for example:
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"]
+    }
+  }
+}
+```
+
+With FireCanvas running, the agent opens a variant at its own address,
+`http://localhost:4321/variant/<project>/<file>.html`, or
+`http://localhost:4321/variant/<project>/<page>/<file>.html` for a page other
+than the first one. The server's README has the steps for each agent.
 
 ## The design knowledge base
 
@@ -189,26 +212,34 @@ touch screen one finger pans, two fingers pinch to zoom.
 - `+` / `−` - zoom the canvas in and out
 - `0` or `Space` - 100% zoom, back to the top-left corner of the canvas
 - arrow keys - move around the canvas (`Shift` moves further)
-- toolbar: add a note, the design system picker (marked while the project uses
-  a style), `−` `+` zoom with the current level and the **Project settings**
-  menu, which also has the **Switch to single view** / **Switch to canvas**
-  toggle
+- toolbar: add a note (its tooltip counts the open notes of the variants shown
+  on the canvas of this page, as in _Add note (Currently: 3)_),
+  the design system picker (marked while the project uses a style), `−` `+`
+  zoom with the current level and the **Project settings** menu, which also
+  has the **Switch to single view** / **Switch to canvas** toggle
 
 The keys stand down while a dialog, a menu or the Settings drawer is open, and
 while you type in a text field. Every project opens at the same starting zoom
 and position. A note is pinned to a spot on a variant and kept in the
-project's `_project.json`, where your agent can read it and apply it.
+project's `_project.json`, where your agent can read it and apply it. While a
+variant has an open note, **Copy prompt for notes** in its options menu (`⋯`)
+copies a prompt that asks your agent to apply that variant's open notes.
 
 Nothing inside a variant can be clicked on the canvas: its buttons and links do
 not react there.
 
 **Single view** - one variant at a time, with a variant list on the left. The
-variant's buttons work here.
+variant's buttons work here. While the focus is outside the variant, `↑` / `←`
+show the previous variant and `↓` / `→` the next one. The variant shown stays in
+the address as `?variant=<file>`, so a link with it opens the single view on
+that variant.
 
 On the canvas, **Open full size** in a variant's options menu (`⋯`) shows it at
 its real width over the canvas, and its buttons work there too. `Esc` closes it
 while the focus is outside the variant (after a click inside, use the close
-button), and there is a link to open it in a new tab.
+button), and there is a link to open it in a new tab. The **Previous variant**
+and **Next variant** buttons on its bar, and `←` / `→` while the focus
+is outside the variant, step through the variants in their order on the canvas.
 
 Links in a variant open nothing on the canvas, in the single view or in the
 canvas export: a link to a spot in the same variant scrolls to it. Any other
@@ -217,7 +248,7 @@ link works under **Open full size** and once the file is open in a new tab.
 ## Design system window
 
 The design system picker in the toolbar opens a window with a catalog of
-ready-made styles. Search and click a style: it is saved at once, its
+ready-made styles. Search by name or description and click a style: it is saved at once, its
 `DESIGN.md` is copied into the project folder, and your agent follows it
 whenever your prompt does not name a style of its own. **Done** only closes the
 window. One `DESIGN.md` holds for every page of the project.
@@ -225,9 +256,9 @@ window. One `DESIGN.md` holds for every page of the project.
 
 A `DESIGN.md` you put in the project folder yourself, or one your agent wrote,
 shows as **Own DESIGN.md** at the top of the grid. Picking a catalog style or
-**No design system** while it is in use asks first, because your file is then
-deleted for good, with no copy kept; move it out of the folder first if you
-want to keep it. A file that is still an exact copy of a catalog style is
+**No design system** while it is in use asks first, because your file then
+goes to `projects/_trash/` (see _Browsing projects_); move it back from there to
+restore it. A file that is still an exact copy of a catalog style is
 replaced without asking. Don't drop in a `DESIGN.md` from a source you don't
 trust without reading it: your agent reads it along with its instructions.
 
@@ -286,8 +317,9 @@ each with its own variants. Add a page with `+` next to the tabs, and drag the
 tabs to reorder them; the first page (**Home** unless you rename it) always
 stays first. Its variants sit in the project folder, every other page's in a
 subfolder of its own. A page cannot be called `assets`, and adding one is
-refused when a folder of that name already holds files. **Delete page** removes that subfolder from disk with
-everything in it, for good; the first page cannot be deleted.
+refused when a folder of that name already holds files. **Delete page** moves
+that subfolder, with everything in it, to `projects/_trash/` (see _Browsing
+projects_); the first page cannot be deleted.
 
 Pages are off by default. Turn them on with **Enable pages** in the **Project
 settings** menu, on the canvas and in the single view; adding a page turns them
@@ -324,9 +356,11 @@ runs once you click to export.
 
 ## Browsing projects
 
-The project list has two views - a compact list, and a grid that previews the
-first variant of each project - plus search and sorting, including a custom
-order you set by dragging the cards. The choice is remembered per browser. The
+The project list has two views - a grid that previews the first variant of each
+project, and a compact list - plus search and sorting, including a custom order
+you set by dragging the cards. The grid is the default. The choice is remembered
+per browser, so a browser that has opened the project list before keeps the
+view it showed then. The
 theme is dark by default; the switch in the header flips it between dark and
 light.
 
@@ -349,6 +383,22 @@ the order, the widths and the notes along, and clears a project's cached
 thumbnails when the project is renamed or deleted. A folder created by hand,
 with or without a `_project.json`, gets the layout set in `newProject.layout` when
 it does not name one.
+
+**Delete** moves a variant, a page or a project to `projects/_trash/`, into a
+folder of its own named after the time and the item, such as
+`_trash/2026-11-26-143205-landing1-aurora-dark/aurora-dark.html`. The
+confirmation shows two paths, each with a copy button: **Current location**,
+where the item is now, and **Destination**, the trash folder. Once the item is
+moved, a message names it, such as `"aurora-dark.html" moved to
+projects/_trash`. The app never
+empties the trash and never restores from it: to restore an item, move it back
+by hand. A project comes back whole, with its order, widths and notes, which
+live in its `_project.json`. A variant comes back as a new file, at the end of
+the order, without its width and its notes. A page folder comes back without its
+tab, and the app refuses to add a page over a folder that holds files, so its
+entry has to go back into `"pages"` in `_project.json` (see
+[`AGENTS.md`](AGENTS.md), _Pages_); its variants then show in the order they
+were made, without their widths and notes, which went with the page's entry.
 
 ## Project thumbnails
 
@@ -378,7 +428,10 @@ drawer:
   Chromium-based browsers manage this - Firefox and Safari either refuse or get
   it wrong - so there the cards keep showing the live frame until some Chromium
   browser has filled the cache. It rebuilds the variant rather than photographing it, so
-  expect a close likeness rather than an exact one.
+  expect a close likeness rather than an exact one. A file styled by the Tailwind
+  CDN script (one made in ChatGPT, for example) shows right on the canvas and in the
+  previews, but its card can come out unstyled in this mode, because the card's
+  preview runs no scripts; **Look for Chromium** does not have this problem.
 
 The choice is kept in a cookie in that browser and wins over
 `thumbnails.autoDetectBrowser`, which only sets where a browser without a
@@ -513,7 +566,7 @@ third-party projects - see
 
 ## Appendix: what ships in `design-skills/`
 
-The starting set is 26 files, about 26k tokens in total - but an agent never reads all of
+The starting set is 26 files, about 27k tokens in total - but an agent never reads all of
 them. Eight are read on every task, so a task starts from eight files plus the index: the
 five always-read ones and `typography.md`, `color.md` and `layout.md`. The rest are pulled
 in by what the brief actually is.
@@ -593,7 +646,9 @@ it. This is what the code does about that:
 - **Exports take only the variants.** Neither export embeds files kept beside a
   variant. Names written into the canvas export are escaped, and ZIP entry paths
   are checked before they are added.
-- **Size limits.** A request body can be at most 50 MB, a note 5,000 characters.
+- **Size limits.** A request body can be at most 50 MB in the built app
+  (`npm start`, `npm run preview`); `npm run dev` has no such limit. A note can
+  be at most 5,000 characters.
 - **Saved data.** The app's JSON files are written to a temporary file and then
   renamed, so a failed write does not leave half a file.
 - **The browser used for pictures.** Thumbnails and PNG exports run an installed

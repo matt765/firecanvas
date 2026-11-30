@@ -1,4 +1,8 @@
 import {
+  examplePrompt,
+  randomPromptIndex,
+} from "@/scripts/canvas/example-prompts";
+import {
   followLayoutChange,
   followPagesChange,
 } from "@/scripts/canvas/live-updates";
@@ -9,8 +13,10 @@ import {
   hideConnectionLost,
   showConnectionLost,
 } from "@/scripts/common/connection-status";
+import { trashToast } from "@/scripts/common/trash-path";
 
-const { slug, projectName, page, pageVariants } = readProjectData();
+const { slug, projectName, page, pageVariants, projectDir, trashDir } =
+  readProjectData();
 
 export const initDeleteProject = () => {
   const button = document.getElementById("delete-project");
@@ -21,9 +27,13 @@ export const initDeleteProject = () => {
     window.fcDialog.open({
       title: "Delete project",
       text:
-        'Delete "' +
+        'Are you sure you want to delete "' +
         projectName +
-        '" from disk? It has no variants. This cannot be undone.',
+        '"? It has no variants. This action will move the entire project to the trash folder. To restore it, move it back from there.',
+      paths: [
+        { label: "Current location", value: projectDir },
+        { label: "Destination", value: trashDir },
+      ],
       confirmLabel: "Delete",
       danger: true,
       onConfirm: async () => {
@@ -47,8 +57,7 @@ export const initDeleteProject = () => {
           return message || "Request failed (" + response.status + ")";
         }
         moveProjectKeys(slug);
-        if (window.fcToast)
-          window.fcToast.afterReload('Deleted "' + projectName + '"');
+        if (window.fcToast) window.fcToast.afterReload(trashToast(projectName));
         location.href = "/";
         return undefined;
       },
@@ -106,23 +115,48 @@ export const initRenameProject = () => {
   });
 };
 
-export const initCopyPath = () => {
-  const button = document.getElementById("copy-path");
+const initCopyButton = (id: string, done: string, failed: string) => {
+  const button = document.getElementById(id);
   if (!button || !navigator.clipboard) return;
 
   button.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(button.dataset.path || "");
+      await navigator.clipboard.writeText(button.dataset.copy || "");
       button.dataset.copied = "";
       setTimeout(() => {
         delete button.dataset.copied;
       }, 1500);
-      if (window.fcToast) window.fcToast("Path copied");
+      if (window.fcToast) window.fcToast(done);
     } catch (error) {
       console.error(error);
-      if (window.fcToast) window.fcToast("Could not copy the path", "error");
+      if (window.fcToast) window.fcToast(failed, "error");
     }
   });
+};
+
+const initNextPrompt = () => {
+  const button = document.getElementById("next-prompt");
+  const text = document.getElementById("example-prompt");
+  const copy = document.getElementById("copy-prompt");
+  const box = button?.closest<HTMLElement>(".hint-prompt");
+  if (!button || !text || !copy || !box) return;
+
+  button.addEventListener("click", () => {
+    const prompt = examplePrompt(
+      randomPromptIndex(),
+      box.dataset.slug || "",
+      box.dataset.pageName || "",
+      box.dataset.mobile !== undefined,
+    );
+    text.textContent = prompt;
+    copy.dataset.copy = prompt;
+  });
+};
+
+export const initCopyPath = () => {
+  initCopyButton("copy-path", "Path copied", "Could not copy the path");
+  initCopyButton("copy-prompt", "Prompt copied", "Could not copy the prompt");
+  initNextPrompt();
 };
 
 /**

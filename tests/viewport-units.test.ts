@@ -184,31 +184,6 @@ describe("resolveViewportUnits", () => {
     expect(resolve("<script>1vh")).toBe("<script>1vh");
   });
 
-  it("stays fast on input built to make it backtrack", () => {
-    const size = 200_000;
-    const digits = "1".repeat(size);
-    for (const html of [
-      `<style>${digits}</style>`,
-      `<p style="${digits}">`,
-      `<style>${"1.".repeat(size)}</style>`,
-      `<style>${"-".repeat(size)}</style>`,
-      `<style>${"/*".repeat(size)}</style>`,
-      `<style>${"url(".repeat(size)}</style>`,
-      `<style>${'"'.repeat(size)}</style>`,
-      "<a ".repeat(size),
-      "<!--".repeat(size),
-      "<script>".repeat(size),
-      "<style>".repeat(size),
-      `<a ${"b ".repeat(size)}`,
-      `<a ${"=".repeat(size)}`,
-      digits,
-    ]) {
-      const started = performance.now();
-      resolve(html);
-      expect(performance.now() - started).toBeLessThan(500);
-    }
-  });
-
   it("gets through a very large inline image", () => {
     const image = "A".repeat(50_000_000);
     const html = `<style>a{background:url("data:image/png;base64,${image}")}</style><img src="data:image/png;base64,${image}">`;

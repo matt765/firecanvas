@@ -34,7 +34,8 @@
     "test:coverage": "vitest run --coverage",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky || node -e 0"
+    "prepare": "husky || node -e 0",
+    "delete-variants": "node --env-file=astro.env tools/delete-variants.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.9",

@@ -7,6 +7,7 @@ import {
 } from "@/scripts/common/api";
 import type { FcDialog } from "@/scripts/common/global-api";
 import { reloadKeepingPlace } from "@/scripts/common/reload";
+import { trashToast } from "@/scripts/common/trash-path";
 import type { HomeState, ProjectItem } from "@/scripts/home/home-context";
 import type { Listing } from "@/scripts/home/listing";
 
@@ -291,19 +292,23 @@ export const initCardActions = ({
       window.fcDialog.open({
         title: "Delete project",
         text:
-          'Delete "' +
+          'Are you sure you want to delete "' +
           name +
           '" and its ' +
           storedCount +
           " variant" +
           (storedCount === 1 ? "" : "s") +
-          " from disk? This cannot be undone.",
+          "? This action will move the entire project to the trash folder. To restore it, move it back from there.",
+        paths: [
+          { label: "Current location", value: card.dataset.path || "" },
+          { label: "Destination", value: list.dataset.trash || "" },
+        ],
         confirmLabel: "Delete",
         danger: true,
         onConfirm: () => {
           return send(projectUrl(slug), { method: "DELETE" }, () => {
             moveProjectKeys(slug);
-            toastAfterReload('Deleted "' + name + '"');
+            toastAfterReload(trashToast(name));
           });
         },
       });

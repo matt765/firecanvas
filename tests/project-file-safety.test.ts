@@ -25,6 +25,8 @@ import {
   projectMeta,
   type ProjectsModule,
   readProjectFile,
+  TRASH_FOLDER,
+  trashFolders,
   useTempProjects,
   writeVariant,
 } from "./helpers";
@@ -75,8 +77,11 @@ let variantRoute!: Record<"DELETE" | "PATCH" | "POST", Route>;
 let layoutRoute!: Route;
 let notesRoute!: Route;
 
+/** The trash is where a delete is meant to leave things, so it is no leftover. */
 const leftovers = (): string[] =>
-  readdirSync(dir).filter((name) => name.startsWith("_"));
+  readdirSync(dir).filter(
+    (name) => name.startsWith("_") && name !== TRASH_FOLDER,
+  );
 
 const quietly = () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -226,6 +231,7 @@ describe("deleting a project that something holds", () => {
 
     await expect(projects.deleteProject("brief-hold")).resolves.toBe(true);
     expect(existsSync(folder)).toBe(false);
+    expect(trashFolders(dir, "brief-hold")).toHaveLength(1);
   });
 
   it("leaves no working folder behind", async () => {
@@ -235,14 +241,25 @@ describe("deleting a project that something holds", () => {
     expect(leftovers()).toEqual(before);
   });
 
-  it("puts the folder back when it could not be removed", async () => {
+  it("keeps the folder in place and never removes it when the move fails", async () => {
     quietly();
     const folder = fill("half-gone");
     const before = leftovers();
-    faults.rm = () => inUse();
+    const removed: string[] = [];
+    faults.rename = () => inUse();
+    faults.rm = (...paths) => {
+      removed.push(...paths);
+      return null;
+    };
 
     await expect(projects.deleteProject("half-gone")).rejects.toThrow(/in use/);
-    expect(readdirSync(folder)).toContain("a.html");
+    expect(readdirSync(folder).sort()).toEqual([
+      "_project.json",
+      "a.html",
+      "b.html",
+    ]);
+    expect(trashFolders(dir, "half-gone")).toEqual([]);
+    expect(removed).toEqual([]);
     expect(leftovers()).toEqual(before);
   });
 
@@ -399,7 +416,7 @@ describe("a file that something holds", () => {
   it("answers 409 when deleting a variant", async () => {
     quietly();
     const folder = withVariant("held-delete");
-    faults.rm = () => inUse();
+    faults.rename = () => inUse();
     const response = await variantRoute.DELETE(
       variantContext("held-delete", "a.html"),
     );
@@ -459,7 +476,7 @@ describe("a file that something holds", () => {
   it("still answers 500 for any other failure", async () => {
     quietly();
     withVariant("other-failure");
-    faults.rm = () => Object.assign(new Error("EIO"), { code: "EIO" });
+    faults.rename = () => Object.assign(new Error("EIO"), { code: "EIO" });
     const response = await variantRoute.DELETE(
       variantContext("other-failure", "a.html"),
     );

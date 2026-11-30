@@ -3,9 +3,15 @@ import CheckIcon from "@/assets/check.svg";
 import CopyIcon from "@/assets/copy.svg";
 import PaletteIcon from "@/assets/palette.svg";
 import PencilIcon from "@/assets/pencil.svg";
+import RefreshIcon from "@/assets/refresh.svg";
 import TrashIcon from "@/assets/trash.svg";
 import Button from "@/components/common/Button.astro";
 import Tooltip from "@/components/common/Tooltip.astro";
+import {
+  examplePrompt,
+  randomPromptIndex,
+} from "@/scripts/canvas/example-prompts";
+import { getProjectMeta, readPages } from "@/utils/projects";
 
 export interface Props {
   isEmptyPage: boolean;
@@ -17,6 +23,14 @@ export interface Props {
 const { isEmptyPage, canDeleteProject, diskPath, page } = Astro.props;
 const EMPTY_PAGE_HINT =
   "This is an empty page. Ask your coding agent to generate variants into:";
+
+const slug = Astro.params.slug ?? "";
+const meta = slug ? await getProjectMeta(slug) : null;
+const isMobile = meta?.kind === "mobile";
+const pageName = page
+  ? (readPages(meta).list.find((entry) => entry.dir === page)?.name ?? page)
+  : "";
+const prompt = examplePrompt(randomPromptIndex(), slug, pageName, isMobile);
 ---
 
 <div class="hint">
@@ -33,7 +47,45 @@ const EMPTY_PAGE_HINT =
         class="copy-btn"
         type="button"
         aria-label="Copy path"
-        data-path={diskPath}
+        data-copy={diskPath}
+      >
+        <CopyIcon class="copy-idle" width={16} height={16} aria-hidden="true" />
+        <CheckIcon
+          class="copy-done"
+          width={16}
+          height={16}
+          aria-hidden="true"
+        />
+      </Button>
+    </Tooltip>
+  </div>
+  <p class="hint-detail">
+    Example prompt. Make sure your code agent reads AGENTS.md first.
+  </p>
+  <div
+    class="hint-path hint-prompt"
+    data-slug={slug}
+    data-page-name={pageName}
+    data-mobile={isMobile ? "" : undefined}
+  >
+    <code id="example-prompt">{prompt}</code>
+    <Tooltip text="Another example" placement="bottom" offset="-1rem">
+      <Button
+        id="next-prompt"
+        class="copy-btn"
+        type="button"
+        aria-label="Another example"
+      >
+        <RefreshIcon width={16} height={16} aria-hidden="true" />
+      </Button>
+    </Tooltip>
+    <Tooltip text="Copy prompt" placement="bottom" offset="-1rem">
+      <Button
+        id="copy-prompt"
+        class="copy-btn"
+        type="button"
+        aria-label="Copy prompt"
+        data-copy={prompt}
       >
         <CopyIcon class="copy-idle" width={16} height={16} aria-hidden="true" />
         <CheckIcon
@@ -165,6 +217,10 @@ const EMPTY_PAGE_HINT =
     background: var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
+  }
+  .hint-prompt {
+    max-inline-size: min(40rem, 100%);
+    text-align: start;
   }
   .hint code {
     padding-block: var(--space-2);

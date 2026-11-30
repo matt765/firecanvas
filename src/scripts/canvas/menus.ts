@@ -68,7 +68,6 @@ export const variantMenu = document.getElementById("variant-menu");
 const variantMenuLink = document.getElementById(
   "variant-menu-open",
 ) as HTMLAnchorElement | null;
-const menuFull = document.getElementById("variant-menu-full");
 const menuSteps = document.getElementById("variant-menu-steps");
 const MENU_WIDTH = 192;
 const MENU_GAP = 6;
@@ -154,15 +153,10 @@ export const reopening = (button: Element) => {
   return true;
 };
 
-/**
- * The three buttons sit in the menu only while the bar is without
- * them, and stepping through an order means nothing once the tiles are
- * placed by hand.
- */
+/** Stepping through an order means nothing once the tiles are placed by hand. */
 export const syncMenuActions = (file: string) => {
   if (!variantMenu) return;
-  if (menuFull) menuFull.hidden = !view.noButtons;
-  if (menuSteps) menuSteps.hidden = !view.noButtons || view.free;
+  if (menuSteps) menuSteps.hidden = view.free;
   syncMoveButtons(variantMenu, file);
   syncMovePage(variantMenu);
 };

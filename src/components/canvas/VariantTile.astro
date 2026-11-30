@@ -1,7 +1,5 @@
 ---
-import ChevronLeftIcon from "@/assets/chevron-left.svg";
 import DotsIcon from "@/assets/dots.svg";
-import ExpandIcon from "@/assets/expand.svg";
 import Button from "@/components/common/Button.astro";
 import Tooltip from "@/components/common/Tooltip.astro";
 import type { VariantInfo } from "@/utils/project-variants";
@@ -45,35 +43,6 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
         {variant.height ? `×${variant.height}` : ""} px
       </Button>
     </span>
-    <Tooltip text="Move earlier" placement="bottom">
-      <Button
-        class="variant-move icon-btn"
-        type="button"
-        data-move="-1"
-        aria-label="Move earlier"
-      >
-        <ChevronLeftIcon width={20} height={20} aria-hidden="true" />
-      </Button>
-    </Tooltip>
-    <Tooltip text="Move later" placement="bottom">
-      <Button
-        class="variant-move icon-btn flip"
-        type="button"
-        data-move="1"
-        aria-label="Move later"
-      >
-        <ChevronLeftIcon width={20} height={20} aria-hidden="true" />
-      </Button>
-    </Tooltip>
-    <Tooltip text="Open full size" placement="bottom">
-      <Button
-        class="variant-open icon-btn"
-        type="button"
-        aria-label="Open full size"
-      >
-        <ExpandIcon width={20} height={20} aria-hidden="true" />
-      </Button>
-    </Tooltip>
     <Tooltip text="Variant options" placement="bottom" offset="-1.5rem">
       <Button
         class="variant-menu-btn icon-btn"
@@ -211,7 +180,7 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
     position: relative;
     z-index: 1;
     background: var(--bg-elev);
-    box-shadow: 0 calc(1px / var(--canvas-scale, 1)) 0 var(--border);
+    border-block-end: 1px solid var(--border);
     font-size: 1.0625rem;
     font-weight: 500;
     color: var(--text);
@@ -229,23 +198,25 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
     color: var(--text-muted);
     font-weight: 600;
   }
+  /**
+   * Contained rather than only clipped, because `max-content` would otherwise
+   * still size the card to the whole name.
+   */
   .variant-name {
     color: var(--text);
+    display: block;
+    flex: 1 1 auto;
+    contain: inline-size;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
-  .variant-open,
-  .variant-menu-btn,
-  .variant-move {
+  .variant-menu-btn {
     padding: 0.25rem 0.625rem;
     font-size: 0.9375rem;
     line-height: 1;
     background: var(--bg);
     color: var(--text-muted);
-  }
-  .variant-move.flip svg {
-    transform: rotate(180deg);
-  }
-  .variant-move[disabled] {
-    opacity: 0.35;
   }
 
   /**
@@ -268,30 +239,6 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
   :global(.canvas-stage[data-reordering]) iframe,
   :global(.canvas-stage[data-placing]) iframe {
     pointer-events: none;
-  }
-  /** Nothing to step through when the tiles no longer sit in a sequence. */
-  :global(.canvas-stage[data-free]) .variant-move,
-  :global(.canvas-stage[data-free] .tooltip:has(> .variant-move)) {
-    display: none;
-  }
-  /**
-   * The bar stops being what a card is measured against: its buttons move to
-   * the menu, and the name is contained rather than only clipped, because
-   * `max-content` would otherwise still size the card to the whole name.
-   */
-  :global(.canvas-stage[data-no-buttons]) .variant-move,
-  :global(.canvas-stage[data-no-buttons]) .variant-open,
-  :global(.canvas-stage[data-no-buttons] .tooltip:has(> .variant-move)),
-  :global(.canvas-stage[data-no-buttons] .tooltip:has(> .variant-open)) {
-    display: none;
-  }
-  :global(.canvas-stage[data-no-buttons]) .variant-name {
-    display: block;
-    flex: 1 1 auto;
-    contain: inline-size;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   /**

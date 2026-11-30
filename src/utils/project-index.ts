@@ -28,7 +28,7 @@ export interface IndexEntry extends ProjectMeta {
   variantCount: number;
   /** Every page, the root one included. */
   pageCount: number;
-  /** What deleting the project takes off the disk, hidden pages included. */
+  /** What deleting the project moves to the trash, hidden pages included. */
   storedVariantCount: number;
   /** Relative to the project folder, so it names the page folder too. */
   firstVariant: string | null;

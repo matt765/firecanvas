@@ -334,6 +334,34 @@ describe("the picture cache", () => {
   });
 });
 
+describe("the trash", () => {
+  it("stays quiet for projects and files put into it", async () => {
+    const trash = path.join(dir, "_trash");
+    const old = path.join(trash, "2026-11-26-143205-gone");
+    makeProject(old, "gone", projectMeta("gone"));
+    const loose = path.join(trash, "loose.html");
+    writeFileSync(loose, "old");
+    const events: (string | null)[] = [];
+    const stop = subscribe((slug) => events.push(slug));
+
+    try {
+      await caughtUp(events);
+      events.length = 0;
+      const next = path.join(trash, "2026-11-26-143206-gone-2");
+      makeProject(next, "gone", projectMeta("gone"));
+      writeVariant(path.join(next, "gone"), "a.html");
+      /** Windows names the folder only for a file replaced in it, not a new one. */
+      writeFileSync(`${loose}.tmp`, "loose");
+      renameSync(`${loose}.tmp`, loose);
+      writeVariant(path.join(old, "gone"), "b.html");
+      await caughtUp(events);
+      expect(others(events)).toEqual([]);
+    } finally {
+      stop();
+    }
+  });
+});
+
 describe("a single view with pages", () => {
   it("watches its pages as well as the root one", async () => {
     const project = makeProject(

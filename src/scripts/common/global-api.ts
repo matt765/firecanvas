@@ -5,6 +5,8 @@ export interface FcDialogOptions {
   value?: string;
   choices?: { value: string; label: string }[];
   suffix?: string;
+  /** Paths shown under the text, each in its own box with a copy button. */
+  paths?: { label: string; value: string }[];
   maxLength?: number;
   confirmLabel?: string;
   danger?: boolean;

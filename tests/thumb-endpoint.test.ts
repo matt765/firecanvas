@@ -398,7 +398,13 @@ describe("a cover from another page", () => {
     await post("paged-width", png(), "pricing/x.html");
     expect((await get("paged-width")).status).toBe(200);
 
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    /** Dated in the past, so the width change is always later than the picture. */
+    const old = new Date("2020-01-01T00:00:00.000Z");
+    utimesSync(
+      cache.thumbFile("paged-width", "pricing/x.html") as string,
+      old,
+      old,
+    );
     await projects.setVariantWidth("paged-width", "x.html", 1200, "pricing");
     expect((await get("paged-width")).status).toBe(404);
   });

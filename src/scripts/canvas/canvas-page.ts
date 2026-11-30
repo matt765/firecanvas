@@ -15,12 +15,7 @@ import { initLiveFrames } from "@/scripts/canvas/live-frames";
 import { initLiveUpdates } from "@/scripts/canvas/live-updates";
 import { initMenuResize, initMenus } from "@/scripts/canvas/menus";
 import { initNotes } from "@/scripts/canvas/notes";
-import {
-  initDragReorder,
-  initMoveButtons,
-  initOrder,
-  startOrder,
-} from "@/scripts/canvas/order";
+import { initDragReorder, initOrder, startOrder } from "@/scripts/canvas/order";
 import { initPageTabs } from "@/scripts/canvas/page-tabs";
 import { initPages } from "@/scripts/canvas/pages";
 import { initSingleView } from "@/scripts/canvas/single-view";
@@ -80,7 +75,6 @@ const initCanvas = () => {
   initLayoutControls();
   initCommonWidthDialog();
   initViewActions();
-  initMoveButtons();
   initDragReorder();
   initNotes();
   initLiveUpdates();

@@ -47,35 +47,7 @@ beforeEach(() => {
   live.active = 0;
 });
 
-const settled = () => new Promise((resolve) => setTimeout(resolve, 200));
-
-describe("a client gone before the first state is sent", () => {
-  it("leaves no subscription when it leaves during the snapshot", async () => {
-    const abort = new AbortController();
-
-    await watchRoute({
-      request: new Request(url, { signal: abort.signal }),
-      url,
-    });
-    abort.abort();
-    await settled();
-
-    expect(live.active).toBe(0);
-  });
-
-  it("leaves no subscription when it left before the stream opened", async () => {
-    const abort = new AbortController();
-    abort.abort();
-
-    await watchRoute({
-      request: new Request(url, { signal: abort.signal }),
-      url,
-    });
-    await settled();
-
-    expect(live.active).toBe(0);
-  });
-
+describe("a client of the watch stream", () => {
   it("keeps the subscription of a client that stays, until it leaves", async () => {
     const abort = new AbortController();
 

@@ -10,7 +10,6 @@ import {
   applyMeta,
   checkMetaReadable,
   ConflictError,
-  isMissing,
   isValidVariantFile,
   pageStaysInProject,
   projectDir,
@@ -37,6 +36,7 @@ import {
   retryInUse,
 } from "@/utils/project-writes";
 import { NO_SLUG_MESSAGE, slugify } from "@/utils/slugify";
+import { moveToTrash } from "@/utils/trash";
 
 export interface CreateProjectInput {
   slug: string;
@@ -70,12 +70,12 @@ export const saveFailed = (
   return serverError(label, error);
 };
 
-const refuseInUse = async (
-  action: () => Promise<void>,
+const refuseInUse = async <T>(
+  action: () => Promise<T>,
   message: string,
-): Promise<void> => {
+): Promise<T> => {
   try {
-    await action();
+    return await action();
   } catch (error) {
     if (!isInUse(error)) throw error;
     console.error(message, error);
@@ -144,34 +144,18 @@ export const createProject = async (
 };
 
 /**
- * The move comes first because Windows refuses it while anything in the folder
+ * One move into the trash, which Windows refuses while anything in the folder
  * is held, so a held project is refused whole instead of losing part of itself.
+ * The slug is free as soon as the move is done.
  */
 export const deleteProject = async (slug: string): Promise<boolean> => {
   const dir = projectDir(slug);
   if (!dir || !existsSync(dir)) return false;
-  const doomed = workFolder("deleted", slug);
-  try {
-    await refuseInUse(
-      () => retryInUse(() => rename(dir, doomed)),
-      inUseMessage("The project folder", "deleted"),
-    );
-  } catch (error) {
-    if (isMissing(error)) return false;
-    throw error;
-  }
-  try {
-    await refuseInUse(
-      () => removeFolder(doomed),
-      inUseMessage("The project folder", "fully deleted"),
-    );
-  } catch (error) {
-    await rename(doomed, dir).catch((restoreError: unknown) => {
-      console.error(`Could not move ${doomed} back to ${dir}:`, restoreError);
-    });
-    throw error;
-  }
-  return true;
+  const trashed = await refuseInUse(
+    () => moveToTrash(dir, slug),
+    inUseMessage("The project folder", "deleted"),
+  );
+  return trashed !== null;
 };
 
 /**
@@ -473,7 +457,7 @@ export const deleteVariant = async (
   const full = variantPath(slug, file, page);
   if (!full || !existsSync(full)) return false;
   await refuseInUse(
-    () => retryInUse(() => rm(full, { force: true })),
+    () => moveToTrash(full, `${slug}-${file.replace(/\.html$/i, "")}`),
     inUseMessage(`The variant "${file}"`, "deleted"),
   );
   await follow?.();

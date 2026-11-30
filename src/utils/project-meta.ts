@@ -87,8 +87,8 @@ export const isValidSlug = (slug: string): boolean => {
 
 /**
  * Resolves a slug to its directory, or null when it is malformed or would
- * escape the projects root. deleteProject removes recursively, so the
- * containment check stays even though the pattern already excludes separators.
+ * escape the projects root. deleteProject moves the whole folder to the
+ * trash, so the containment check stays even though the pattern already excludes separators.
  */
 export const projectDir = (slug: string): string | null => {
   if (!isValidSlug(slug)) return null;

@@ -13,6 +13,7 @@ export interface ProjectData {
   isMobile: boolean;
   refHeight: number;
   projectDir: string;
+  trashDir: string;
   initialView: { scale: number; x: number; y: number };
   vh: number;
   vw: number;
