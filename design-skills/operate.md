@@ -18,7 +18,6 @@ for standard tasks.
   System stacks are a legitimate choice.
 - Fixed rem scale, ratio 1.125-1.2. Fluid clamp headings belong on marketing pages, not in
   a sidebar.
-- `tabular-nums` everywhere numbers change in place or stack in a column.
 - Restrained colour is the floor. The accent marks the primary action, the current
   selection and state - never decoration. A second neutral layer separates sidebars and
   toolbars from the content surface.

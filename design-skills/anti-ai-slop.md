@@ -31,9 +31,8 @@ alone, you landed in one.
    each, gradient washes as decoration.
 5. **Indigo/violet.** `#6366f1`, `#8b5cf6`, `#7c3aed` - the single most reliable
    fingerprint, straight from the default framework palette.
-6. **Dark mode by default.** Dark is a brand decision. When the brief says nothing,
-   light is the professional baseline. When the brief asks for dark, this entry does not
-   apply: build dark at full strength.
+6. **Dark mode by default.** Dark is a brand decision; `color.md` says when light is the
+   baseline and how to build dark when the brief asks for it.
 
 ## Template chrome
 
@@ -44,7 +43,7 @@ technical page, a strip of slogans in a loud lane, a badge that says something t
 is a decision, not a tell.
 
 - A tracked-out ALL-CAPS eyebrow above every heading. One kicker can be voice; a kicker
-  over every section is scaffolding.
+  over every section is scaffolding, and the heading should carry its own weight.
 - Numbered section markers (`01 / 02 / 03`, `001 · Capabilities`) stamped on every section
   of content that is not a sequence and has no spec-sheet voice.
 - Meta strings joined with middle dots (`Design · Motion · Spatial`) as filler under
@@ -60,9 +59,12 @@ is a decision, not a tell.
 - Decorative status dots, and strips of words or badges added because the hero felt empty.
 - Locale/time/weather strips ("Lisbon, 14:02, working with founders") with nothing to say.
 - Version footers (`v1.4.2`, `Build 0048`) on a marketing page.
-- Emoji as feature icons (✨🚀🎯⚡🔥💡), and the sparkle icon as shorthand for "AI".
+- Emoji as feature icons (✨🚀🎯⚡🔥💡), emoji or Unicode glyphs standing in for an icon
+  system, and the sparkle icon as shorthand for "AI".
 - Avatars drawn as initials on a gradient, in testimonials.
-- Rows of round numbers: "10k+ users", "99.9% uptime", "4.9 rating".
+- Rows of round numbers: "10k+ users", "99.9% uptime", "4.9 rating", "10× faster". They
+  read as generated even when invented with care; write the specific number or cut the
+  line.
 - Aurora blobs: blurred radial or conic gradients floating behind centred hero text **as
   filler**. A deliberate colour field is a different thing - `color.md` has the five
   conditions that separate one from the other.
@@ -71,8 +73,7 @@ is a decision, not a tell.
 
 ## Structural tells
 
-- **Cards everywhere.** Default to no cards. If removing the border, shadow, background
-  and radius costs nothing in interaction or understanding, it was never a card.
+- **Cards everywhere.** Default to no cards; `layout.md`, "Grouping", has the test.
 - **The same section shape eight times.** Across eight sections use at least four
   different layout families.
 - **Hero with text left, image right**, then three feature cards, then testimonials, then

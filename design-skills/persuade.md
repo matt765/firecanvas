@@ -22,8 +22,8 @@ FAQ, CTA - is the skeleton, not a law. The sections a visitor expects can stay; 
 change is composition: which section leads, what gets cut, what is proven instead of
 claimed, and which single element carries the page.
 
-Across eight sections, use at least four different layout families. Two zig-zag image/text
-sections in a row is already one too many.
+Vary the layout families (`anti-ai-slop.md`): two zig-zag image/text sections in a row is
+already one too many.
 
 **What the first screen owes the visitor.** People spend around 57% of their time above
 the fold and about 74% in the first two screens (NN/g eye-tracking), so the offer, the
@@ -48,12 +48,12 @@ proof and the action all belong there:
 - Logo walls go under the hero. On a live page, never include a company that is not a
   customer.
 
-**In a mockup**, proof has to look finished, so believable invented content is expected:
-testimonials with a first and last name, a role and a company; a logo row of invented
-wordmarks, each set in its own face and weight like a real logo, instead of boxes
-labelled "Customer logo"; specific unround figures (1,284 teams, 38 minutes saved a week).
-Avoid round platitudes - "10k+ users", "99.9% uptime", "trusted by thousands". Never use
-real company names or logos as fake customers. Numbers the brief supplies always win.
+**In a mockup**, proof has to look finished and follows the content discipline in
+`identity.md`. On top of it: testimonials carry a first and last name; each invented
+wordmark in the logo row is set in its own face and weight, like a real logo; figures read
+like 1,284 teams or 38 minutes saved a week, and "trusted by thousands" is a round
+platitude too. Never use real company names or logos as fake customers. Numbers the brief
+supplies always win.
 
 - Trust sits where money is asked for: costs stated before the final step, the return or
   cancellation policy linked next to the button, payment marks in the payment block.

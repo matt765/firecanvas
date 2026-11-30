@@ -9,8 +9,7 @@ reading worth staying in.
 
 - Measure 60-70 characters. Sustained reading wants a tighter column than UI text.
 - Body 16-18px, line height 1.6-1.7 for serif, 1.5-1.6 for sans.
-- `text-align: start`, ragged edge. Never justified on the web.
-- Space between paragraphs **or** a first-line indent, never both.
+- `text-align: start`, ragged edge.
 - Nothing decorative inside the column: badges, chips and UI chrome belong outside the
   measure. Functional inline elements - a copy button on a code block, an anchor link on a
   heading - are fine.

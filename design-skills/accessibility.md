@@ -7,15 +7,7 @@ floor, and meeting it costs almost nothing while you are designing anyway.
 
 ## Contrast
 
-| Content                                   | Minimum |
-| ----------------------------------------- | ------- |
-| Body text, placeholders                   | 4.5:1   |
-| Large text - 24px, or 18.5px bold         | 3:1     |
-| Controls, icons, focus rings, chart marks | 3:1     |
-
-Exactly 4.5:1 passes; 4.49:1 does not. "Large" means 18pt, which is 24px - 18px regular
-text still needs 4.5:1. Never use colour as the only signal: pair it with text, an icon or
-a position.
+The thresholds, and the rules that go with them, are in `color.md`, "Contrast".
 
 ## Focus and keyboard
 
@@ -38,9 +30,7 @@ a position.
 
 ## Touch targets
 
-24×24px is the AA floor (SC 2.5.8); 44×44px is the AAA bar and the platform norm on
-mobile. Below 24px, the exception you are relying on is spacing: a 24px exclusion circle
-around the target must not touch its neighbours.
+Sizes, levels and the spacing exception are in `layout.md`, "Touch and hit areas".
 
 ## Motion, transparency, contrast preferences
 

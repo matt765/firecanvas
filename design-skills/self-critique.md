@@ -30,9 +30,8 @@ primary, the secondary and the groups should still be readable.
   elements visibly step back in size, weight or colour.
 
 **3. Execution.** Spacing from a scale, not arbitrary. Optical adjustments where the eye
-disagrees with the maths. Contrast passing 4.5:1 for body and 3:1 for large text and
-controls. Type on a modular scale - 1.2 or 1.25 for Operate and Read, 1.333 or 1.5 for
-Persuade and Experience - with tracking tuned and no overflow at any width.
+disagrees with the maths. Contrast passing the table in `color.md`. Type on the modular
+scale `typography.md` sets for the mode, with tracking tuned and no overflow at any width.
 
 **4. Specificity.** Is every word, number and image specific to this brief? Feature One /
 Feature Two, round clichés ("10k+ users", "99.9% uptime"), and copy that would fit any

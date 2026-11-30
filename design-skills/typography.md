@@ -32,7 +32,8 @@ Cyrillic range falls back mid-sentence and the page shows two typefaces in one w
 
 Multiplicative scale, capped at 6-8 sizes. The ratio depends on the mode:
 
-- **Operate and Read:** 1.2 or 1.25. Familiar, calm, dense enough to work in.
+- **Operate:** 1.125-1.2. Familiar, calm, dense enough to work in.
+- **Read:** 1.2 or 1.25.
 - **Persuade and Experience:** 1.333 or 1.5. A flat scale on a landing page reads as
   uncommitted; the jump from display to body should be 3× or more.
 
@@ -45,6 +46,10 @@ Multiplicative scale, capped at 6-8 sizes. The ratio depends on the mode:
 | Body    | 16-18px       | 17-20px                          |
 | Small   | 13-14px       | 14-15px                          |
 | Caption | 11-12px       | 12-13px                          |
+
+On Operate and Read, display tops out at 6rem (96px). 48-72px is the default; an
+editorial display headline on a Read surface - an article, a long-form guide - runs
+56-96px (`read.md`).
 
 On fluid display sizes keep the maximum no more than about 2.5× the minimum, so the
 headline still fits at 360px.
@@ -81,7 +86,7 @@ Tracking is the most-skipped rule in generated design:
 
 - `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
 - `font-variant-numeric: tabular-nums` in tables, counters, prices and anything that
-  changes in place.
+  changes in place or stacks in a column.
 - Real quotation marks and apostrophes, not the typewriter ones.
 - Paragraph rhythm: space between paragraphs **or** first-line indent, never both.
 - Never `text-align: justify` on the web - it opens rivers with no hyphenation to fix them.

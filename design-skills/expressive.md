@@ -12,10 +12,6 @@ Everything below has to be visible at rest. Variants are static: no entrance mot
 scroll effects, no script-driven reveals. Ambition lives in type, colour, space,
 composition, imagery and finished detail.
 
-**How to read the refuse lists.** The bans elsewhere in this folder target default
-reflexes, not tools. Each item means: not on autopilot, not in every section, not instead
-of a decision. When the chosen lane uses it on purpose and it is well made, it is allowed.
-
 ## Name the lane, with a real reference
 
 Before the first line of CSS, name the aesthetic lane and one concrete reference for it:
@@ -59,8 +55,6 @@ commercial catalogue, use it as the brief and load the closest freely licensed f
   a sturdy body. A page where every heading is 600 has no voice.
 - Unexpected cuts are welcome: a condensed display, a mono used as voice in a technical
   lane, a mixed-case headline, an italic set large.
-- Scale ratio 1.333-1.5 on these surfaces, per `typography.md`. Fluid `clamp()` on
-  display, with the maximum no more than about 2.5× the minimum.
 
 ## Colour commits at page scale
 
@@ -71,10 +65,7 @@ edges. A calm brand and a restless brand never share palette mechanics.
 
 ## Space is the luxury
 
-Marketing pages breathe. At 1440px, sections sit 128-200px apart, the hero gets the most
-air on the page, and one element per fold is allowed to own the space around it.
-Dense is a choice for dashboards and catalogues, not the default for a landing page. When
-in doubt, double the spacing between sections and keep groups tight inside them.
+Marketing pages breathe; `layout.md` gives the Persuade and Experience spacing.
 
 ## Composition
 

@@ -58,8 +58,6 @@ lists page concepts to draw the spread from.
   of "Customer logo" boxes; product screens filled with a balance, a feed, a schedule, a
   run log. Numbers are specific and unround (`$2,481.07`, `412 runs this week`,
   `38 teams`), never `$1,000` or `100%`. Charts follow `dataviz.md`.
-- **No round clichés.** "10k+ users", "99.9% uptime", "10× faster" read as generated even
-  when invented with care; write the specific number or cut the line.
 - **Placeholders are the last resort.** A grey block or an em dash only where nothing
   credible can stand in - never as the default, never where the product should be.
 - **Real pages stay honest.** No fake countdowns, fake scarcity or fake urgency in the
@@ -70,9 +68,7 @@ lists page concepts to draw the spread from.
 ## Scales that are not negotiable
 
 - Body text on the web: 16px minimum. Below that, iOS Safari zooms the page on input focus.
-- Prose measure: 45-75 characters.
-- Touch targets: 44×44px on iOS, 48×48dp on Android; 24×24px is the absolute web floor
-  (WCAG 2.2 SC 2.5.8).
+- Prose measure (`typography.md`) and touch targets (`layout.md`).
 - Presentation slides: body 24px minimum, headlines 36px and up.
 
 ## Restraint

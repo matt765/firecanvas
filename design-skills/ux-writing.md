@@ -80,14 +80,8 @@ mission-critical, value proposition, empower, streamline, unlock, drive growth.
 further", "Say goodbye to…", "Introducing the future of…", "Supercharge your…",
 "Elevate your…", "Take your X to the next level", "Harness the power of…".
 
-Also: no em dashes in interface copy - a hyphen or a rewritten sentence always works.
-
 ## Consistency and honesty
 
 Pick one term and keep it: Delete (not Remove/Trash), Settings (not Preferences/Options),
 Sign in (not Log in/Enter). Say it once - if the heading explains it, the intro paragraph
 is redundant.
-
-A mockup is filled with credible invented content (`identity.md`), but it is written the
-way true content would be: specific, unround, in the product's own vocabulary. A round
-cliché ("10× faster", "99.9% uptime") reads as generated even in a mockup.

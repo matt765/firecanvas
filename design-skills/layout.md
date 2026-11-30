@@ -17,8 +17,10 @@ How generous depends on the mode:
 
 - **Persuade and Experience:** at 1440px, sections sit 128-200px apart, and the space
   between sections is at least 1.5× the largest gap inside any of them. The hero gets the
-  most air on the page. A cramped landing page reads as cheap faster than any colour
-  choice; when in doubt, double the space between sections.
+  most air on the page, and one element per fold is allowed to own the space around it.
+  Dense is a choice for dashboards and catalogues, not the default for a landing page. A
+  cramped landing page reads as cheap faster than any colour choice; when in doubt, double
+  the space between sections and keep groups tight inside them.
 - **Operate:** density is a feature; 16-48px between groups is usually right.
 - **Read:** the column sets the rhythm; generous above headings, tight within paragraphs.
 
@@ -27,7 +29,7 @@ How generous depends on the mode:
 Proximity groups things before any container does. Reach for a border, a surface or a card
 only when proximity genuinely cannot carry it - an interactive container, a comparison
 grid, a bounded region. If removing the border, background, shadow and radius costs
-nothing, it was never a card. Never nest cards.
+nothing in interaction or understanding, it was never a card. Never nest cards.
 
 ## Structure
 
@@ -70,9 +72,11 @@ shadow, not both.
 
 ## Touch and hit areas
 
-44×44px targets on touch (24×24px is the absolute floor), even when the visible mark is
-smaller - expand with padding or a pseudo-element. Space adjacent targets so a thumb
-cannot hit two.
+44×44px targets on touch and on iOS, 48×48dp on Android; 24×24px is the absolute web
+floor (WCAG 2.2 SC 2.5.8, level AA), and 44×44px is also the AAA bar. The size holds even
+when the visible mark is smaller - expand with padding or a pseudo-element. Space adjacent
+targets so a thumb cannot hit two. Below 24px, the exception you are relying on is
+spacing: a 24px exclusion circle around the target must not touch its neighbours.
 
 ## Check
 

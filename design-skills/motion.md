@@ -51,7 +51,6 @@ corner nearest its trigger, a modal from centre.
 
 ## Rules that prevent jank
 
-- Never `transition: all`. Name the properties.
 - Animate `transform` and `opacity`, plus bounded `filter`, `backdrop-filter`, `clip-path`
   or `box-shadow` when the effect is the point. Avoid animating `width`, `height`, `top`,
   `left` or margins; expand a section with `grid-template-rows: 0fr → 1fr`.

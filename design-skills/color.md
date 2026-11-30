@@ -18,9 +18,9 @@ sprinkled over neutral.
 
 Light or dark is never a category default. Write one sentence about the physical scene -
 who uses this, where, under what light - and let it force the answer. When the brief says
-nothing, light is the baseline; dark-by-default is an AI fingerprint. When the brief asks
-for dark, that warning does not apply: build dark with full commitment - composed
-surfaces, a real accent, colour fields - not a cautious charcoal.
+nothing, light is the professional baseline; dark-by-default is an AI fingerprint. When
+the brief asks for dark, that warning does not apply: build dark with full commitment -
+composed surfaces, a real accent, colour fields - not a cautious charcoal.
 
 ## Build roles, not a bag of colours
 
@@ -53,22 +53,25 @@ is right in plenty of worlds. Never `#000` or `#fff` for large fields: `#0f0f0f`
 
 ## Contrast
 
-| Pair                                 | Minimum |
-| ------------------------------------ | ------- |
-| Body and placeholder text            | 4.5:1   |
-| Large text (24px, or 18.5px bold)    | 3:1     |
-| Controls, icons, focus rings, graphs | 3:1     |
+| Pair                                                 | Minimum |
+| ---------------------------------------------------- | ------- |
+| Body and placeholder text                            | 4.5:1   |
+| Large text (24px, or 18.5px bold)                    | 3:1     |
+| Controls, icons, focus rings, graphs and chart marks | 3:1     |
+
+Exactly 4.5:1 passes; 4.49:1 does not. "Large" means 18pt, which is 24px - 18px regular
+text still needs 4.5:1.
 
 Grey text on a coloured background fails more often than any other pair: derive secondary
 text from the surface hue instead. Check the states too - hover, disabled, text over
-images, and both themes. Never let colour be the only carrier of meaning.
+images, and both themes. Never let colour be the only carrier of meaning: pair it with
+text, an icon or a position.
 
 ## Dark themes are composed, not inverted
 
 Depth in dark mode comes from surface lightness, not shadow: build three steps (roughly
-12%, 16%, 20% lightness) on one hue. Desaturate accents slightly, drop body weight one
-step, and add a hairline `rgba(255,255,255,0.08)` border where a shadow would have gone in
-light mode.
+12%, 16%, 20% lightness) on one hue. Desaturate accents slightly, and add a hairline
+`rgba(255,255,255,0.08)` border where a shadow would have gone in light mode.
 
 ## Gradients
 
@@ -93,8 +96,12 @@ generated-design tell. The difference is decidable.
 - it is the two-stop purple→blue, indigo→violet or blue→cyan wash, whatever it sits on;
 - it is blurred blobs floating behind a centred hero to fill space;
 - it repeats on every card, badge and section, so it distinguishes nothing;
-- it is applied to text (`background-clip: text`);
+- it is applied to text (`background-clip: text`) - emphasis comes from weight, size, or
+  the colour of the whole element;
 - it exists because the section felt empty - that is a composition problem.
+
+A photograph masked into very large type with `background-clip: text` on an image-led lane
+is not gradient text. It is allowed, with a solid fallback colour that keeps the contrast.
 
 Static by default. If it moves at all, it moves slowly and respects
 `prefers-reduced-motion`.

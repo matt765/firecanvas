@@ -61,8 +61,8 @@ Treat icons as typography: functional, consistent, sized to the text they sit be
   mass, not equal measurements.
 - Meaningful icons need 3:1 contrast; icon-only buttons need an `aria-label` and a 44px hit
   area even when the glyph is 20px. Decorative icons get `aria-hidden="true"`.
-- No emoji as icons. No sparkles as shorthand for AI. No cliché metaphors - rocket for
-  launch, lightbulb for idea, shield for security - where a specific object exists.
+- No cliché metaphors - rocket for launch, lightbulb for idea, shield for security -
+  where a specific object exists.
 
 ## Illustration and generated graphics
 

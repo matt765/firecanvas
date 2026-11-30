@@ -28,9 +28,9 @@ Hover without focus is the classic miss. Keyboard users never see hover.
 }
 ```
 
-Never `outline: none` without a replacement. Ring contrast at least 3:1 against both the
-element and its surroundings, 2px thick, offset rather than inside. Use `:focus-within` to
-highlight a compound control - a search field with an icon - when any child has focus.
+Ring contrast at least 3:1 against both the element and its surroundings, 2px thick,
+offset rather than inside. Use `:focus-within` to highlight a compound control - a search
+field with an icon - when any child has focus.
 Windows high-contrast mode strips `box-shadow`, so a focus ring built only from shadow
 disappears: keep an `outline` in the stack.
 
