@@ -22,7 +22,6 @@ import Button from "@/components/common/Button.astro";
     role="menuitem"
     id="variant-menu-full"
     data-variant-action="full"
-    hidden
   >
     Open full size
   </Button>
@@ -40,6 +39,15 @@ import Button from "@/components/common/Button.astro";
   </Button>
   <Button type="button" role="menuitem" data-variant-action="path">
     Copy path
+  </Button>
+  <Button
+    type="button"
+    role="menuitem"
+    id="variant-menu-prompt"
+    data-variant-action="note-prompt"
+    hidden
+  >
+    Copy prompt for notes
   </Button>
   <Button type="button" role="menuitem" data-variant-action="share">
     Export

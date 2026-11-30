@@ -24,8 +24,9 @@ import {
   apiFetchOnce,
   LONG_API_TIMEOUT_MS,
 } from "@/scripts/common/api";
+import { trashToast } from "@/scripts/common/trash-path";
 
-const { slug, page, pageDir: diskDir } = readProjectData();
+const { slug, page, pageDir: diskDir, trashDir } = readProjectData();
 
 /**
  * The canvas keeps itself in step over the folder watcher, so an action
@@ -162,7 +163,17 @@ export const deleteVariant = (file: string, isLast: () => boolean) => {
   if (!window.fcDialog) return;
   window.fcDialog.open({
     title: "Delete variant",
-    text: 'Delete "' + file + '" from disk? This cannot be undone.',
+    text:
+      'Are you sure you want to delete "' +
+      file +
+      '"? This action will move the variant to the trash folder. To restore it, move it back from there.',
+    paths: [
+      {
+        label: "Current location",
+        value: diskDir + (diskDir.indexOf("\\") === -1 ? "/" : "\\") + file,
+      },
+      { label: "Destination", value: trashDir },
+    ],
     confirmLabel: "Delete",
     danger: true,
     onConfirm: async () => {
@@ -172,11 +183,10 @@ export const deleteVariant = (file: string, isLast: () => boolean) => {
       const failure = await sendVariant(file, { method: "DELETE" }, () => {
         moveRemembered(file);
         if (!last) {
-          toast('Deleted "' + file + '"');
+          toast(trashToast(file));
           return;
         }
-        if (window.fcToast)
-          window.fcToast.afterReload('Deleted "' + file + '"');
+        if (window.fcToast) window.fcToast.afterReload(trashToast(file));
         location.reload();
       });
       if (failure) canvasShared.leaving = false;
@@ -311,6 +321,9 @@ export const initVariantActions = () => {
           });
         return;
       }
+
+      /** Copied in note-prompt-menu.ts, which closes the menu itself. */
+      if (action === "note-prompt") return;
 
       closeVariantMenu();
 

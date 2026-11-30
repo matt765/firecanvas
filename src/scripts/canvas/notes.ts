@@ -21,6 +21,10 @@ import {
   openNoteEditor,
 } from "@/scripts/canvas/note-editor";
 import { initNotePopover, setNoteEditing } from "@/scripts/canvas/note-popover";
+import {
+  initNotePrompt,
+  syncNoteHints,
+} from "@/scripts/canvas/note-prompt-menu";
 import { scopeLike } from "@/scripts/canvas/order";
 import { readProjectData } from "@/scripts/canvas/project-data";
 import { onScrollbar, scale } from "@/scripts/canvas/transform";
@@ -156,6 +160,7 @@ export const renderNotes = () => {
       layer.appendChild(pin);
     });
   });
+  syncNoteHints(notes);
 
   if (notePopover && notePopover.matches(":popover-open")) {
     const note = findNote(noteOpenId);
@@ -270,6 +275,7 @@ export const initNotes = () => {
 
   initNoteEditor();
   initNotePopover();
+  initNotePrompt(() => notes);
 
   /** A pin is a control: pressing it must not start a pan or a new note. */
   stage.addEventListener("pointerdown", (event) => {
