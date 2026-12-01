@@ -43,6 +43,9 @@ const shownWidth = (variant: VariantInfo) =>
     style={`--single-variant-width: ${shownWidth(active)}px`}
   >
     <iframe title={active.file} sandbox="allow-scripts" tabindex="-1" />
+    <div class="single-note-layer">
+      <div class="single-note-pins"></div>
+    </div>
   </div>
 </div>
 
@@ -197,5 +200,65 @@ const shownWidth = (variant: VariantInfo) =>
     position: absolute;
     inset-block: 0;
     inset-inline: 0;
+  }
+  /**
+   * Laid over the frame exactly, like the frame centred while narrower than
+   * the stage. The pins inside are moved by the page's own scroll
+   * (single-notes.ts) and clipped to what the frame shows.
+   */
+  .single-note-layer {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: var(--single-variant-width, 100%);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .single-note-pins {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 0;
+  }
+  /** The canvas pin at its on-screen size, built by the script without a scope. */
+  .single-note-pins :global(.note-pin) {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: 2px solid var(--bg-elev);
+    border-radius: 50%;
+    box-shadow: 0 0.25rem 0.75rem var(--shadow-canvas);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: auto;
+    translate: -50% -50%;
+  }
+  @media (hover: hover) {
+    .single-note-pins :global(.note-pin:hover) {
+      background: var(--accent-hover);
+      border-color: var(--bg-elev);
+    }
+  }
+  .single-note-pins :global(.note-pin[data-done]) {
+    background: var(--ok);
+    opacity: 0.55;
+  }
+  .single-note-pins :global(.note-pin[data-pending]) {
+    background: var(--accent-strong);
+  }
+  .single-note-pins :global(.note-pin[hidden]) {
+    display: none;
+  }
+  .single-note-pins :global(.note-pin svg) {
+    display: block;
   }
 </style>

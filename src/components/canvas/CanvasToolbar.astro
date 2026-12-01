@@ -56,7 +56,7 @@ const {
     </span>
   </div>
   <div class="toolbar-right">
-    {isCanvas && variants.length > 0 && (
+    {variants.length > 0 && (
       <>
         <Tooltip text="Add note" placement="bottom" offset="-1rem">
           <Button
@@ -194,6 +194,15 @@ const {
     </Button>
     <Button type="button" role="menuitem" data-single-action="path">
       Copy path
+    </Button>
+    <Button
+      type="button"
+      role="menuitem"
+      id="single-menu-prompt"
+      data-single-action="note-prompt"
+      hidden
+    >
+      Copy prompt for notes
     </Button>
     <Button type="button" role="menuitem" data-single-action="export">
       Export

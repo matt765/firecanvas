@@ -11,7 +11,7 @@ import {
 import { ConflictError, projectDir } from "@/utils/project-meta";
 import { isValidVariantFile, variantDir } from "@/utils/projects";
 
-const MAX_NOTE_TEXT = 5000;
+const MAX_NOTE_TEXT = 500;
 const MAX_ANCHOR_TEXT = 120;
 const MAX_SELECTOR = 1000;
 

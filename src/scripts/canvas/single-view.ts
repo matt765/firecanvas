@@ -15,6 +15,11 @@ import {
   unsaved,
 } from "@/scripts/canvas/order";
 import { canvasShared, readProjectData } from "@/scripts/canvas/project-data";
+import {
+  followNotesEvent,
+  initSingleNotes,
+  refreshSingleNotes,
+} from "@/scripts/canvas/single-notes";
 import { initTabDrag } from "@/scripts/canvas/single-tab-drag";
 import {
   initFrameHeight,
@@ -551,6 +556,7 @@ export const initSingleView = () => {
     );
     source.addEventListener("open", () => {
       retryLoad?.();
+      if (liveLost) refreshSingleNotes();
       liveLost = false;
       hideConnectionLost();
     });
@@ -578,6 +584,7 @@ export const initSingleView = () => {
       if (followLayoutChange(payload) || followPagesChange(payload)) return;
       if (payload && payload.variants) syncTabs(payload.variants);
     });
+    source.addEventListener("notes", followNotesEvent);
   };
 
   if (!document.hidden) connectLive();
@@ -587,7 +594,14 @@ export const initSingleView = () => {
   });
   /** A hidden tab holds no stream; the first update on return catches it up. */
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) disconnectLive();
-    else connectLive();
+    if (document.hidden) {
+      disconnectLive();
+      return;
+    }
+    if (source) return;
+    connectLive();
+    refreshSingleNotes();
   });
+
+  initSingleNotes();
 };

@@ -19,7 +19,7 @@ const promptItem = document.getElementById(
   "variant-menu-prompt",
 ) as HTMLButtonElement | null;
 
-const pageName = () => {
+export const pageName = () => {
   if (!page) return "";
   const pages = canvasShared.pages || loadedPages;
   const found = pages.list.find((entry) => entry.dir === page);

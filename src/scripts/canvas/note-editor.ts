@@ -71,34 +71,59 @@ export const navigateWhenIdle = (go: () => void) => {
   go();
 };
 
-/** A second click elsewhere moves the note being written, text and all. */
-export const openNoteEditor = (press: NotePress) => {
-  const layer = noteLayer(press.host);
-  if (!layer || !noteEditor) return;
+/**
+ * Opens the editor on a pin already placed by the caller. A second click
+ * elsewhere moves the note being written, text and all. Shared with the
+ * single view, which lays its pins out on its own.
+ */
+export const startNoteDraft = (
+  layer: Element,
+  pin: HTMLElement,
+  draft: {
+    file: string;
+    x: number;
+    y: number;
+    width: number;
+    frame: HTMLIFrameElement;
+  },
+) => {
+  if (!noteEditor) return;
   closeVariantMenu();
   if (notePopover && notePopover.matches(":popover-open"))
     notePopover.hidePopover();
   if (noteDraft) noteDraft.pin.remove();
 
-  const width = variantWidth(press.host) || press.frame.offsetWidth;
-  const pin = makePin();
   pin.dataset.pending = "";
   pin.setAttribute("aria-label", "New note");
-  placePin(pin, press.x, press.y, width);
   layer.appendChild(pin);
 
   noteDraft = {
-    file: press.host.dataset.file as string,
-    x: Math.round(press.x),
-    y: Math.round(press.y),
-    width: width,
+    file: draft.file,
+    x: Math.round(draft.x),
+    y: Math.round(draft.y),
+    width: draft.width,
     pin: pin,
-    anchor: requestAnchor(press.frame, press.x, press.y),
+    anchor: requestAnchor(draft.frame, draft.x, draft.y),
   };
   if (noteError) noteError.hidden = true;
   if (!noteEditor.matches(":popover-open")) noteEditor.showPopover();
   placeMenu(noteEditor, pin);
   if (noteText) noteText.focus();
+};
+
+export const openNoteEditor = (press: NotePress) => {
+  const layer = noteLayer(press.host);
+  if (!layer || !noteEditor) return;
+  const width = variantWidth(press.host) || press.frame.offsetWidth;
+  const pin = makePin();
+  placePin(pin, press.x, press.y, width);
+  startNoteDraft(layer, pin, {
+    file: press.host.dataset.file as string,
+    x: press.x,
+    y: press.y,
+    width: width,
+    frame: press.frame,
+  });
 };
 
 const saveNote = async () => {

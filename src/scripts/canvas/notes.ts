@@ -130,12 +130,23 @@ export const fillNotePopover = (note: Note) => {
   if (noteDone && !noteDone.disabled) noteDone.checked = note.done === true;
 };
 
+/** The single view draws its own pins; the canvas never sets this. */
+let viewRenderer: (() => void) | null = null;
+
+export const setNoteRenderer = (render: () => void) => {
+  viewRenderer = render;
+};
+
 /**
  * Drawn again from scratch on every change. Tiles cloned for new
  * variants carry the pins of the tile they were cloned from, so every
  * layer is emptied, except for the pin of a note still being written.
  */
 export const renderNotes = () => {
+  if (viewRenderer) {
+    viewRenderer();
+    return;
+  }
   stage.querySelectorAll<HTMLElement>(".variant").forEach((host) => {
     const layer = noteLayer(host);
     if (!layer) return;

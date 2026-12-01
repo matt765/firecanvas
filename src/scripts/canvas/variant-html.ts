@@ -8,6 +8,21 @@ import {
 const projectView = readProjectData();
 
 /**
+ * The single view's frame scrolls its own page and takes the pointer, so the
+ * page itself reports its scroll and, while notes are being placed, turns a
+ * click into a point instead of letting the variant act on it.
+ */
+const NOTE_MODE =
+  'var nm=null;addEventListener("message",function(e){var m=e.data;if(!m||m.__fc!==11)return;' +
+  'if(m.on&&!nm){nm=document.createElement("style");nm.textContent="*{cursor:crosshair!important}";' +
+  "(document.head||document.documentElement).appendChild(nm)}else if(!m.on&&nm){nm.remove();nm=null}});" +
+  'function nb(e){if(!nm)return;e.preventDefault();e.stopPropagation();if(e.type!=="click")return;' +
+  'try{parent.postMessage({__fc:12,x:e.clientX+(window.pageXOffset||0),y:e.clientY+(window.pageYOffset||0)},"*")}catch(x){console.error(x)}}' +
+  'addEventListener("pointerdown",nb,true);addEventListener("mousedown",nb,true);addEventListener("click",nb,true);' +
+  'addEventListener("scroll",function(){try{parent.postMessage({__fc:13,x:window.pageXOffset||0,y:window.pageYOffset||0},"*")}catch(x){console.error(x)}},{passive:true});' +
+  'addEventListener("keydown",function(e){if(!nm||e.key!=="Escape")return;try{parent.postMessage({__fc:14},"*")}catch(x){console.error(x)}});';
+
+/**
  * A sandboxed frame has no same-origin access, so the document reports its
  * own height instead of being measured from the outside.
  *
@@ -42,6 +57,7 @@ const reporter = (rootHeight: number) =>
   "o.observe(document.documentElement);if(document.body)o.observe(document.body);" +
   "if(f&&document.body)for(var c=document.body.firstElementChild;c;c=c.nextElementSibling)o.observe(c);}" +
   'addEventListener("load",r);setTimeout(r,80);r();' +
+  NOTE_MODE +
   LINK_GUARD +
   'addEventListener("message",function(e){var m=e.data;if(!m||m.__fc!==2)return;var a=null;' +
   "try{var el=document.elementFromPoint(m.x-(window.pageXOffset||0),m.y-(window.pageYOffset||0));" +
