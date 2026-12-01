@@ -204,8 +204,9 @@ label, work in the tag while the menus name the device.
 ## Layout modes
 
 **Canvas (zoom + drag)** - all variants on one infinite plane. The mouse wheel
-zooms the canvas, drag pans. `Ctrl` + wheel and `Ctrl` + `+` / `−`
-/ `0` are left to the browser, so they zoom the whole page as usual. FireCanvas
+zooms the canvas, drag pans. A sideways two-finger swipe on a trackpad, or
+`Shift` + wheel in Chrome, pans the canvas sideways. `Ctrl` + wheel and `Ctrl` +
+`+` / `−` / `0` are left to the browser, so they zoom the whole page as usual. FireCanvas
 runs on your own computer, and a separate phone or tablet cannot reach it. On a
 touch screen one finger pans, two fingers pinch to zoom.
 
@@ -233,6 +234,14 @@ variant's buttons work here. While the focus is outside the variant, `↑` / `�
 show the previous variant and `↓` / `→` the next one. The variant shown stays in
 the address as `?variant=<file>`, so a link with it opens the single view on
 that variant.
+
+Notes work in the single view too, and they are the same notes as on the
+canvas. Turn on **Add note** in the toolbar and click a spot in the variant:
+while it is on, a click places a note instead of pressing the variant's buttons
+or links. The notes scroll with the variant, `Esc` or the button turns the mode
+off, and showing another variant turns it off too, dropping a note not saved
+yet. **Copy prompt for notes** is in the variant options menu (`⋯`) of the
+toolbar while the variant shown has an open note.
 
 On the canvas, **Open full size** in a variant's options menu (`⋯`) shows it at
 its real width over the canvas, and its buttons work there too. `Esc` closes it
@@ -648,7 +657,7 @@ it. This is what the code does about that:
   are checked before they are added.
 - **Size limits.** A request body can be at most 50 MB in the built app
   (`npm start`, `npm run preview`); `npm run dev` has no such limit. A note can
-  be at most 5,000 characters.
+  be at most 500 characters.
 - **Saved data.** The app's JSON files are written to a temporary file and then
   renamed, so a failed write does not leave half a file.
 - **The browser used for pictures.** Thumbnails and PNG exports run an installed

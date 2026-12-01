@@ -81,6 +81,13 @@ export const apply = () => {
   stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
   if (scale !== appliedScale) {
     appliedScale = scale;
+    /**
+     * The note pins follow every step: they are few, and restyling only
+     * their layers spares the rest of the canvas the wait in markZooming.
+     */
+    stage.querySelectorAll<HTMLElement>(".note-layer").forEach((layer) => {
+      layer.style.setProperty("--note-scale", String(scale));
+    });
     markZooming();
   } else if (!stage.hasAttribute("data-zooming")) {
     syncScaleVar();
@@ -217,8 +224,18 @@ export const initTransform = () => {
         crop.scrollTop += wheelPixels(e) / scale;
         return;
       }
-      /** A sideways swipe is not a zoom, not even with a little drift in it. */
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      /**
+       * A sideways swipe pans instead of zooming, drift and all. A mouse
+       * without a tilt wheel never sends one, so the wheel zooms as before.
+       */
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) {
+        const unit =
+          e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? wrap.clientWidth : 1;
+        tx -= e.deltaX * unit;
+        ty -= e.deltaY * unit;
+        apply();
+        return;
+      }
       const rect = wrap.getBoundingClientRect();
       const ox = e.clientX - rect.left;
       const oy = e.clientY - rect.top;
