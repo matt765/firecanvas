@@ -57,7 +57,6 @@ export {
   recordHeights,
   setVariantWidth,
 } from "@/utils/project-widths";
-export { writeJson } from "@/utils/project-writes";
 
 /** Re-exported so server callers keep one import for everything variant-shaped. */
 export { resolveViewportUnits } from "@/utils/viewport-units";

@@ -74,10 +74,12 @@ export const initFrameHeight = (stage: HTMLElement) => {
   window.addEventListener("message", (event) => {
     const data = event.data;
     if (!data || data.__fc !== 1 || typeof data.h !== "number") return;
-    const frame = stage.querySelector("iframe");
-    if (frame && frame.contentWindow === event.source) {
-      frame.dataset.contentHeight = String(data.h);
-    }
+    /** A redrawn variant loads behind the frame it replaces, so both are searched. */
+    stage.querySelectorAll("iframe").forEach((frame) => {
+      if (frame.contentWindow === event.source) {
+        frame.dataset.contentHeight = String(data.h);
+      }
+    });
   });
 };
 

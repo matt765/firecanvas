@@ -124,7 +124,7 @@ export const getProjectsWithCounts = async (): Promise<IndexEntry[]> => {
         : null,
       firstVariantWidth: width,
       firstVariantHeight: height,
-      coverStamp: await coverStamp(entry.name, mtime, cover?.page ?? ""),
+      coverStamp: await coverStamp(entry.name, mtime),
       firstVariantMtime: mtime,
     });
   }

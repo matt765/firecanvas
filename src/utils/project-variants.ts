@@ -211,7 +211,6 @@ const arrangedAt = async (slug: string): Promise<number> => {
 export const coverStamp = async (
   slug: string,
   coverMtime: number,
-  _page = "",
 ): Promise<number> => {
   const root = projectDir(slug);
   if (!root) return coverMtime;
