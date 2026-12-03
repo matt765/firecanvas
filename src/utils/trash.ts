@@ -15,7 +15,7 @@ const NUMBER_LIMIT = 999;
 const pad = (value: number): string => String(value).padStart(2, "0");
 
 /** The server's local time as `YYYY-MM-DD-HHmmss`, so the folders sort by when they were deleted. */
-export const trashStamp = (date: Date): string =>
+const trashStamp = (date: Date): string =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-` +
   `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
 

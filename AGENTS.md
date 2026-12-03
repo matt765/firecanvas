@@ -130,7 +130,8 @@ contract and say so in one line.
   names, and the original stays untouched. A new file never overwrites another
   variant: when its name is taken, give the new file another name.
 - `_project.json` in the project folder is the project's data, not a variant.
-  It is the only file the app keeps there; page folders hold variants only.
+  It is the only file the app keeps there, apart from the `DESIGN.md` it copies
+  in when a style is picked from the catalog; page folders hold variants only.
 
 **Leave the folders and the app's file to the app.** Don't copy, move, rename
 or delete project folders or page folders, and don't edit `_project.json`
@@ -291,7 +292,8 @@ entry in `_project.json`. File names only have to be unique within one page.
 
 ## Notes on variants
 
-The user can pin notes to any spot of a variant on the canvas. They are kept in
+The user can pin notes to any spot of a variant, on the canvas and in the
+single view. They are kept in
 `_project.json`, in the `"notes"` list of the page the variant is on - under
 `"variants"` at the top for the root page, under its entry in `"pages"` for any
 other. No list means no notes.

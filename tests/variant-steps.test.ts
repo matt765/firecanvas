@@ -127,11 +127,11 @@ describe("stepKeysBlocked", () => {
     );
   });
 
-  it("stands down under the same overlays as the canvas keys", () => {
+  it("stands down under the canvas key overlays and an open note editor", () => {
     const querySelector = stubDom(true);
     expect(stepKeysBlocked(keyEvent("ArrowDown"))).toBe(true);
     expect(querySelector).toHaveBeenCalledWith(
-      'dialog[open], [data-vaul-drawer][data-state="open"], [popover="auto"]:popover-open:not(#note-popover)',
+      'dialog[open], [data-vaul-drawer][data-state="open"], [popover="auto"]:popover-open:not(#note-popover), #note-editor:popover-open',
     );
   });
 });

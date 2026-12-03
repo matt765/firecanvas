@@ -3,7 +3,7 @@ interface NoteState {
   done: boolean;
 }
 
-export const NOTE_BUTTON_LABEL = "Add note";
+const NOTE_BUTTON_LABEL = "Add note";
 
 /** Open notes of the given variants: the ones on the canvas, or one alone. */
 export const openNoteCount = (notes: NoteState[], files: string[]) => {

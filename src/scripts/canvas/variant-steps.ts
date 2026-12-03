@@ -11,9 +11,12 @@ export const VIEWER_STEP_KEYS: ReadonlyMap<string, number> = new Map([
   ["ArrowRight", 1],
 ]);
 
-/** The same overlays that stop the canvas keys (transform.ts). */
+/**
+ * The overlays that stop the canvas keys (transform.ts), and the note editor:
+ * a step leaves the variant, which would throw away the note being written.
+ */
 const KEY_OVERLAYS =
-  'dialog[open], [data-vaul-drawer][data-state="open"], [popover="auto"]:popover-open:not(#note-popover)';
+  'dialog[open], [data-vaul-drawer][data-state="open"], [popover="auto"]:popover-open:not(#note-popover), #note-editor:popover-open';
 
 const TYPING_TAGS = ["INPUT", "TEXTAREA", "SELECT"];
 

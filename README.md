@@ -378,8 +378,8 @@ at 2 and 4 cards in a row, and 30 at 3 and 5.
 
 The **Settings** drawer (the gear button in the bottom-right corner, or in the
 header on screens narrower than 1024 px) holds the rest: theme (Dark, Light or
-System), the background pattern (Default, Grid or None, and whether it shows on
-the project list), an alternative font, the default number of variants per row,
+System), the background pattern (Default or Grid; click the selected one again
+for none, and choose whether it shows on the project list), an alternative font, the default number of variants per row,
 **Homepage pagination** and the thumbnail engine (see below).
 
 A project's folder name is its identity. The name you type is turned into one

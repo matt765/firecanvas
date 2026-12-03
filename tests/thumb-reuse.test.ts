@@ -53,7 +53,7 @@ const leftOver = async (slug: string): Promise<string> => {
 const stampOf = async (slug: string): Promise<number> => {
   const cover = await projects.projectCover(slug);
   if (!cover) throw new Error(`${slug} has no cover`);
-  return projects.coverStamp(slug, cover.info.mtime, cover.page);
+  return projects.coverStamp(slug, cover.info.mtime);
 };
 
 beforeAll(async () => {

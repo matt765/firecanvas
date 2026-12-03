@@ -44,7 +44,7 @@ const coverMoved = async (
     if (!cover) return true;
     return (
       projectRelativePath(cover.page, cover.info.file) !== variant ||
-      (await coverStamp(slug, cover.info.mtime, cover.page)) !== stamp
+      (await coverStamp(slug, cover.info.mtime)) !== stamp
     );
   } catch (error) {
     console.error(`Could not check the cover of ${slug}:`, error);
@@ -118,7 +118,7 @@ export const GET: APIRoute = async ({ params, request, url, cookies }) => {
 
   /** Sized the way the card is: a width chosen on the canvas drops the declared height. */
   const height = variant.widthOverride ? null : variant.height;
-  const stamp = await coverStamp(slug, variant.mtime, cover.page);
+  const stamp = await coverStamp(slug, variant.mtime);
 
   let bytes: Uint8Array<ArrayBuffer> | null = null;
   if (await isFreshThumb(file, stamp, expectsPortrait(shown, height))) {

@@ -113,9 +113,8 @@ export const widthChoices = (
 };
 
 /**
- * The package's own directory, which is where the config file lives. Running a
- * checkout puts it at the working directory; installed, the command knows the
- * package root and says so, because the working directory is then the user's.
+ * The app's own directory, which is where the config file lives: the folder
+ * the app is started from, unless `FIRECANVAS_APP_DIR` names another one.
  */
 export const APP_DIR = path.resolve(
   process.env.FIRECANVAS_APP_DIR ?? process.cwd(),

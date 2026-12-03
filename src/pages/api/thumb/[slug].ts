@@ -86,7 +86,7 @@ export const POST: APIRoute = async ({ params, request, url }) => {
     /** Another tab may have filed the same picture first; that one stays. */
     const fresh = await isFreshThumb(
       target,
-      await coverStamp(slug, variant.mtime, cover.page),
+      await coverStamp(slug, variant.mtime),
       expectsPortrait(shown, variant.widthOverride ? null : variant.height),
     );
     if (fresh) return new Response(null, { status: 204 });

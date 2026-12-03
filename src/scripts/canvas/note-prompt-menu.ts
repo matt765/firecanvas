@@ -52,11 +52,14 @@ export const initNotePrompt = (getNotes: () => Note[]) => {
     if (event.newState === "open") syncNoteHints(getNotes());
   });
 
-  /** Held open for a moment, as Copy path is, so the entry can say it worked. */
+  /**
+   * Held open for a moment, as Copy path is, so the entry can say it worked.
+   * The label is read once: a second click would otherwise keep "Copied".
+   */
+  const label = promptItem.textContent;
   promptItem.addEventListener("click", async () => {
     if (!menuFile || !navigator.clipboard) return;
     const text = notePrompt(menuFile, slug, pageName());
-    const label = promptItem.textContent;
     try {
       await navigator.clipboard.writeText(text);
       promptItem.textContent = "Copied";
