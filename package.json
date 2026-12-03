@@ -35,7 +35,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky || node -e 0",
-    "delete-variants": "node --env-file=astro.env tools/delete-variants.mjs"
+    "delete-variants": "node --env-file=astro.env src/scripts/delete-variants.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.9",
@@ -84,6 +84,19 @@
     ],
     "*.{json,css,md,yml}": [
       "prettier --write"
+    ]
+  },
+  "prettier": {
+    "plugins": [
+      "prettier-plugin-astro"
+    ],
+    "overrides": [
+      {
+        "files": "*.astro",
+        "options": {
+          "parser": "astro"
+        }
+      }
     ]
   }
 }

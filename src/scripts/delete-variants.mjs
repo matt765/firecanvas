@@ -20,7 +20,7 @@ const parseArgs = (args) => {
 
 const loadModules = async () => {
   const server = await createServer({
-    root: fileURLToPath(new URL("..", import.meta.url)),
+    root: fileURLToPath(new URL("../..", import.meta.url)),
     configFile: false,
     appType: "custom",
     logLevel: "error",

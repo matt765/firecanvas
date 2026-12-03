@@ -13,7 +13,7 @@ Feel free to fork the repository and submit a pull request. If you've spotted so
 
 ### Development setup
 
-Use Node.js 26, the version named in `.nvmrc`.
+Use Node.js 26, the version CI runs on.
 
 ```bash
 git clone https://github.com/matt765/firecanvas.git
@@ -40,7 +40,7 @@ Everything in `projects/` is git-ignored except the empty example project, so yo
    ```
 5. Push and open a pull request against `main`, then fill in the PR template
 
-A pre-commit hook runs ESLint and Prettier on staged files. CI runs the format check, lint, type check and tests with the Node version from `.nvmrc`, then builds and boots the app to check that it serves.
+A pre-commit hook runs ESLint and Prettier on staged files. CI runs the format check, lint, type check and tests on Node.js 26, then builds and boots the app to check that it serves.
 
 ### Code conventions
 
@@ -69,7 +69,7 @@ Features that need a server-side model call, a login, or a sync service are out 
 
 ### The design skills
 
-`design-skills/` holds the design discipline the agent reads, distilled from several upstream projects under Apache-2.0 and MIT. If you change those files, keep the attribution headers intact and update [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) when the provenance changes.
+`design-skills/` holds the design discipline the agent reads, distilled from several upstream projects under Apache-2.0 and MIT. If you change those files, keep the attribution headers intact and update [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) when the provenance changes.
 
 ### What makes a good PR
 
@@ -80,7 +80,7 @@ Features that need a server-side model call, a login, or a sync service are out 
 
 ## 3. Report security issues
 
-Open a **[GitHub issue](https://github.com/matt765/firecanvas/issues)**. Issues are public, so keep secrets and personal data out of the report. See [`.github/SECURITY.md`](.github/SECURITY.md) for what to include and what is in scope.
+Open a **[GitHub issue](https://github.com/matt765/firecanvas/issues)**. Issues are public, so keep secrets and personal data out of the report. See [`SECURITY.md`](SECURITY.md) for what to include and what is in scope.
 
 ## License Information for Contributors
 

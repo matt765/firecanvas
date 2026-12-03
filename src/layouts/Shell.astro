@@ -4,6 +4,7 @@ import "@/styles/globals.css";
 import { Font } from "astro:assets";
 
 import CloseIcon from "@/assets/close.svg";
+import faviconUrl from "@/assets/favicon.svg?url";
 import MarkIcon from "@/assets/mark.svg";
 import MoonIcon from "@/assets/moon.svg";
 import PlusIcon from "@/assets/plus.svg";
@@ -49,7 +50,7 @@ const engine = thumbnailEngine(
     <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#151619" />
     <title>{title ? `${title} | FireCanvas` : "FireCanvas"}</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={faviconUrl} />
     <Font cssVariable="--font-outfit" preload />
     <Font cssVariable="--font-dm-sans" preload />
     <script is:inline>

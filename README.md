@@ -20,8 +20,8 @@ to keep, edit, or hand off to production.
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/), the current LTS line (26, which `.nvmrc`
-  names). The minimum is 22.23.4.
+- [Node.js](https://nodejs.org/), the current LTS line (26, the version CI runs
+  on). The minimum is 22.23.4.
 - An AI coding agent in your editor/terminal (see _Works with any agent_ below)
 
 ## Install & run
@@ -503,7 +503,8 @@ default).
 ```
 .
 ├── .github/                 CI workflow, issue and pull request templates,
-│                            security policy
+│                            contributing guide, code of conduct, security
+│                            policy
 ├── AGENTS.md                rules your agent follows when generating variants
 ├── firecanvas.config.json   defaults: new project, canvas reference size,
 │                            variant sizes, device presets, thumbnails
@@ -513,10 +514,7 @@ default).
 │                            picker, and the font substitutes they use
 ├── projects/                variants (git-ignored, except the empty example
 │                            project)
-├── public/                  files served as they are (the favicon)
-├── src/                     the Astro app
-└── tests/                   tests for the helpers, the API endpoints and
-                             the file watcher
+└── src/                     the Astro app, with its tests in src/tests/
 ```
 
 ## Development
@@ -531,10 +529,10 @@ npm run format    # prettier
 ```
 
 A commit runs ESLint and Prettier on staged files. CI runs the format check,
-lint, type check and tests with the Node version from `.nvmrc`, then builds and
-boots the app to check that it serves.
+lint, type check and tests on Node.js 26, then builds and boots the app to
+check that it serves.
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for what fits in scope.
+See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for what fits in scope.
 
 ## Build
 
@@ -558,7 +556,7 @@ cannot draw thumbnails or PNG exports.
 ## Contributing
 
 Bug reports and small, sharp features are welcome - see
-[`CONTRIBUTING.md`](CONTRIBUTING.md) for scope and setup, and
+[`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for scope and setup, and
 [`CHANGELOG.md`](CHANGELOG.md) for what has changed. Questions, bugs and
 [security issues](.github/SECURITY.md) go to
 [GitHub Issues](https://github.com/matt765/firecanvas/issues).

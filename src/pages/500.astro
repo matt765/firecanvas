@@ -3,6 +3,8 @@ import "@/styles/globals.css";
 
 import { Font } from "astro:assets";
 
+import faviconUrl from "@/assets/favicon.svg?url";
+
 /**
  * Astro sends every thrown error here, the endpoints' too, and those are read
  * by scripts, images and frames: they keep the empty answer they always had.
@@ -21,7 +23,7 @@ if (EMPTY_PREFIXES.some((prefix) => Astro.url.pathname.startsWith(prefix))) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <title>Something went wrong | FireCanvas</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={faviconUrl} />
     <Font cssVariable="--font-outfit" preload />
     <script is:inline>
       (() => {

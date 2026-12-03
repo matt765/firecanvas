@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
-    include: ["tests/**/*.test.ts"],
+    include: ["src/tests/**/*.test.ts"],
     environment: "node",
     /**
      * The projects directory is resolved once, at module load, from an env
@@ -23,10 +23,10 @@ export default defineConfig({
      * settings decide what the tests do - with an external browser configured,
      * the picture route would go off and launch one.
      */
-    env: { FIRECANVAS_APP_DIR: "tests" },
+    env: { FIRECANVAS_APP_DIR: "src/tests" },
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.d.ts"],
+      exclude: ["src/**/*.d.ts", "src/tests/**"],
     },
   },
 });
