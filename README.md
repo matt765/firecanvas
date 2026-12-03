@@ -528,6 +528,10 @@ npm run test      # vitest
 npm run format    # prettier
 ```
 
+`npm run delete-variants -- <project> [--page <dir>] <file.html> [...]` moves
+variants to `projects/_trash` without the app running, the way your agent is
+told to delete them in `AGENTS.md`.
+
 A commit runs ESLint and Prettier on staged files. CI runs the format check,
 lint, type check and tests on Node.js 26, then builds and boots the app to
 check that it serves.
