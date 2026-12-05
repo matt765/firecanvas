@@ -1,4 +1,7 @@
 ---
+import ChevronLeftIcon from "@/assets/chevron-left.svg";
+import Button from "@/components/common/Button.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
 import type { VariantInfo } from "@/utils/project-variants";
 
 export interface Props {
@@ -18,24 +21,48 @@ const shownWidth = (variant: VariantInfo) =>
 ---
 
 <div class="single-wrap">
-  <div class="single-sidebar">
-    {variants.map((variant, idx) => (
-      <button
-        type="button"
-        class="single-tab"
-        data-file={variant.file}
-        data-active={variant === active ? "true" : "false"}
-        data-width={variant.width}
-        data-width-override={variant.widthOverride ?? undefined}
-        data-vw={shownWidth(variant) / 100}
-        data-vh={(variant.height ?? refHeight) / 100}
-        data-height={variant.height ?? ""}
-        data-mtime={variant.mtime}
-      >
-        <span class="tab-num">{String(idx + 1).padStart(2, "0")}</span>
-        <span class="tab-name">{variant.file.replace(/\.html$/i, "")}</span>
-      </button>
-    ))}
+  <div class="single-side">
+    <div class="single-sidebar">
+      {variants.map((variant, idx) => (
+        <button
+          type="button"
+          class="single-tab"
+          data-file={variant.file}
+          data-active={variant === active ? "true" : "false"}
+          data-width={variant.width}
+          data-width-override={variant.widthOverride ?? undefined}
+          data-vw={shownWidth(variant) / 100}
+          data-vh={(variant.height ?? refHeight) / 100}
+          data-height={variant.height ?? ""}
+          data-mtime={variant.mtime}
+        >
+          <span class="tab-num">{String(idx + 1).padStart(2, "0")}</span>
+          <span class="tab-name">{variant.file.replace(/\.html$/i, "")}</span>
+        </button>
+      ))}
+    </div>
+    <div class="single-steps">
+      <Tooltip text="Next variant">
+        <Button
+          id="single-next"
+          class="icon-btn single-step down"
+          type="button"
+          aria-label="Next variant"
+        >
+          <ChevronLeftIcon width={26} height={26} aria-hidden="true" />
+        </Button>
+      </Tooltip>
+      <Tooltip text="Previous variant">
+        <Button
+          id="single-prev"
+          class="icon-btn single-step up"
+          type="button"
+          aria-label="Previous variant"
+        >
+          <ChevronLeftIcon width={26} height={26} aria-hidden="true" />
+        </Button>
+      </Tooltip>
+    </div>
   </div>
   <div
     class="single-stage"
@@ -68,24 +95,86 @@ const shownWidth = (variant: VariantInfo) =>
       flex-direction: row;
     }
   }
-  .single-sidebar {
+  /** The list scrolls; the step buttons under it stay put. */
+  .single-side {
     display: flex;
     background: var(--bg-elev);
     border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    min-inline-size: 0;
+  }
+  @media (min-width: 48rem) {
+    .single-side {
+      flex-direction: column;
+      width: 13.75rem;
+      border-bottom: 0;
+      border-right: 1px solid var(--border);
+    }
+  }
+  .single-sidebar {
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    flex-shrink: 0;
     overscroll-behavior-x: contain;
   }
   @media (min-width: 48rem) {
     .single-sidebar {
       display: block;
-      width: 13.75rem;
-      border-bottom: 0;
-      border-right: 1px solid var(--border);
+      min-block-size: 0;
       overflow-x: hidden;
       overflow-y: auto;
     }
+  }
+  /** Two halves of one row, each a button from edge to edge. */
+  .single-steps {
+    display: flex;
+    flex-shrink: 0;
+    inline-size: 6rem;
+    border-left: 1px solid var(--border);
+  }
+  @media (min-width: 48rem) {
+    .single-steps {
+      inline-size: auto;
+      border-left: 0;
+      border-top: 1px solid var(--border);
+    }
+  }
+  .single-steps :global(.tooltip) {
+    display: flex;
+    flex: 1;
+  }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+  }
+  .icon-btn svg {
+    display: block;
+  }
+  .single-step {
+    inline-size: 100%;
+    min-block-size: 56px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--text-muted);
+  }
+  .single-step.up {
+    border-left: 1px solid var(--border);
+  }
+  @media (hover: hover) {
+    .single-step:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+  }
+  .single-step.down svg {
+    transform: rotate(-90deg);
+  }
+  .single-step.up svg {
+    transform: rotate(90deg);
   }
   .single-tab {
     display: flex;

@@ -280,25 +280,50 @@ export const initSingleView = () => {
     if (tab) selectTab(tab);
   });
 
-  /** The arrows step through the list in its order and stop at either end. */
-  document.addEventListener("keydown", (event) => {
-    const step = stepForKey(event, SINGLE_STEP_KEYS);
-    if (!step || stepKeysBlocked(event)) return;
-    event.preventDefault();
-    const current = activeFile();
-    if (!current) return;
-    const files = Array.prototype.map.call(
+  const listedFiles = () =>
+    Array.prototype.map.call(
       sidebar.querySelectorAll<HTMLElement>(".single-tab"),
       (tab) => {
         return tab.dataset.file;
       },
     ) as string[];
-    const next = stepFile(files, current, step);
-    const tab = next ? tabFor(sidebar, next) : null;
+
+  /** The neighbour's tab in the list's order, or null at either end. */
+  const stepTab = (step: number) => {
+    const current = activeFile();
+    if (!current) return null;
+    const next = stepFile(listedFiles(), current, step);
+    return next ? tabFor(sidebar, next) : null;
+  };
+
+  /** The buttons go round: past the last variant comes the first again. */
+  const cycleTab = (step: number) => {
+    const current = activeFile();
+    const files = listedFiles();
+    const at = current ? files.indexOf(current) : -1;
+    if (at === -1 || files.length < 2) return null;
+    return tabFor(sidebar, files[(at + step + files.length) % files.length]);
+  };
+
+  /** The arrows step through the list in its order and stop at either end. */
+  document.addEventListener("keydown", (event) => {
+    const step = stepForKey(event, SINGLE_STEP_KEYS);
+    if (!step || stepKeysBlocked(event)) return;
+    event.preventDefault();
+    const tab = stepTab(step);
     if (!tab) return;
     const focused = document.activeElement === activeTab();
     selectTab(tab);
     if (focused) tab.focus();
+  });
+
+  document.getElementById("single-prev")?.addEventListener("click", () => {
+    const tab = cycleTab(-1);
+    if (tab) selectTab(tab);
+  });
+  document.getElementById("single-next")?.addEventListener("click", () => {
+    const tab = cycleTab(1);
+    if (tab) selectTab(tab);
   });
 
   // === toolbar menu ===
