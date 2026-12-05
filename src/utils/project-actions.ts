@@ -5,7 +5,11 @@ import path from "node:path";
 
 import { serverError } from "@/utils/http";
 import { isReservedName, RESERVED_NAME_MESSAGE } from "@/utils/names";
-import { PROJECT_FILE, updateProjectFile } from "@/utils/project-file";
+import {
+  forgetHeightDates,
+  PROJECT_FILE,
+  updateProjectFile,
+} from "@/utils/project-file";
 import {
   applyMeta,
   checkMetaReadable,
@@ -301,6 +305,7 @@ export const duplicateProject = (slug: string): Promise<ProjectMeta | null> =>
       await cp(dir, temp, { recursive: true });
       await updateProjectFile(temp, (data) => {
         applyMeta(data, next);
+        forgetHeightDates(data);
       });
       await refuseInUse(
         () => retryInUse(() => rename(temp, nextDir)),

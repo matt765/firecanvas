@@ -23,6 +23,13 @@ const NOTE_MODE =
   'addEventListener("keydown",function(e){if(!nm||e.key!=="Escape")return;try{parent.postMessage({__fc:14},"*")}catch(x){console.error(x)}});';
 
 /**
+ * The page's height as it finishes loading, marked `s`: the heights reported
+ * before it, with images still on the way, are the page half drawn.
+ */
+const SETTLED =
+  'addEventListener("load",function(){try{parent.postMessage({__fc:1,h:h(),s:1},"*")}catch(x){console.error(x)}});';
+
+/**
  * A sandboxed frame has no same-origin access, so the document reports its
  * own height instead of being measured from the outside.
  *
@@ -56,7 +63,8 @@ const reporter = (rootHeight: number) =>
   'if(typeof ResizeObserver!=="undefined"){var o=new ResizeObserver(r);' +
   "o.observe(document.documentElement);if(document.body)o.observe(document.body);" +
   "if(f&&document.body)for(var c=document.body.firstElementChild;c;c=c.nextElementSibling)o.observe(c);}" +
-  'addEventListener("load",r);setTimeout(r,80);r();' +
+  "setTimeout(r,80);r();" +
+  SETTLED +
   NOTE_MODE +
   LINK_GUARD +
   'addEventListener("message",function(e){var m=e.data;if(!m||m.__fc!==2)return;var a=null;' +

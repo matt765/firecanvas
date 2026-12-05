@@ -152,6 +152,51 @@ describe("transform", () => {
     expect(out).toContain("e.preventDefault()");
   });
 
+  it("says the page has settled as it loads, and not before", () => {
+    const code = transform("", "", 14.4, 9).replace(
+      /^<script>|<\/script>$/g,
+      "",
+    );
+    const loads: (() => void)[] = [];
+    const timers: (() => void)[] = [];
+    const postMessage = vi.fn();
+    new Function(
+      "addEventListener",
+      "document",
+      "parent",
+      "setTimeout",
+      "ResizeObserver",
+      code,
+    )(
+      (type: string, listener: () => void) => {
+        if (type === "load") loads.push(listener);
+      },
+      {
+        baseURI: "http://localhost:4321/variant/demo/",
+        documentElement: {
+          getBoundingClientRect: () => ({ height: 640 }),
+          style: { setProperty: () => undefined },
+        },
+        getElementById: () => null,
+        getElementsByName: () => [],
+      },
+      { postMessage },
+      (run: () => void) => {
+        timers.push(run);
+      },
+      undefined,
+    );
+    const settled = () =>
+      postMessage.mock.calls.filter(([message]) => message.s === 1);
+
+    timers.splice(0).forEach((run) => run());
+    expect(postMessage).toHaveBeenCalled();
+    expect(settled()).toHaveLength(0);
+
+    loads.forEach((run) => run());
+    expect(settled()).toEqual([[{ __fc: 1, h: 640, s: 1 }, "*"]]);
+  });
+
   it("keeps the reporter valid as a script", () => {
     const out = transform("", "", 14.4, 9, true);
     const script = /<script>([\s\S]*)<\/script>$/.exec(out);

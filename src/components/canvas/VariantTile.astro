@@ -60,7 +60,8 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
                   keeps pointing at the project list. */}
   {/* Drawn at the height the page was last measured at, kept with the
                   project, so a browser that never saw it lays the card out
-                  right from the first paint. */}
+                  right from the first paint. One never measured, or changed
+                  since, waits at one screen. */}
   <div class="variant-crop">
     <iframe
       title={variant.file}
@@ -68,11 +69,7 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
       scrolling="no"
       tabindex="-1"
       data-content-height={variant.measuredHeight ?? undefined}
-      style={
-        variant.measuredHeight
-          ? `height: ${variant.measuredHeight}px`
-          : undefined
-      }
+      style={`height: ${variant.measuredHeight ?? variant.height ?? refHeight}px`}
     />
   </div>
   <div class="variant-loading" aria-hidden="true">

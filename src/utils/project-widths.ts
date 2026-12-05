@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -11,6 +11,7 @@ import {
   viewProjectFile,
 } from "@/utils/project-file";
 import {
+  isMissing,
   isValidVariantFile,
   projectDir,
   variantDir,
@@ -118,8 +119,13 @@ const copySizes = (
 ) => {
   if (a in from.widths) to.widths[b] = from.widths[a];
   else delete to.widths[b];
-  if (a in from.heights) to.heights[b] = from.heights[a];
-  else delete to.heights[b];
+  /** Undated: a copied file is newer than the reading, yet shows the same page. */
+  if (a in from.heights) {
+    to.heights[b] = {
+      width: from.heights[a].width,
+      height: from.heights[a].height,
+    };
+  } else delete to.heights[b];
 };
 
 /**
@@ -166,10 +172,22 @@ export const dropWidth = (slug: string, page: string, file: string) =>
     return had;
   });
 
+/** The file's modification time, or null for a file that is not there. */
+const fileTime = (full: string): number | null => {
+  try {
+    return Math.trunc(statSync(full).mtimeMs);
+  } catch (error) {
+    if (!isMissing(error)) console.error(`Could not read ${full}:`, error);
+    return null;
+  }
+};
+
 /**
  * Heights the canvas measured, each with the width it was measured at: a page
- * at another width is another height. Only a change is written, and a height
- * changes nothing the project list shows, so `arrangedAt` stays as it was.
+ * at another width is another height. The file's modification time goes with
+ * it, so a reading taken before the file changed is not offered again. Only a
+ * change is written, and a height changes nothing the project list shows, so
+ * `arrangedAt` stays as it was.
  */
 export const recordHeights = async (
   slug: string,
@@ -183,13 +201,13 @@ export const recordHeights = async (
     const section = editSection(data, page);
     if (!section) return false;
     for (const [file, size] of Object.entries(heights)) {
-      if (!isValidVariantFile(file) || !existsSync(path.join(dir, file))) {
-        continue;
-      }
+      if (!isValidVariantFile(file)) continue;
+      const mtime = fileTime(path.join(dir, file));
+      if (mtime === null) continue;
       const width = Math.round(size.width);
       const height = Math.round(size.height);
       if (!(width > 0) || !(height > 0) || height > MAX_HEIGHT) continue;
-      section.heights[file] = { width, height };
+      section.heights[file] = { width, height, mtime };
     }
     return true;
   });

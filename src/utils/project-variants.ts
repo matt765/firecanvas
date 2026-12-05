@@ -273,15 +273,18 @@ const readVariantInfo = async (
     const viewport = parseViewport(await readViewportHint(full), fallback);
     const widthOverride = cleanWidths(data.widths)[file] ?? null;
     const measured = data.heights[file];
+    /** A reading taken before the file last changed may be of another page. */
+    const current =
+      measured !== undefined &&
+      measured.width === (widthOverride ?? viewport.width) &&
+      (measured.mtime === undefined ||
+        Math.trunc(stats.mtimeMs) <= measured.mtime);
     return {
       file,
       mtime: stats.mtimeMs,
       ...viewport,
       widthOverride,
-      measuredHeight:
-        measured && measured.width === (widthOverride ?? viewport.width)
-          ? measured.height
-          : null,
+      measuredHeight: current ? measured.height : null,
     };
   } catch (error) {
     if (!isMissing(error)) reportOnce("read", full, error);

@@ -73,12 +73,19 @@ const showVariant = (host: HTMLElement, html: string, failed = false) => {
 
   /** A page already on screen stays there until the new one is in (frame-swap.ts). */
   if (current.dataset.ready === "true" && !failed) {
-    swapWhenLoaded(current, frame, markReady, applyHeightToIframe);
+    swapWhenLoaded(
+      current,
+      frame,
+      markReady,
+      applyHeightToIframe,
+      FRAME_SETTLED_EVENT,
+    );
+    watchSettle(frame, false);
     return;
   }
   delete host.dataset.ready;
   current.replaceWith(frame);
-  attachIframe(frame);
+  attachIframe(frame, failed);
   applyHeightToIframe(frame);
 };
 
@@ -142,7 +149,9 @@ export const retryFailedVariants = () => {
 /**
  * The label reports the size of the whole page, not of the frame it may
  * be cropped to: a variant that declares a height keeps it, everything
- * else takes the height the document measured for itself.
+ * else takes the height the document measured for itself. The project keeps
+ * the measured one either way: it is the frame's height, which a declared
+ * screen of a longer page is not.
  */
 export const updateVariantSize = (host: HTMLElement) => {
   const label = host.querySelector(".variant-size");
@@ -154,7 +163,9 @@ export const updateVariantSize = (host: HTMLElement) => {
   const height = declared > 0 ? declared : reported;
   label.textContent =
     (height > 0 ? width + "×" + height : String(width)) + " px";
-  if (height > 0) rememberHeight(host.dataset.file as string, width, height);
+  if (reported > 0) {
+    rememberHeight(host.dataset.file as string, width, reported);
+  }
 };
 
 /**
@@ -162,11 +173,17 @@ export const updateVariantSize = (host: HTMLElement) => {
  * the guess in the stylesheet it would overflow, and the document's own
  * bar would take width from the content until the real height arrived -
  * which reads as the variant flinching narrower and then wider again.
+ * A variant never measured, or changed since, waits at one screen.
  */
 export const restoreHeight = (host: HTMLElement) => {
   const height = heights[host.dataset.file as string];
   const frame = host.querySelector("iframe");
-  if (!frame || !(height > 0)) return;
+  if (!frame) return;
+  if (!(height > 0)) {
+    frame.style.height =
+      screenHeight(parseFloat(host.dataset.vh as string)) + "px";
+    return;
+  }
   frame.dataset.contentHeight = String(height);
   frame.style.height = height + "px";
   updateVariantSize(host);
@@ -255,6 +272,10 @@ const takeReportedHeight = (frame: HTMLIFrameElement, height: number) => {
 };
 
 export const VARIANT_READY_EVENT = "firecanvas:variant-ready";
+/** Dispatched on a frame once its page has loaded and its height may be taken. */
+const FRAME_SETTLED_EVENT = "firecanvas:frame-settled";
+/** A page that never says it has loaded is shown anyway after this long. */
+const SETTLE_LIMIT_MS = 2500;
 
 const markReady = (iframe: HTMLIFrameElement) => {
   if (iframe.dataset.ready === "true" || !iframe.isConnected) return;
@@ -265,15 +286,36 @@ const markReady = (iframe: HTMLIFrameElement) => {
   host.dispatchEvent(new CustomEvent(VARIANT_READY_EVENT, { bubbles: true }));
 };
 
-const attachIframe = (iframe: HTMLIFrameElement) => {
-  iframe.addEventListener("load", () => {
-    markReady(iframe);
-    applyHeightToIframe(iframe);
-  });
-  // a frame that never fires load must not stay invisible
-  setTimeout(() => {
-    markReady(iframe);
-  }, 2500);
+/**
+ * Until its page has loaded, a frame keeps the height it was drawn at and only
+ * notes what the page reports: images still on the way make a page look
+ * shorter for a moment, and following that would shrink the frame and grow it
+ * back. The height the page has on `load` is taken as the page is shown.
+ */
+const settledFrames = new WeakSet<HTMLIFrameElement>();
+const pendingHeights = new WeakMap<HTMLIFrameElement, number>();
+
+const settleFrame = (frame: HTMLIFrameElement) => {
+  if (settledFrames.has(frame)) return;
+  settledFrames.add(frame);
+  const height = pendingHeights.get(frame);
+  pendingHeights.delete(frame);
+  if (height !== undefined) takeReportedHeight(frame, height);
+  else applyHeightToIframe(frame);
+  frame.dispatchEvent(new Event(FRAME_SETTLED_EVENT));
+  /** A frame loading over another is shown by its swap (frame-swap.ts). */
+  if (frame.dataset.incoming === undefined) markReady(frame);
+};
+
+/** A frame that never says it has settled must not stay hidden. */
+const watchSettle = (frame: HTMLIFrameElement, onLoad: boolean) => {
+  if (onLoad) frame.addEventListener("load", () => settleFrame(frame));
+  setTimeout(() => settleFrame(frame), SETTLE_LIMIT_MS);
+};
+
+/** An error page carries no reporter, so it is shown as soon as it loads. */
+const attachIframe = (iframe: HTMLIFrameElement, failed = false) => {
+  watchSettle(iframe, failed);
 };
 
 export const updateHeightUI = () => {
@@ -343,10 +385,15 @@ export const initFrames = () => {
     if (!data || data.__fc !== 1 || typeof data.h !== "number") return;
     const frames = stage.querySelectorAll<HTMLIFrameElement>(".variant iframe");
     for (let i = 0; i < frames.length; i++) {
-      if (frames[i].contentWindow === event.source) {
-        takeReportedHeight(frames[i], data.h);
+      const frame = frames[i];
+      if (frame.contentWindow !== event.source) continue;
+      if (settledFrames.has(frame)) {
+        takeReportedHeight(frame, data.h);
         return;
       }
+      pendingHeights.set(frame, data.h);
+      if (data.s === 1) settleFrame(frame);
+      return;
     }
   });
 

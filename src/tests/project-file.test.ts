@@ -1,3 +1,4 @@
+import { statSync, utimesSync } from "node:fs";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -59,11 +60,52 @@ describe("measured heights", () => {
     });
 
     expect(response.status).toBe(204);
+    const mtime = Math.trunc(statSync(path.join(project, "a.html")).mtimeMs);
     expect(pageData(project).heights).toEqual({
-      "a.html": { width: 1440, height: 5124 },
+      "a.html": { width: 1440, height: 5124, mtime },
     });
     const [a] = await projects.listVariantsWithMtime("measured");
     expect(a.measuredHeight).toBe(5124);
+  });
+
+  it("stop counting once the file changes after the measurement", async () => {
+    const project = seed("edited");
+    await projects.recordHeights("edited", "", {
+      "a.html": { width: 1440, height: 5124 },
+    });
+
+    const later = new Date(Date.now() + 60_000);
+    utimesSync(path.join(project, "a.html"), later, later);
+
+    const [a] = await projects.listVariantsWithMtime("edited");
+    expect(a.measuredHeight).toBeNull();
+  });
+
+  it("keep counting a reading written before readings were dated", async () => {
+    const project = makeProject(dir, "older", {
+      ...projectMeta("older"),
+      variants: { heights: { "a.html": { width: 1440, height: 3000 } } },
+    });
+    writeVariant(project, "a.html");
+
+    const [a] = await projects.listVariantsWithMtime("older");
+    expect(a.measuredHeight).toBe(3000);
+  });
+
+  it("go along with a duplicated variant and a duplicated project", async () => {
+    seed("copied");
+    await projects.recordHeights("copied", "", {
+      "a.html": { width: 1440, height: 4200 },
+    });
+
+    const copy = await projects.duplicateVariant("copied", "a.html");
+    const variants = await projects.listVariantsWithMtime("copied");
+    expect(variants.find((v) => v.file === copy)?.measuredHeight).toBe(4200);
+
+    const next = await projects.duplicateProject("copied");
+    expect(next).not.toBeNull();
+    const [first] = await projects.listVariantsWithMtime(next?.slug ?? "");
+    expect(first.measuredHeight).toBe(4200);
   });
 
   it("stop counting once the variant is shown at another width", async () => {

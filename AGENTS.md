@@ -167,7 +167,13 @@ page's data is under `"variants"` at the top; every other page's is under
   "variants": {
     "order": ["aurora-dark.html", "editorial-cream.html"],
     "widths": { "editorial-cream.html": 1280 },
-    "heights": { "aurora-dark.html": { "width": 1440, "height": 5124 } },
+    "heights": {
+      "aurora-dark.html": {
+        "width": 1440,
+        "height": 5124,
+        "mtime": 1764000000000
+      }
+    },
     "notes": []
   },
   "pages": [

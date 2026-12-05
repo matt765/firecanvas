@@ -25,6 +25,8 @@ export type ProjectFile = Record<string, unknown>;
 export interface VariantSize {
   width: number;
   height: number;
+  /** The file's modification time when it was measured; absent in older files. */
+  mtime?: number;
 }
 
 /** One page's data: the root page's sits at the top, every other page's in its entry. */
@@ -151,7 +153,7 @@ const sizes = (value: unknown): Record<string, VariantSize> => {
   if (!isRecord(value)) return out;
   for (const [key, entry] of Object.entries(value)) {
     if (!isRecord(entry)) continue;
-    const { width, height } = entry;
+    const { width, height, mtime } = entry;
     if (
       typeof width === "number" &&
       typeof height === "number" &&
@@ -159,7 +161,10 @@ const sizes = (value: unknown): Record<string, VariantSize> => {
       Number.isFinite(height) &&
       height > 0
     ) {
-      out[key] = { width, height };
+      out[key] =
+        typeof mtime === "number" && Number.isFinite(mtime)
+          ? { width, height, mtime }
+          : { width, height };
     }
   }
   return out;
@@ -207,6 +212,20 @@ export const editSection = (
   const current = toSection(holder.variants);
   holder.variants = current;
   return current;
+};
+
+/**
+ * A copied file gets a new modification time, which would make every height
+ * measured on the original look out of date; the copy keeps them undated.
+ */
+export const forgetHeightDates = (data: ProjectFile): void => {
+  for (const holder of [data, ...pageEntries(data)]) {
+    const variants = holder.variants;
+    if (!isRecord(variants) || !isRecord(variants.heights)) continue;
+    for (const size of Object.values(variants.heights)) {
+      if (isRecord(size)) delete size.mtime;
+    }
+  }
 };
 
 /** The order, the widths or a project's name changed what its card shows. */
