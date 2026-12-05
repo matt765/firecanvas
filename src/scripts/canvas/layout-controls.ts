@@ -19,6 +19,7 @@ import {
 import { canvasShared, readProjectData } from "@/scripts/canvas/project-data";
 import {
   DEFAULT_PER_ROW,
+  firstRow,
   MAX_PER_ROW,
   readDefaultPerRow,
   readStored,
@@ -31,13 +32,7 @@ import {
   view,
   VIEW_KEY,
 } from "@/scripts/canvas/tile-layout";
-import {
-  apply,
-  INITIAL_SCALE,
-  INITIAL_TX,
-  INITIAL_TY,
-  setTransform,
-} from "@/scripts/canvas/transform";
+import { apply, startView } from "@/scripts/canvas/transform";
 import { applyVariantWidth, saveProjectWidth } from "@/scripts/canvas/widths";
 
 const { slug, projectName, page, pages, projectDir } = readProjectData();
@@ -299,7 +294,7 @@ const resetAllSettings = async () => {
   updateHeightUI();
   applyHeightAll();
 
-  setTransform(INITIAL_SCALE, INITIAL_TX, INITIAL_TY);
+  startView(firstRow());
   apply();
 
   applyView();

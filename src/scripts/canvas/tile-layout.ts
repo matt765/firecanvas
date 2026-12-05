@@ -216,6 +216,30 @@ const layout = () => {
 };
 
 /**
+ * What the view a page opens at is fitted to: how many variants it has, and
+ * how wide its first row is. Free placement has no rows, so the whole
+ * arrangement counts.
+ */
+export const firstRow = () => {
+  const nodes = order.map(nodeFor).filter(Boolean) as HTMLElement[];
+  const space = spacing();
+  const arranged = parseFloat(stage.style.inlineSize) - space.pad * 2;
+  if (view.free && arranged > 0) {
+    return { count: nodes.length, width: arranged, pad: space.pad };
+  }
+  const inRow = view.oneRow
+    ? nodes.length
+    : Math.min(view.perRow, nodes.length);
+  const width = nodes
+    .slice(0, inRow)
+    .reduce(
+      (sum, node, i) => sum + node.offsetWidth + (i > 0 ? space.gap : 0),
+      0,
+    );
+  return { count: nodes.length, width, pad: space.pad };
+};
+
+/**
  * Tiles keep the spot the rows gave them, so turning free placement on
  * moves nothing. An arrangement made earlier is left alone.
  */

@@ -11,14 +11,21 @@ const btnOut = document.getElementById("zoom-out");
 
 /** Pan and zoom are not carried between visits: a project always opens
  *  at the same place, however it was left. */
-export const INITIAL_SCALE = initialView.scale;
-export const INITIAL_TX = initialView.x;
-export const INITIAL_TY = initialView.y;
+const INITIAL_SCALE = initialView.scale;
+const INITIAL_TX = initialView.x;
+const INITIAL_TY = initialView.y;
 export let scale = INITIAL_SCALE;
 let tx = INITIAL_TX;
 let ty = INITIAL_TY;
 const MIN_SCALE = 0.05;
 const MAX_SCALE = 4;
+
+/** Up to this many variants, a page opens centred with its first row large. */
+const FEW_VARIANTS = 4;
+const FEW_ROW_SHARE = 0.7;
+const FEW_TOP = 60;
+/** A lone variant would fill the screen at the share the rest get. */
+const LONE_SHRINK = 0.7;
 
 /** Moves the view without drawing it; the caller applies it. */
 export const setTransform = (
@@ -29,6 +36,33 @@ export const setTransform = (
   scale = nextScale;
   tx = nextTx;
   ty = nextTy;
+};
+
+/**
+ * Where a page opens, and where Reset all settings returns. A few variants
+ * open centred, their first row across 70% of the screen and never above
+ * full size, 60 px from the top; more open at the fixed start.
+ */
+export const startView = (row: {
+  count: number;
+  width: number;
+  pad: number;
+}) => {
+  const screen = wrap.clientWidth;
+  if (row.count > FEW_VARIANTS || !(row.width > 0) || !(screen > 0)) {
+    setTransform(INITIAL_SCALE, INITIAL_TX, INITIAL_TY);
+    return;
+  }
+  const fitted = Math.max(
+    MIN_SCALE,
+    Math.min(1, (screen * FEW_ROW_SHARE) / row.width) *
+      (row.count === 1 ? LONE_SHRINK : 1),
+  );
+  setTransform(
+    fitted,
+    (screen - row.width * fitted) / 2 - row.pad * fitted,
+    FEW_TOP - row.pad * fitted,
+  );
 };
 
 /**
