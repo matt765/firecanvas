@@ -38,8 +38,8 @@
 }
 
 html {
-  /** Reserved from the first paint, so the bar appearing never narrows the grid. */
   scrollbar-gutter: stable;
+  scrollbar-color: var(--bg-scrollbar-thumb) var(--bg-scrollbar-track);
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);

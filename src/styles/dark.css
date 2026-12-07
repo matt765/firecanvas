@@ -1,10 +1,11 @@
-/** Dark is the product's default; light.css opts out of it. */
 :root {
   color-scheme: dark;
 
   --bg: oklch(0.16 0.005 270);
   --bg-elev: oklch(0.2 0.007 270);
   --bg-hover: oklch(0.24 0.009 270);
+  --bg-scrollbar-thumb: oklch(0.36 0.01 270);
+  --bg-scrollbar-track: oklch(0.185 0.006 270);
   --border: oklch(0.3 0.01 270);
   --border-hover: oklch(0.42 0.012 270);
   --text: oklch(0.95 0.005 270);

@@ -1,10 +1,11 @@
-/** Light is opt-in from the header; the toggle stamps the attribute. */
 :root[data-theme="light"] {
   color-scheme: light;
 
   --bg: oklch(0.98 0.003 270);
   --bg-elev: oklch(1 0 0);
   --bg-hover: oklch(0.95 0.006 270);
+  --bg-scrollbar-thumb: oklch(0.8 0.01 270);
+  --bg-scrollbar-track: oklch(0.955 0.005 270);
   --border: oklch(0.88 0.008 270);
   --border-hover: oklch(0.78 0.01 270);
   --text: oklch(0.24 0.012 270);
