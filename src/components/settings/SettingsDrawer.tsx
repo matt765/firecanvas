@@ -205,30 +205,44 @@ export const SettingsDrawer = () => {
       </HoverTooltip>
       <Drawer.Portal>
         <Drawer.Overlay className="settings-overlay" />
-        <Drawer.Content className="settings-drawer">
+        <Drawer.Content
+          className="settings-drawer"
+          onEscapeKeyDown={(event) => {
+            /**
+             * Escape with an info dialog open closes that dialog, not the
+             * drawer. Keeping the drawer open also cancels the browser's own
+             * close of the dialog, so the dialog is closed here instead.
+             */
+            const info = document.querySelector<HTMLDialogElement>(
+              ".settings-info-dialog[open]",
+            );
+            if (info) {
+              event.preventDefault();
+              info.close();
+            }
+          }}
+        >
           <div className="settings-header">
             <Drawer.Title className="settings-title">Settings</Drawer.Title>
             <Drawer.Description className="settings-sr-only">
               Appearance, canvas and thumbnail preferences
             </Drawer.Description>
-            <HoverTooltip text="Close" placement="bottom">
-              <Drawer.Close className="settings-close">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-                <span className="settings-sr-only">Close</span>
-              </Drawer.Close>
-            </HoverTooltip>
+            <Drawer.Close className="settings-close">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+              <span className="settings-sr-only">Close</span>
+            </Drawer.Close>
           </div>
           <div className="settings-body">
             <SettingsSection title="Theme" htmlFor="settings-theme">

@@ -1,9 +1,9 @@
 ---
 import CloseIcon from "@/assets/close.svg";
 import ExpandIcon from "@/assets/expand.svg";
+import ExternalLinkIcon from "@/assets/external-link.svg";
 import Button from "@/components/common/Button.astro";
 import TextInput from "@/components/common/TextInput.astro";
-import Tooltip from "@/components/common/Tooltip.astro";
 import DesignSystemLook from "@/components/dialogs/DesignSystemLook.astro";
 import DesignSystemStage from "@/components/dialogs/DesignSystemStage.astro";
 import Modal from "@/components/dialogs/Modal.astro";
@@ -47,23 +47,36 @@ const ownPreview =
 >
   <form class="ds-panel fc-modal-panel" id="ds-form" data-view="browse">
     <div class="ds-browse" id="ds-browse">
-      <Tooltip text="Close" placement="bottom">
-        <Button
-          type="button"
-          class="fc-modal-close"
-          id="ds-close"
-          aria-label="Close"
-          data-modal-close
-        >
-          <CloseIcon width={18} height={18} aria-hidden="true" />
-        </Button>
-      </Tooltip>
+      <Button
+        type="button"
+        class="fc-modal-close"
+        id="ds-close"
+        aria-label="Close"
+        data-modal-close
+      >
+        <CloseIcon width={18} height={18} aria-hidden="true" />
+      </Button>
       <h2 class="ds-title" id="ds-title">
         Design system
       </h2>
       <p class="ds-text">
-        The style is copied into the project as its DESIGN.md, and the agent
-        follows it whenever your prompt does not name a style of its own.
+        By default the agent picks the look itself, following the rules in the
+        design-skills folder, AGENTS.md and your prompt. If you pick a style
+        here, FireCanvas copies the DESIGN.md file of that style from the
+        design-systems folder into the folder of this project. From then on, by
+        default, the agent uses that style on every page of this project, unless
+        your prompt says otherwise. All predefined design systems that you see
+        here come from the{" "}
+        <a
+          class="ds-source"
+          href="https://github.com/VoltAgent/awesome-design-md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          awesome-design-md repository
+          <ExternalLinkIcon width={12} height={12} aria-hidden="true" />
+          <span class="ds-sr-only">(opens in a new tab)</span>
+        </a>
       </p>
       <button
         type="button"
@@ -247,9 +260,8 @@ const ownPreview =
 
   .ds-title {
     margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
   }
 
   .ds-grid-current {
@@ -286,6 +298,29 @@ const ownPreview =
     margin: 0;
     color: var(--text-muted);
     font-size: 0.875rem;
+  }
+
+  .ds-source {
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .ds-source svg {
+    display: inline-block;
+    margin-inline-start: 0.2em;
+    vertical-align: -0.05em;
+  }
+
+  .ds-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
   .ds-note {

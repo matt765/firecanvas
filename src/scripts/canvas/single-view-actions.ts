@@ -1,5 +1,9 @@
 import { heights, initHeights } from "@/scripts/canvas/heights";
-import { initShareButton } from "@/scripts/canvas/layout-controls";
+import {
+  initResetButton,
+  initShareButton,
+  resetSingleSettings,
+} from "@/scripts/canvas/layout-controls";
 import {
   initMenuPanels,
   initMenuResize,
@@ -102,6 +106,7 @@ export const initSingleWidth = (
   initMenuResize();
   initWidthChoices();
   initShareButton();
+  initResetButton(resetSingleSettings);
   initCommonWidthDialog(setSingleCommonWidth);
   const viewButton = document.getElementById("view-btn");
   if (viewButton && viewMenu) {

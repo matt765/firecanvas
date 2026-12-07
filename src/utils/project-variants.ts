@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { open, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { config, type VariantPreset } from "@/utils/config";
+import { config, type VariantPreset } from "@/utils/load-config";
 import {
   editSection,
   markArranged,

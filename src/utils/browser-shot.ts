@@ -5,7 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { captureWithBrowser } from "@/utils/cdp-client";
-import { config } from "@/utils/config";
+import { config } from "@/utils/load-config";
 import { PROJECTS_DIR } from "@/utils/projects";
 
 const run = promisify(execFile);

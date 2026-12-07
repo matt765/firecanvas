@@ -1,4 +1,4 @@
-import { config } from "@/utils/config";
+import { config } from "@/utils/load-config";
 import type { VariantInfo } from "@/utils/projects";
 
 /** Matches the canvas: the spacing between tiles and the pad around them. */

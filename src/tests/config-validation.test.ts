@@ -14,7 +14,7 @@ const loadWith = async (contents: string) => {
   writeFileSync(path.join(dir, "firecanvas.config.json"), contents, "utf8");
   vi.resetModules();
   process.env.FIRECANVAS_APP_DIR = dir;
-  return await import("@/utils/config");
+  return await import("@/utils/load-config");
 };
 
 const warned = (spy: { mock: { calls: unknown[][] } }): string =>
@@ -94,10 +94,10 @@ describe("values of the wrong shape", () => {
 
   it("keeps the default for autoDetectBrowser written as text", async () => {
     const { config } = await loadWith(
-      JSON.stringify({ thumbnails: { autoDetectBrowser: "false" } }),
+      JSON.stringify({ thumbnails: { autoDetectBrowser: "true" } }),
     );
 
-    expect(config.thumbnails.autoDetectBrowser).toBe(true);
+    expect(config.thumbnails.autoDetectBrowser).toBe(false);
     expect(warned(warn)).toContain("thumbnails.autoDetectBrowser");
   });
 
@@ -110,14 +110,14 @@ describe("values of the wrong shape", () => {
           mobile: { width: 400, height: 800 },
           presets: { phone: [390, 844] },
         },
-        thumbnails: { autoDetectBrowser: false },
+        thumbnails: { autoDetectBrowser: true },
       }),
     );
 
     expect(config.newProject.layout).toBe("single");
     expect(config.variants.mobile).toEqual({ width: 400, height: 800 });
     expect(Object.keys(config.variants.presets)).toEqual(["phone"]);
-    expect(config.thumbnails.autoDetectBrowser).toBe(false);
+    expect(config.thumbnails.autoDetectBrowser).toBe(true);
   });
 
   it("lets the variant listing work after a bad size", async () => {
@@ -139,7 +139,7 @@ describe("a valid file", () => {
           web: { width: 1200, height: 1800 },
           mobile: { width: 360, height: 640 },
         },
-        thumbnails: { autoDetectBrowser: false },
+        thumbnails: { autoDetectBrowser: true },
       }),
     );
 
@@ -150,7 +150,7 @@ describe("a valid file", () => {
     });
     expect(config.variants.web).toEqual({ width: 1200, height: 1800 });
     expect(config.variants.mobile).toEqual({ width: 360, height: 640 });
-    expect(config.thumbnails.autoDetectBrowser).toBe(false);
+    expect(config.thumbnails.autoDetectBrowser).toBe(true);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -169,7 +169,7 @@ describe("a valid file", () => {
   it("does not warn about the shipped file", async () => {
     vi.resetModules();
     process.env.FIRECANVAS_APP_DIR = process.cwd();
-    await import("@/utils/config");
+    await import("@/utils/load-config");
 
     expect(warn).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();

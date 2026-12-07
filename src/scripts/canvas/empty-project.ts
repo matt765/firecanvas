@@ -36,6 +36,7 @@ export const initDeleteProject = () => {
       ],
       confirmLabel: "Delete",
       danger: true,
+      wide: true,
       onConfirm: async () => {
         let response;
         try {

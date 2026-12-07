@@ -61,17 +61,6 @@ const { dismissible = true, class: className, ...rest } = Astro.props;
     color: var(--text-muted);
   }
 
-  /** The tooltip around the button takes its corner, so the bubble sits under it. */
-  .fc-modal .tooltip:has(> .fc-modal-close) {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
-  }
-
-  .fc-modal .tooltip > .fc-modal-close {
-    position: static;
-  }
-
   @media (hover: hover) {
     .fc-modal .fc-modal-close:hover {
       background: transparent;

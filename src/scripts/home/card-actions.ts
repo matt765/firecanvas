@@ -305,6 +305,7 @@ export const initCardActions = ({
         ],
         confirmLabel: "Delete",
         danger: true,
+        wide: true,
         onConfirm: () => {
           return send(projectUrl(slug), { method: "DELETE" }, () => {
             moveProjectKeys(slug);

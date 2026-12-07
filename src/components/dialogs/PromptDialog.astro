@@ -16,16 +16,14 @@ import Modal from "@/components/dialogs/Modal.astro";
   dismissible={false}
 >
   <form class="panel fc-modal-panel" id="fc-dialog-form">
-    <Tooltip text="Close" placement="bottom">
-      <Button
-        type="button"
-        class="fc-modal-close"
-        id="fc-dialog-close"
-        aria-label="Close"
-      >
-        <CloseIcon width={18} height={18} aria-hidden="true" />
-      </Button>
-    </Tooltip>
+    <Button
+      type="button"
+      class="fc-modal-close"
+      id="fc-dialog-close"
+      aria-label="Close"
+    >
+      <CloseIcon width={18} height={18} aria-hidden="true" />
+    </Button>
     <h2 class="title" id="fc-dialog-title"></h2>
     <p class="text" id="fc-dialog-text"></p>
     <div class="paths" id="fc-dialog-paths" hidden></div>
@@ -92,6 +90,10 @@ import Modal from "@/components/dialogs/Modal.astro";
     inline-size: min(28rem, calc(100vw - var(--space-5) * 2));
   }
 
+  .fc-dialog[data-wide] {
+    inline-size: min(34rem, calc(100vw - var(--space-5) * 2));
+  }
+
   .panel {
     position: relative;
     gap: var(--space-4);
@@ -101,9 +103,8 @@ import Modal from "@/components/dialogs/Modal.astro";
   .title {
     margin: 0;
     padding-inline-end: var(--space-5);
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
   }
 
   .text {

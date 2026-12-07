@@ -69,7 +69,7 @@ const DEFAULTS: FireCanvasConfig = {
       "desktop-wide": { size: [1920, 1080], label: "Desktop wide" },
     }),
   },
-  thumbnails: { autoDetectBrowser: true },
+  thumbnails: { autoDetectBrowser: false },
 };
 
 /**

@@ -8,8 +8,8 @@ import {
   THUMBNAIL_ENGINE_COOKIE,
   thumbnailEngine,
 } from "@/utils/browser-shot";
-import { config } from "@/utils/config";
 import { fromThisApp, methodNotAllowed } from "@/utils/http";
+import { config } from "@/utils/load-config";
 import { isMissing } from "@/utils/project-meta";
 import {
   coverStamp,

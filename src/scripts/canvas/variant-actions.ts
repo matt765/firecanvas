@@ -176,6 +176,7 @@ export const deleteVariant = (file: string, isLast: () => boolean) => {
     ],
     confirmLabel: "Delete",
     danger: true,
+    wide: true,
     onConfirm: async () => {
       /** The last variant leaves for the empty view, which is drawn on the server. */
       const last = isLast();

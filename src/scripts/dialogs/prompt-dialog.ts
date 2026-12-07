@@ -244,6 +244,7 @@ export const initPromptDialog = () => {
         config.confirmLabel || (notice ? "Close" : "OK");
       confirm.classList.toggle("danger", config.danger === true);
       confirm.classList.toggle("primary", config.danger !== true);
+      dialog.toggleAttribute("data-wide", config.wide === true);
       setBusy(false);
 
       dialog.showModal();

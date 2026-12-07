@@ -11,6 +11,8 @@ export interface FcDialogOptions {
   confirmLabel?: string;
   danger?: boolean;
   dismissOnly?: boolean;
+  /** A long text gets a wider box. */
+  wide?: boolean;
   onConfirm?: (
     value: string,
   ) => string | null | undefined | Promise<string | null | undefined>;

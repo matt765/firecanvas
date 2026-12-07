@@ -54,8 +54,11 @@ const { pagesEnabled, isCanvas, scope = "canvas" } = Astro.props;
         <input id="view-one-row" type="checkbox" />
       </label>
       <Tooltip
-        text="This option allows user to drag & drop variants anywhere on the screen instead of keeping them in the grid. Reordering variants is disabled when this is active."
-        placement="top"
+        text={
+          "This option lets you place variants anywhere on the canvas instead of keeping them in the grid. While it is on, reordering is switched off.\n\n" +
+          "The Free placement positions are saved in the local storage of your browser."
+        }
+        placement="bottom"
         delay="500ms"
       >
         <label class="view-row">
@@ -63,10 +66,19 @@ const { pagesEnabled, isCanvas, scope = "canvas" } = Astro.props;
           <input id="view-free" type="checkbox" />
         </label>
       </Tooltip>
-      <label class="view-row">
-        <span>Fixed height</span>
-        <input id="view-fixed-height" type="checkbox" />
-      </label>
+      <Tooltip
+        text={
+          "This option crops every variant to one common height.\n\n" +
+          "It is only a visual change on the canvas and does not change the HTML files."
+        }
+        placement="bottom"
+        delay="500ms"
+      >
+        <label class="view-row">
+          <span>Fixed height</span>
+          <input id="view-fixed-height" type="checkbox" />
+        </label>
+      </Tooltip>
       <div class="view-row" id="view-height-row" hidden>
         <label for="view-height">Height in px</label>
         <span class="stepper">
@@ -82,9 +94,11 @@ const { pagesEnabled, isCanvas, scope = "canvas" } = Astro.props;
       </div>
       <Tooltip
         text={
-          "Fixed height crops every variant to the height you set.\nOff, the crop is a plain window and the wheel zooms the canvas anywhere.\nOn, a cropped variant gets its own bar and the wheel scrolls it instead."
+          'This option controls scrolling inside variants when the "Fixed height" option is enabled.\n\n' +
+          "• When it is off, the variants have no scrollbar, and the mouse wheel zooms the canvas as usual, including when the pointer is over a variant.\n" +
+          "• When it is on, each cropped variant gets its own scrollbar, and the mouse wheel over a variant scrolls that variant instead of zooming the canvas."
         }
-        placement="top"
+        placement="bottom"
         delay="500ms"
       >
         <label class="view-row">
@@ -107,7 +121,7 @@ const { pagesEnabled, isCanvas, scope = "canvas" } = Astro.props;
       </Button>
     </>
   )}
-  {scope === "canvas" && (
+  {scope !== "pages" && (
     <Button type="button" id="view-reset">
       Reset all settings
     </Button>

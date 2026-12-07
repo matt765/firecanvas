@@ -344,7 +344,9 @@ travel along.
 
 Everything in the **Project settings** menu is shared by all pages of a project:
 **Set common width** and **Reset all settings** act on the whole project. Only
-the spots **Free placement** remembers are kept per page.
+the spots **Free placement** remembers are kept per page. **Reset all settings**
+is in this menu on the canvas and in the single view, and wherever you use it,
+it resets the settings of both views.
 
 ## Export
 
@@ -428,11 +430,11 @@ tag, and a width you pick on the canvas (on the variant's title bar or with
 Two ways to draw them, picked under **Thumbnail engine** in the Settings
 drawer:
 
-- **Look for Chromium** (default). FireCanvas opens the variant as an ordinary
+- **Look for Chromium**. FireCanvas opens the variant as an ordinary
   page in a Chromium-based browser you already have and photographs it, which
   is exact and fills the cache for every browser. If none is found, the drawer
   says so and the cards are drawn as with **Current browser**.
-- **Current browser**. The page redraws the variant into an image itself, and
+- **Current browser** (default). The page redraws the variant into an image itself, and
   nothing is searched for on your disk or launched to draw it. Only
   Chromium-based browsers manage this - Firefox and Safari either refuse or get
   it wrong - so there the cards keep showing the live frame until some Chromium
@@ -445,6 +447,75 @@ drawer:
 The choice is kept in a cookie in that browser and wins over
 `thumbnails.autoDetectBrowser`, which only sets where a browser without a
 choice starts.
+
+## `_project.json`
+
+Every project folder has one `_project.json` file. It is the project's data,
+not a variant, and the app writes it for you. Because it sits in the project
+folder, every browser and every computer that opens the project sees the same
+data.
+
+It holds:
+
+- the project's name, its kind (`web` or `mobile`) and its view mode (canvas or
+  single variant view)
+- the pages: the name of the first page, whether pages are turned on, and for
+  every other page its folder and its name
+- for every page: the order of its variants, the widths you set yourself, the
+  measured heights of the variants and the notes
+
+Widths work like this. A variant is shown at the width its HTML file declares
+in its `firecanvas:viewport` tag. Without the tag it is 1440 px wide, or 393 px
+in a mobile project. Those widths come from the HTML files and are not written
+to `_project.json`. When you set a width yourself, on one variant in its width
+menu or on every variant with **Set common width**, it is saved in
+`_project.json` and shown instead of the width from the HTML file. **Set common
+width** works the same as setting that width on each variant one by one.
+**Reset all settings** removes the widths you set, and the widths from the HTML
+files are used again.
+
+The heights are measured by the app, so the next visit, in any browser, draws
+every variant at its full height from the start.
+
+Rename, duplicate, move and delete variants, pages and projects in the app
+rather than in the folders: the app carries their order, widths and notes
+along. A broken `_project.json` stops the project in the app - its order,
+pages, widths and notes - until the file is fixed. The few changes an agent may
+make to it by hand, and how, are described in [`AGENTS.md`](AGENTS.md), _The
+project file_.
+
+## Where FireCanvas keeps things
+
+Some things are saved in the project folder, so every browser sees them. Others
+are saved only in the browser you use, so another browser or computer starts
+without them.
+
+Saved in the project folder:
+
+- **The HTML files of the variants** hold the variants themselves and the width
+  each one declares in its `firecanvas:viewport` tag. The app never edits them.
+- **`_project.json`** holds the project's name, its view mode, its pages, the
+  order of the variants, the widths you set yourself (for one variant or with
+  **Set common width**), the measured heights of the variants and the notes.
+- **`DESIGN.md`** holds the design system you picked for the project.
+- **`projects/_thumbs`** holds the thumbnails of the project list. They are
+  shared by every browser.
+
+Saved only in the local storage of your browser:
+
+- the settings from the **Settings** drawer: theme, background pattern,
+  alternative font, homepage pagination and the default number of variants per
+  row
+- the project list: list or grid view, sorting, your custom order of projects
+  and the number of cards per row
+- the view settings of each project: variants per row, **All in one row**,
+  **Free placement** and its positions, **Fixed height** with its height in px,
+  and **Scrollbar on fixed height**. **Reset all settings** clears these, and
+  the widths you set yourself in `_project.json`.
+
+Saved in a cookie of your browser: the thumbnail engine, and the list or grid
+view of the project list, so the server can draw the page that way from the
+start.
 
 ## Configuration
 
@@ -463,7 +534,7 @@ sensible defaults already filled in:
       "iphone-15-pro": { "size": [393, 852], "label": "iPhone 15 Pro" }
     }
   },
-  "thumbnails": { "autoDetectBrowser": true }
+  "thumbnails": { "autoDetectBrowser": false }
 }
 ```
 
@@ -483,12 +554,13 @@ sensible defaults already filled in:
   label when its name is one of the built-in presets, and its own name
   otherwise. `mobile` and `tablet` carry no label on purpose. `web.height` is
   unused: such a variant grows with its content.
-- `thumbnails.autoDetectBrowser` - `true` by default: the thumbnail engine
-  starts on **Look for Chromium**, which looks for an installed Chromium-based
-  browser (Chrome, Edge, Brave, Chromium) in the standard install locations
-  and launches it, headless, to render thumbnails. `false` starts
-  it on **Current browser**. Either way the choice made in the Settings drawer
-  wins. See _Project thumbnails_ above.
+- `thumbnails.autoDetectBrowser` - `false` in the shipped file: the thumbnail
+  engine starts on **Current browser**, and nothing is searched for or
+  launched. `true` starts it on **Look for Chromium**, which looks for an
+  installed Chromium-based browser (Chrome, Edge, Brave, Chromium) in the
+  standard install locations and launches it, headless, to render thumbnails.
+  Either way the choice made in the Settings drawer wins. See _Project
+  thumbnails_ above.
 
 The file is read when the server starts, so a change takes effect on the next
 `npm run dev` or `npm start`.

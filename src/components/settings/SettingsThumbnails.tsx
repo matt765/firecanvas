@@ -15,9 +15,16 @@ type ToastWindow = Window & {
 const ENGINE_COOKIE = "firecanvas.thumbnailEngine";
 
 const ENGINE_TIP =
-  "Current browser: this tab draws the previews live. Close to the real page, and only Chrome, Edge and similar can do it. A preview drawn earlier is still used when there is one.\n" +
-  "Look for Chromium: a browser on your computer takes exact shots in the background, for every browser.\n" +
-  "When one is found it starts on the missing previews right away. Going back to Current browser applies after you reload the project list.";
+  "The thumbnail engine setting is needed because Firefox and Safari cannot generate thumbnails by themselves: Firefox mixes up the pictures between project cards, and Safari blocks it for security reasons.\n\n" +
+  '• "Current browser" - If you are not using a Chromium-based browser (Chrome, Edge or Brave), the project thumbnails on the homepage will load with a spinner every time you open the homepage.\n' +
+  '• "Look for Chromium" - FireCanvas will look for Chrome, Edge, Brave or Chromium in the standard install folders on your computer (Program Files and AppData\\Local on Windows) and use it to generate the thumbnails as images. Once they are generated, they show up instantly without spinners in the project cards every time you open the homepage.\n\n' +
+  "Good to know:\n" +
+  "1. If you already use Chrome or Edge, this option will not change anything for you, so you can skip it.\n" +
+  "2. Thumbnails are shared by all browsers. If you open FireCanvas in Chrome or Edge first and give it a moment to generate the thumbnails, they will show up later in Firefox too.\n\n" +
+  "I added this option instead of just making FireCanvas always look for Chromium, because I thought that not everyone would want an app to check their computer for installed browsers by default, without being asked first.";
+
+const ENGINE_HINT = "Click for more information";
+const INFO_TITLE_ID = "settings-thumbnail-engine-info-title";
 
 const MISSING_ID = "settings-thumbnail-engine-missing";
 const MISSING_MESSAGE = "No Chromium-based browser found on this computer";
@@ -45,6 +52,9 @@ export const ThumbnailEngineSection = () => {
   const [searching, setSearching] = useState(false);
   const [missing, setMissing] = useState(false);
   const searchRef = useRef(0);
+  const infoRef = useRef<HTMLDialogElement>(null);
+
+  const closeInfo = () => infoRef.current?.close();
 
   /** Picks up the engine and the last browser lookup the server stamped on the root. */
   useEffect(() => {
@@ -108,7 +118,7 @@ export const ThumbnailEngineSection = () => {
           Thumbnail engine
         </label>
         <HoverTooltip
-          text={ENGINE_TIP}
+          text={ENGINE_HINT}
           placement="top"
           bubbleId="settings-thumbnail-engine-tip"
         >
@@ -117,6 +127,8 @@ export const ThumbnailEngineSection = () => {
             className="settings-info"
             aria-label="About thumbnail engines"
             aria-describedby="settings-thumbnail-engine-tip"
+            aria-haspopup="dialog"
+            onClick={() => infoRef.current?.showModal()}
           >
             <svg
               viewBox="0 0 24 24"
@@ -125,7 +137,7 @@ export const ThumbnailEngineSection = () => {
               fill="currentColor"
               aria-hidden="true"
             >
-              <path d="M5.76282 17H20V5H4V18.3851L5.76282 17ZM6.45455 19L2 22.5V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V18C22 18.5523 21.5523 19 21 19H6.45455Z" />
+              <path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM11 15H13V17H11V15ZM13 13.3551V14H11V12.5C11 11.9477 11.4477 11.5 12 11.5C12.8284 11.5 13.5 10.8284 13.5 10C13.5 9.17157 12.8284 8.5 12 8.5C11.2723 8.5 10.6656 9.01823 10.5288 9.70577L8.56731 9.31346C8.88637 7.70919 10.302 6.5 12 6.5C13.933 6.5 15.5 8.067 15.5 10C15.5 11.5855 14.4457 12.9248 13 13.3551Z" />
             </svg>
           </button>
         </HoverTooltip>
@@ -146,6 +158,42 @@ export const ThumbnailEngineSection = () => {
           {MISSING_MESSAGE}
         </p>
       )}
+      <dialog
+        ref={infoRef}
+        className="fc-modal settings-info-dialog"
+        aria-labelledby={INFO_TITLE_ID}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeInfo();
+        }}
+        data-vaul-no-drag
+      >
+        <div className="fc-modal-panel settings-info-panel">
+          <button
+            type="button"
+            className="fc-modal-close"
+            aria-label="Close"
+            onClick={closeInfo}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <h2 className="settings-info-title" id={INFO_TITLE_ID}>
+            Thumbnail engine
+          </h2>
+          <p className="settings-info-text">{ENGINE_TIP}</p>
+        </div>
+      </dialog>
     </div>
   );
 };

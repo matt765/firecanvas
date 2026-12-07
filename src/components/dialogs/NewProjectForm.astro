@@ -1,7 +1,7 @@
 ---
 import Button from "@/components/common/Button.astro";
 import TextInput from "@/components/common/TextInput.astro";
-import { config } from "@/utils/config";
+import { config } from "@/utils/load-config";
 
 export interface Props {
   title?: string;
@@ -35,7 +35,7 @@ const { title, titleId } = Astro.props;
   </div>
 
   <div class="field">
-    <label id="new-project-layout-label">Variant layout</label>
+    <label id="new-project-layout-label">View mode</label>
     <div
       class="radio-group"
       role="radiogroup"
@@ -57,9 +57,12 @@ const { title, titleId } = Astro.props;
           value="single"
           checked={config.newProject.layout === "single"}
         />
-        <span>Single view</span>
+        <span>Single variant view</span>
       </label>
     </div>
+    <p class="hint">
+      You can change the view mode at any time later in the project settings.
+    </p>
   </div>
 
   <p class="error" id="new-project-error" role="alert"></p>
@@ -202,6 +205,11 @@ const { title, titleId } = Astro.props;
     padding: var(--space-4);
     font-size: 0.9375rem;
   }
+  .hint {
+    margin: calc(var(--space-3) + 0.4rem) 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
   .error {
     margin: 0;
     color: var(--danger);
@@ -221,7 +229,7 @@ const { title, titleId } = Astro.props;
     grid-auto-columns: 1fr;
     align-self: flex-end;
     gap: var(--space-3);
-    margin-top: var(--space-2);
+    margin-top: calc(var(--space-2) + 0.5rem);
   }
   .cancel {
     display: inline-flex;

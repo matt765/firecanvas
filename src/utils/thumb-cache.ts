@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 
-import { config } from "@/utils/config";
+import { config } from "@/utils/load-config";
 import { isMissing, reportOnce } from "@/utils/project-meta";
 import { isValidSlug, PROJECTS_DIR } from "@/utils/projects";
 

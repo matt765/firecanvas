@@ -4,8 +4,8 @@ import path from "node:path";
 import type { APIRoute } from "astro";
 
 import { findBrowser, shoot } from "@/utils/browser-shot";
-import { config } from "@/utils/config";
 import { fromThisApp, methodNotAllowed } from "@/utils/http";
+import { config } from "@/utils/load-config";
 import {
   isValidSlug,
   isValidVariantFile,

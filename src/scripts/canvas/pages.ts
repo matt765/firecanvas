@@ -247,6 +247,7 @@ export const initPages = () => {
         ],
         confirmLabel: "Delete page",
         danger: true,
+        wide: true,
         onConfirm: () => {
           return sendPagesAndLeave(
             "DELETE",

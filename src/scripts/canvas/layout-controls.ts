@@ -61,8 +61,6 @@ const btnViewReset = document.getElementById("view-reset");
 
 // === canvas layout controls ===
 
-const FREE_NOTICE_KEY = "firecanvas.freePlacementSeen";
-
 const applyView = () => {
   if (view.free) stage.dataset.free = "true";
   else delete stage.dataset.free;
@@ -79,32 +77,6 @@ const applyView = () => {
   if (inputFree) inputFree.checked = view.free;
   if (inputCropScroll) inputCropScroll.checked = cropScroll;
   scheduleLayout();
-};
-
-/** Said once, the first time the tiles stop arranging themselves. */
-const freePlacementNotice = () => {
-  let seen = null;
-  try {
-    seen = localStorage.getItem(FREE_NOTICE_KEY);
-  } catch (error) {
-    console.error(error);
-  }
-  if (seen === "true" || !window.fcDialog) return;
-  window.fcDialog.open({
-    title: "Free placement",
-    text:
-      "Drag a variant by its title bar to put it anywhere, and let tiles " +
-      "overlap if you want. Reordering is off while this is on, and the " +
-      "numbers stop meaning position. Your arrangement is remembered. " +
-      "Turn this off to go back to rows.",
-    dismissOnly: true,
-    confirmLabel: "Got it",
-  });
-  try {
-    localStorage.setItem(FREE_NOTICE_KEY, "true");
-  } catch (error) {
-    console.error(error);
-  }
 };
 
 export const initLayoutControls = () => {
@@ -245,10 +217,7 @@ export const initLayoutControls = () => {
   if (inputFree) {
     inputFree.addEventListener("change", () => {
       view.free = inputFree.checked;
-      if (view.free) {
-        seedPlaces();
-        freePlacementNotice();
-      }
+      if (view.free) seedPlaces();
       saveView();
       applyView();
     });
@@ -257,11 +226,8 @@ export const initLayoutControls = () => {
   initCropScroll(inputCropScroll);
 };
 
-/**
- * Everything this project remembers, back to what a first visit shows.
- * The order of the variants is the one thing kept.
- */
-const resetAllSettings = async () => {
+/** What this project keeps in this browser, on every page, back to a first visit. */
+const clearStoredSettings = () => {
   try {
     localStorage.removeItem(VIEW_KEY);
     localStorage.removeItem(ROOT_LAYOUT_KEY);
@@ -281,6 +247,24 @@ const resetAllSettings = async () => {
   view.oneRow = false;
   view.free = false;
   view.places = {};
+  setHeightSettings("auto", DEFAULT_FIXED_HEIGHT, false);
+};
+
+/**
+ * The single view shows none of the canvas settings, so clearing what is
+ * stored is all it needs; the watcher hands back the cleared widths.
+ */
+export const resetSingleSettings = () => {
+  clearStoredSettings();
+  return saveProjectWidth(0);
+};
+
+/**
+ * Everything this project remembers, back to what a first visit shows.
+ * The order of the variants is the one thing kept.
+ */
+const resetAllSettings = async () => {
+  clearStoredSettings();
 
   const overridden: HTMLElement[] = Array.prototype.slice.call(
     stage.querySelectorAll(".variant[data-width-override]"),
@@ -290,7 +274,6 @@ const resetAllSettings = async () => {
     applyVariantWidth(node);
   });
 
-  setHeightSettings("auto", DEFAULT_FIXED_HEIGHT, false);
   updateHeightUI();
   applyHeightAll();
 
@@ -321,35 +304,39 @@ export const initShareButton = () => {
   });
 };
 
+/** The same reset in both views; each passes what resetting means for it. */
+export const initResetButton = (reset: () => Promise<boolean>) => {
+  if (!btnViewReset) return;
+  btnViewReset.addEventListener("click", () => {
+    closeVariantMenu();
+    if (!window.fcDialog) return;
+    window.fcDialog.open({
+      title: "Reset all settings",
+      text:
+        "This action resets all data saved in the local storage of this browser for this project on all of its pages, in both the canvas view and the single variant view:\n\n" +
+        "• Variants per row\n" +
+        "• All in one row\n" +
+        "• Free placement and the Free placement positions of your variants\n" +
+        "• Fixed height and its height in px\n" +
+        "• Scrollbar on fixed height\n\n" +
+        "Additionally, it resets the widths you set for variants yourself, which are saved in the project's _project.json file.\n\n" +
+        "The order of variants, notes and chosen design system stay as they are.",
+      confirmLabel: "Reset",
+      danger: true,
+      wide: true,
+      onConfirm: async () => {
+        if (await reset()) {
+          if (window.fcToast) window.fcToast("Settings reset");
+        }
+        return null;
+      },
+    });
+  });
+};
+
 export const initViewActions = () => {
   initShareButton();
-
-  if (btnViewReset) {
-    btnViewReset.addEventListener("click", () => {
-      closeVariantMenu();
-      if (!window.fcDialog) return;
-      window.fcDialog.open({
-        title: "Reset all settings",
-        text:
-          "Clears everything this project remembers here:\n\n" +
-          "• Variants per row, all in one row, free placement\n" +
-          "• The arrangement free placement remembered\n" +
-          "• Widths set by hand, on one variant or on all of them\n" +
-          "• Height mode, its fixed height and the scrollbar on it\n\n" +
-          "Every page of the project is reset.\n" +
-          "The view goes back to where the project opens. " +
-          "The order of the variants is kept.",
-        confirmLabel: "Reset",
-        danger: true,
-        onConfirm: async () => {
-          if (await resetAllSettings()) {
-            if (window.fcToast) window.fcToast("Settings reset");
-          }
-          return null;
-        },
-      });
-    });
-  }
+  initResetButton(resetAllSettings);
 
   if (view.free) seedPlaces();
   applyView();

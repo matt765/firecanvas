@@ -35,17 +35,15 @@ import Modal from "@/components/dialogs/Modal.astro";
           </Button>
         </Tooltip>
       </div>
-      <Tooltip text="Close (Esc)" placement="bottom" offset="-1rem">
-        <Button
-          id="fc-code-view-close"
-          class="cv-icon cv-close"
-          type="button"
-          aria-label="Close code view"
-          data-modal-close
-        >
-          <CloseIcon width={20} height={20} aria-hidden="true" />
-        </Button>
-      </Tooltip>
+      <Button
+        id="fc-code-view-close"
+        class="cv-icon cv-close"
+        type="button"
+        aria-label="Close code view"
+        data-modal-close
+      >
+        <CloseIcon width={20} height={20} aria-hidden="true" />
+      </Button>
     </div>
     <p class="cv-status" id="fc-code-view-status" role="status"></p>
     <div class="cv-code-wrap" id="fc-code-view-wrap">

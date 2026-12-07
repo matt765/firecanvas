@@ -25,7 +25,7 @@
     }
   },
   "thumbnails": {
-    "//": "The starting choice of the thumbnail engine, until it is changed in the settings drawer. Left true, which is the default, FireCanvas looks for an installed Chromium-based browser (Chrome, Edge, Brave, Chromium) in the standard install locations for your platform, then launches it headless to render project thumbnails on the server, so every browser shows them instantly. Set to false and nothing is searched for and nothing is launched: thumbnails are drawn by your own browser while the project list is open, which only Chromium-based browsers can do, so Firefox and Safari show a live preview of each project until some Chromium browser has filled the cache.",
-    "autoDetectBrowser": true
+    "//": "The starting choice of the thumbnail engine, until it is changed in the settings drawer. Left false, as shipped, nothing is searched for and nothing is launched: thumbnails are drawn by your own browser while the project list is open, which only Chromium-based browsers can do, so Firefox and Safari show a live preview of each project until some Chromium browser has filled the cache. Set to true and FireCanvas looks for an installed Chromium-based browser (Chrome, Edge, Brave, Chromium) in the standard install locations for your platform, then launches it headless to render project thumbnails on the server, so every browser shows them instantly.",
+    "autoDetectBrowser": false
   }
 }

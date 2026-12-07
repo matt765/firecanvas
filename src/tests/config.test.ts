@@ -21,7 +21,7 @@ const appDir = (contents?: string): string => {
 const loadFrom = async (dir: string) => {
   vi.resetModules();
   process.env.FIRECANVAS_APP_DIR = dir;
-  return await import("@/utils/config");
+  return await import("@/utils/load-config");
 };
 
 afterEach(async () => {
@@ -33,7 +33,7 @@ describe("reading the config file", () => {
   it("falls back to defaults when there is no file", async () => {
     const { config } = await loadFrom(appDir());
 
-    expect(config.thumbnails.autoDetectBrowser).toBe(true);
+    expect(config.thumbnails.autoDetectBrowser).toBe(false);
     expect(config.canvas.referenceWidth).toBe(1440);
     expect(config.newProject.layout).toBe("canvas");
   });
@@ -42,7 +42,7 @@ describe("reading the config file", () => {
     const { config } = await loadFrom(appDir("{ this is not json"));
 
     expect(config.canvas.referenceHeight).toBe(900);
-    expect(config.thumbnails.autoDetectBrowser).toBe(true);
+    expect(config.thumbnails.autoDetectBrowser).toBe(false);
   });
 
   it("takes the settings the file carries", async () => {
@@ -50,13 +50,13 @@ describe("reading the config file", () => {
       appDir(
         JSON.stringify({
           canvas: { referenceWidth: 1280, referenceHeight: 720 },
-          thumbnails: { autoDetectBrowser: false },
+          thumbnails: { autoDetectBrowser: true },
         }),
       ),
     );
 
     expect(config.canvas.referenceWidth).toBe(1280);
-    expect(config.thumbnails.autoDetectBrowser).toBe(false);
+    expect(config.thumbnails.autoDetectBrowser).toBe(true);
   });
 
   it("keeps the default for every section the file leaves out", async () => {
@@ -74,7 +74,7 @@ describe("reading the config file", () => {
     );
 
     expect(config.canvas.referenceWidth).toBe(1440);
-    expect(config.thumbnails.autoDetectBrowser).toBe(true);
+    expect(config.thumbnails.autoDetectBrowser).toBe(false);
   });
 });
 

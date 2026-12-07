@@ -2,7 +2,7 @@ import { lstatSync, realpathSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 
-import { config } from "@/utils/config";
+import { config } from "@/utils/load-config";
 import {
   PROJECT_FILE,
   readProjectFile,
