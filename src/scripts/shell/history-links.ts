@@ -1,3 +1,5 @@
+const BACK_FALLBACK_MS = 300;
+
 /**
  * A link back to the page we arrived from goes through history instead of
  * a fresh navigation, so the browser can restore it from the back/forward
@@ -30,6 +32,23 @@ export const initHistoryLinks = () => {
     if (history.length <= 1) return;
 
     event.preventDefault();
+    /**
+     * Neither the referrer nor history.length says what sits right before
+     * this entry, so a step back that leaves the page in place falls back to
+     * the link itself. The timer is cleared on the way out, or a page restored
+     * from the back/forward cache would run it on its return.
+     */
+    const href = target.href;
+    const fallback = setTimeout(() => {
+      location.assign(href);
+    }, BACK_FALLBACK_MS);
+    window.addEventListener(
+      "pagehide",
+      () => {
+        clearTimeout(fallback);
+      },
+      { once: true },
+    );
     history.back();
   });
 };
