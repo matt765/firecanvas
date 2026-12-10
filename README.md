@@ -211,7 +211,8 @@ runs on your own computer, and a separate phone or tablet cannot reach it. On a
 touch screen one finger pans, two fingers pinch to zoom.
 
 - `+` / `−` - zoom the canvas in and out
-- `0` or `Space` - 100% zoom, back to the top-left corner of the canvas
+- `Space` - back to the view the page opened at, fitted to its variants
+- `0` - 100% zoom, back to the top-left corner of the canvas
 - arrow keys - move around the canvas (`Shift` moves further)
 - toolbar: add a note (its tooltip counts the open notes of the variants shown
   on the canvas of this page, as in _Add note (Currently: 3)_),

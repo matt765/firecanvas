@@ -66,6 +66,17 @@ export const startView = (row: {
 };
 
 /**
+ * The opening view needs the tiles' first row, which this module cannot import
+ * without a cycle, so the page hands over how to fit it. Until then Space falls
+ * back to the fixed start.
+ */
+let fitOpeningView = () => setTransform(INITIAL_SCALE, INITIAL_TX, INITIAL_TY);
+
+export const setOpeningView = (fit: () => void) => {
+  fitOpeningView = fit;
+};
+
+/**
  * Marks the stage while the zoom changes, so fewer variants load at a time until
  * it settles (live-frames.ts). The scale variable follows only once it settles:
  * every element sized against it is restyled when it changes, and doing that
@@ -476,11 +487,16 @@ export const initTransform = () => {
     }
     if (e.ctrlKey || e.metaKey || canvasKeysBlocked(e)) return;
     if (e.altKey && !ALT_ZOOM_KEYS.includes(e.key)) return;
-    if (e.key === "0" || e.key === " ") {
-      if (e.key === " ") e.preventDefault();
+    if (e.key === "0") {
       scale = 1;
       tx = 0;
       ty = 0;
+      apply();
+    }
+    /** Space returns to where the page opened, fitted to its variants. */
+    if (e.key === " ") {
+      e.preventDefault();
+      fitOpeningView();
       apply();
     }
     if (e.key === "+" || e.key === "=") {

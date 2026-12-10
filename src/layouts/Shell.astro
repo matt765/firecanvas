@@ -3,7 +3,9 @@ import "@/styles/globals.css";
 
 import { Font } from "astro:assets";
 
+import appleTouchIconUrl from "@/assets/apple-touch-icon.png?url";
 import CloseIcon from "@/assets/close.svg";
+import faviconPngUrl from "@/assets/favicon.png?url";
 import faviconUrl from "@/assets/favicon.svg?url";
 import MarkIcon from "@/assets/mark.svg";
 import MoonIcon from "@/assets/moon.svg";
@@ -50,7 +52,13 @@ const engine = thumbnailEngine(
     <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#151619" />
     <title>{title ? `${title} | FireCanvas` : "FireCanvas"}</title>
+    <meta
+      name="description"
+      content="Open source app with an infinite canvas for designing with your own AI coding agent"
+    />
     <link rel="icon" type="image/svg+xml" href={faviconUrl} />
+    <link rel="icon" type="image/png" sizes="192x192" href={faviconPngUrl} />
+    <link rel="apple-touch-icon" href={appleTouchIconUrl} />
     <Font cssVariable="--font-outfit" preload />
     <Font cssVariable="--font-dm-sans" preload />
     <script is:inline>

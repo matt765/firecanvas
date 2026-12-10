@@ -20,7 +20,12 @@ import { initPageTabs } from "@/scripts/canvas/page-tabs";
 import { initPages } from "@/scripts/canvas/pages";
 import { initSingleView } from "@/scripts/canvas/single-view";
 import { firstRow, initTileLayout } from "@/scripts/canvas/tile-layout";
-import { apply, initTransform, startView } from "@/scripts/canvas/transform";
+import {
+  apply,
+  initTransform,
+  setOpeningView,
+  startView,
+} from "@/scripts/canvas/transform";
 import { initVariantActions } from "@/scripts/canvas/variant-actions";
 import { initViewer } from "@/scripts/canvas/viewer";
 import { initWidthMenu } from "@/scripts/canvas/widths";
@@ -83,6 +88,7 @@ const initCanvas = () => {
   /** Fitted to the tiles just placed, before the canvas is first shown. */
   startView(firstRow());
   apply();
+  setOpeningView(() => startView(firstRow()));
 };
 
 const announceMissingPage = () => {
