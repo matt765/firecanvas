@@ -200,6 +200,14 @@ const updatedLabel = (updatedAt: string) => {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+  /** Room for the ring when Tab scrolls the card into view. */
+  .card {
+    scroll-margin-block: 0.5rem;
+  }
+  /** The card carries the ring; the title's own would be cut by its ellipsis box. */
+  .card-link:focus-visible {
+    outline: none;
+  }
   /**
   * Hardcoded box: 18 + 24 + 6 + 20 + 6 + 18 + 18. Every row height is a whole
   * pixel, so nothing lands on a half pixel and reflows or shimmers.
@@ -334,6 +342,10 @@ const updatedLabel = (updatedAt: string) => {
   }
   .card-menu-steps .flip svg {
     transform: rotate(180deg);
+  }
+  /** The arrows sit on the menu's top edge, which would cut a ring drawn outside. */
+  .card-menu .card-menu-steps button:focus-visible {
+    outline-offset: -2px;
   }
   .card-menu button[disabled] {
     opacity: 0.35;

@@ -49,6 +49,7 @@ import {
   hideConnectionLost,
   showConnectionLost,
 } from "@/scripts/common/connection-status";
+import { keepFocusInView } from "@/scripts/common/keep-focus-in-view";
 import type { VariantInfo } from "@/utils/project-variants";
 
 const { slug, page, refHeight, pageDir: diskDir } = readProjectData();
@@ -90,6 +91,7 @@ export const initSingleView = () => {
   const stage = document.querySelector<HTMLElement>(".single-stage");
   if (!stage || !sidebar) return;
 
+  keepFocusInView(sidebar);
   initSingleVariantData();
 
   let currentTitle = "";
@@ -369,7 +371,9 @@ export const initSingleView = () => {
       if (action === "path") {
         const target = filePath(file);
         if (!target || !navigator.clipboard) return;
-        const label = button.textContent;
+        /** Kept from the first click: a second one would otherwise read "Copied". */
+        const label = button.dataset.label || button.textContent || "";
+        button.dataset.label = label;
         try {
           await navigator.clipboard.writeText(target);
           button.textContent = "Copied";

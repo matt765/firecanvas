@@ -40,11 +40,22 @@
 html {
   scrollbar-gutter: stable;
   scrollbar-color: var(--bg-scrollbar-thumb) var(--bg-scrollbar-track);
+  /** Whatever Tab scrolls to stays clear of the sticky header, with room for its ring. */
+  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px) + 0.5rem);
+  scroll-padding-bottom: 0.5rem;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/**
+ * A project page never scrolls, so no room is held for a bar there: an empty
+ * gutter covers whatever reaches the window's right edge, open menus included.
+ */
+:root:has(> body[data-full-bleed="true"]) {
+  scrollbar-gutter: auto;
 }
 
 body {

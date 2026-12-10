@@ -146,6 +146,7 @@ const { view, hasProjects } = Astro.props;
   .sort option {
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
+    line-height: 1.5;
   }
   .sort option:hover,
   .sort option:focus {
@@ -160,10 +161,14 @@ const { view, hasProjects } = Astro.props;
     background: var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: var(--space-2) calc(var(--space-3) * 2 + 14px) var(--space-2)
-      var(--space-3);
+    padding: 0 calc(var(--space-3) * 2 + 14px) 0 var(--space-3);
     font-size: 0.9375rem;
     min-block-size: 44px;
+    /**
+     * base-select lays the closed text out as a plain block, top first, so the
+     * line fills the inside of the 44px box to sit in its middle.
+     */
+    line-height: 42px;
   }
   .sort:focus-visible {
     outline: 2px solid var(--accent);
@@ -190,6 +195,10 @@ const { view, hasProjects } = Astro.props;
   }
   .view-toggle button svg {
     display: block;
+  }
+  /** Drawn inside: the neighbour's fill would paint over a ring drawn outside. */
+  .view-toggle button:focus-visible {
+    outline-offset: -2px;
   }
   @media (max-width: 639.98px) {
     .controls {

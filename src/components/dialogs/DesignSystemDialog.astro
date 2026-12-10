@@ -2,8 +2,10 @@
 import CloseIcon from "@/assets/close.svg";
 import ExpandIcon from "@/assets/expand.svg";
 import ExternalLinkIcon from "@/assets/external-link.svg";
+import SearchIcon from "@/assets/search.svg";
 import Button from "@/components/common/Button.astro";
 import TextInput from "@/components/common/TextInput.astro";
+import Tooltip from "@/components/common/Tooltip.astro";
 import DesignSystemLook from "@/components/dialogs/DesignSystemLook.astro";
 import DesignSystemStage from "@/components/dialogs/DesignSystemStage.astro";
 import Modal from "@/components/dialogs/Modal.astro";
@@ -93,9 +95,11 @@ const ownPreview =
       )}
 
       <div class="ds-filters">
+        <SearchIcon width={16} height={16} aria-hidden="true" />
         <TextInput
           type="search"
           id="ds-search"
+          class="ds-search"
           placeholder="Search styles…"
           aria-label="Search styles"
           maxlength="100"
@@ -107,7 +111,8 @@ const ownPreview =
       <div
         class="ds-grid"
         id="ds-grid"
-        role="radiogroup"
+        tabindex="-1"
+        role="group"
         aria-label="Design systems"
       >
         <div
@@ -122,9 +127,7 @@ const ownPreview =
               type="button"
               class="ds-tile"
               data-key={NONE}
-              role="radio"
-              aria-checked="false"
-              tabindex="-1"
+              aria-pressed="false"
             >
               No design system
             </button>
@@ -151,21 +154,24 @@ const ownPreview =
                 type="button"
                 class="ds-tile"
                 data-key={OWN}
-                role="radio"
-                aria-checked="false"
-                tabindex="-1"
+                aria-pressed="false"
               >
                 {`Own DESIGN.md: ${design.name}`}
               </button>
               {ownPreview && (
-                <button
-                  type="button"
-                  class="ds-show"
-                  title="Look at the project's DESIGN.md"
-                  aria-label="Look at the project's DESIGN.md"
+                <Tooltip
+                  text="Look at the project's DESIGN.md"
+                  placement="bottom"
+                  offset="-4rem"
                 >
-                  <ExpandIcon width={14} height={14} aria-hidden="true" />
-                </button>
+                  <button
+                    type="button"
+                    class="ds-show"
+                    aria-label="Look at the project's DESIGN.md"
+                  >
+                    <ExpandIcon width={14} height={14} aria-hidden="true" />
+                  </button>
+                </Tooltip>
               )}
             </span>
             {design.blurb && <span class="ds-blurb">{design.blurb}</span>}
@@ -191,9 +197,7 @@ const ownPreview =
                 type="button"
                 class="ds-tile"
                 data-key={entry.id}
-                role="radio"
-                aria-checked="false"
-                tabindex="-1"
+                aria-pressed="false"
                 title={
                   entry.description
                     ? `${entry.name}: ${entry.description}`
@@ -202,14 +206,19 @@ const ownPreview =
               >
                 {entry.name}
               </button>
-              <button
-                type="button"
-                class="ds-show"
-                title={`Look at ${entry.name}`}
-                aria-label={`Look at ${entry.name}`}
+              <Tooltip
+                text={`Look at ${entry.name}`}
+                placement="bottom"
+                offset="-4rem"
               >
-                <ExpandIcon width={14} height={14} aria-hidden="true" />
-              </button>
+                <button
+                  type="button"
+                  class="ds-show"
+                  aria-label={`Look at ${entry.name}`}
+                >
+                  <ExpandIcon width={14} height={14} aria-hidden="true" />
+                </button>
+              </Tooltip>
             </span>
             {entry.blurb && <span class="ds-blurb">{entry.blurb}</span>}
           </div>
@@ -247,7 +256,7 @@ const ownPreview =
   .ds-dialog {
     inline-size: min(52rem, calc(100vw - var(--space-5) * 2));
     /** Fixed, so a message or an empty result never resizes the box. */
-    block-size: min(42rem, calc(100svh - var(--space-6) * 2));
+    block-size: min(44.1rem, calc(100svh - var(--space-6) * 2));
     overflow: hidden;
   }
 
@@ -296,7 +305,7 @@ const ownPreview =
   .ds-text,
   .ds-note {
     margin: 0;
-    color: var(--text-muted);
+    color: var(--text-dialog);
     font-size: 0.875rem;
   }
 
@@ -331,9 +340,26 @@ const ownPreview =
     color: var(--text);
   }
 
+  /** Built like the project list's search: the glass inside, the same height. */
   .ds-filters {
+    position: relative;
     display: flex;
+    align-items: center;
     gap: var(--space-2);
+  }
+
+  .ds-filters svg {
+    position: absolute;
+    left: var(--space-3);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .ds-search {
+    padding: var(--space-2) var(--space-3) var(--space-2)
+      calc(var(--space-3) * 2 + 16px);
+    font-size: 0.9375rem;
+    min-block-size: 44px;
   }
 
   .ds-browse {
@@ -427,6 +453,12 @@ const ownPreview =
     gap: var(--space-1);
   }
 
+  /** Above the card's own press overlay, with the bubble it carries. */
+  .ds-cell-foot :global(.tooltip) {
+    flex: none;
+    z-index: 2;
+  }
+
   .ds-tile {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -485,7 +517,7 @@ const ownPreview =
     }
   }
 
-  .ds-cell:has(.ds-tile[aria-checked="true"]) {
+  .ds-cell:has(.ds-tile[aria-pressed="true"]) {
     border-color: var(--accent);
     outline: 1px solid var(--accent);
   }
@@ -502,6 +534,11 @@ const ownPreview =
   .ds-cell:has(.ds-tile:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  /** The cell carries the ring; the name inside would draw a second one. */
+  .ds-tile:focus-visible {
+    outline: none;
   }
 
   .ds-empty {

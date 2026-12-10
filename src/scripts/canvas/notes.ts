@@ -109,6 +109,8 @@ export const makePin = () => {
   const pin = document.createElement("button");
   pin.type = "button";
   pin.className = "note-pin";
+  /** Tab skips the whole canvas, pins included. */
+  pin.tabIndex = -1;
   scopeLike(stage, pin);
   return pin;
 };

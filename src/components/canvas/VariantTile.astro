@@ -35,6 +35,7 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
       <Button
         class="variant-size"
         type="button"
+        tabindex="-1"
         title="Change width"
         aria-haspopup="menu"
         aria-expanded="false"
@@ -47,6 +48,7 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
       <Button
         class="variant-menu-btn icon-btn"
         type="button"
+        tabindex="-1"
         aria-label="Variant options"
         aria-haspopup="menu"
         aria-expanded="false"
@@ -62,7 +64,8 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
                   project, so a browser that never saw it lays the card out
                   right from the first paint. One never measured, or changed
                   since, waits at one screen. */}
-  <div class="variant-crop">
+  {/* Tab skips the whole canvas: it goes from the toolbar straight on. */}
+  <div class="variant-crop" tabindex="-1">
     <iframe
       title={variant.file}
       sandbox="allow-scripts"
@@ -215,7 +218,6 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
     background: var(--bg);
     color: var(--text-muted);
   }
-
   /**
    * The label doubles as the handle that reorders the variant, so it claims the
    * pointer the canvas would otherwise use to pan.

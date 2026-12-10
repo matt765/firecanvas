@@ -160,6 +160,11 @@ body[data-scroll-locked][data-scroll-locked] {
   overscroll-behavior: contain;
 }
 
+/** A control scrolled to by Tab keeps room for its focus ring. */
+.settings-body :focus-visible {
+  scroll-margin-block: 0.25rem;
+}
+
 .settings-section {
   display: flex;
   flex-direction: column;

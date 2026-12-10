@@ -74,27 +74,16 @@ export const initDesignSystemDialog = () => {
       .map(tileOf)
       .filter((tile): tile is HTMLButtonElement => !!tile && !tile.disabled);
 
-  /** One Tab stop for the group: the picked style, or the first one shown. */
-  const rove = () => {
-    const tiles = visibleTiles();
-    const current =
-      tiles.find((tile) => tile.dataset.key === picked) || tiles[0];
-    cells.forEach((cell) => {
-      const tile = tileOf(cell);
-      if (tile) tile.tabIndex = tile === current ? 0 : -1;
-    });
-  };
-
+  /** Every card is a Tab stop of its own, followed by its full screen button. */
   const paint = () => {
     cells.forEach((cell) => {
       const tile = tileOf(cell);
       if (!tile) return;
       tile.setAttribute(
-        "aria-checked",
+        "aria-pressed",
         cell.dataset.key === picked ? "true" : "false",
       );
     });
-    rove();
   };
 
   const filter = () => {
@@ -109,7 +98,6 @@ export const initDesignSystemDialog = () => {
       if (hit) count += 1;
     });
     empty.hidden = count > 0;
-    rove();
   };
 
   /** A cell hidden by the search is brought back by clearing the search. */
@@ -258,9 +246,6 @@ export const initDesignSystemDialog = () => {
     const at = tiles.indexOf(target as HTMLButtonElement);
     const tile = tiles[(at + step + tiles.length) % tiles.length];
     if (!tile) return;
-    tiles.forEach((each) => {
-      each.tabIndex = each === tile ? 0 : -1;
-    });
     tile.focus();
   });
 

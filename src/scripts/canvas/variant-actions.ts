@@ -303,7 +303,9 @@ export const initVariantActions = () => {
         const sep = diskDir.indexOf("\\") === -1 ? "/" : "\\";
         const target = diskDir ? diskDir + sep + file : "";
         if (!target || !navigator.clipboard) return;
-        const label = button.textContent;
+        /** Kept from the first click: a second one would otherwise read "Copied". */
+        const label = button.dataset.label || button.textContent || "";
+        button.dataset.label = label;
         navigator.clipboard
           .writeText(target)
           .then(() => {

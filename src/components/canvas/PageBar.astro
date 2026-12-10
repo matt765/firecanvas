@@ -121,6 +121,11 @@ const pageHref = (dir: string) =>
       color: var(--text);
     }
   }
+  /** Drawn inside: the bar scrolls sideways and would cut a ring drawn outside. */
+  .page-tab:focus-visible,
+  .page-tabs .icon-btn:focus-visible {
+    outline-offset: -2px;
+  }
   .icon-btn {
     display: inline-grid;
     place-items: center;

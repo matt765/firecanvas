@@ -80,6 +80,10 @@ const action = { [actionAttribute]: "move" };
   .variant-menu-steps .flip svg {
     transform: rotate(180deg);
   }
+  /** The arrows sit on the menu's top edge, which would cut a ring drawn outside. */
+  .variant-menu-steps button:focus-visible {
+    outline-offset: -2px;
+  }
   .variant-menu-steps button[disabled] {
     opacity: 0.35;
     pointer-events: none;

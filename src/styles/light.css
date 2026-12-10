@@ -10,6 +10,7 @@
   --border-hover: oklch(0.78 0.01 270);
   --text: oklch(0.24 0.012 270);
   --text-muted: oklch(0.5 0.015 270);
+  --text-dialog: oklch(0.37 0.0135 270);
   --text-code-tag: oklch(0.5 0.16 255);
   --text-code-attr: oklch(0.52 0.12 60);
   --text-code-string: oklch(0.5 0.13 150);

@@ -179,7 +179,9 @@ export const initCardActions = ({
     if (action === "copy-path") {
       const target = card.dataset.path || "";
       if (!target || !navigator.clipboard) return;
-      const label = button.textContent;
+      /** Kept from the first click: a second one would otherwise read "Copied". */
+      const label = button.dataset.label || button.textContent || "";
+      button.dataset.label = label;
       navigator.clipboard
         .writeText(target)
         .then(() => {

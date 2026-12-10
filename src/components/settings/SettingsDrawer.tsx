@@ -26,6 +26,7 @@ import {
   HOME_PAGINATION_KEY,
   HomePaginationSwitch,
 } from "@/components/settings/SettingsToggles";
+import { revealFocused } from "@/scripts/common/keep-focus-in-view";
 
 type Theme = "dark" | "light" | "system";
 
@@ -244,7 +245,11 @@ export const SettingsDrawer = () => {
               <span className="settings-sr-only">Close</span>
             </Drawer.Close>
           </div>
-          <div className="settings-body">
+          <div
+            className="settings-body"
+            tabIndex={-1}
+            onFocus={(event) => revealFocused(event.target as HTMLElement)}
+          >
             <SettingsSection title="Theme" htmlFor="settings-theme">
               <SettingsSelect
                 id="settings-theme"

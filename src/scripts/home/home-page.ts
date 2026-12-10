@@ -1,5 +1,6 @@
 import { initCardActions } from "@/scripts/home/card-actions";
 import { initCardDrag } from "@/scripts/home/card-drag";
+import { initCardFocusOrder } from "@/scripts/home/card-focus-order";
 import { createCardMenus } from "@/scripts/home/card-menus";
 import { initCardMove } from "@/scripts/home/card-move";
 import { initEmptyListLive } from "@/scripts/home/empty-list-live";
@@ -149,6 +150,7 @@ export const initHomePage = () => {
 
   initCardDrag({ list, sort, state, SORT_KEY, ...listing });
   initCardMove({ list, sort, state, SORT_KEY, ...listing });
+  initCardFocusOrder(list);
 
   let storedView = null;
   let storedSort = null;

@@ -22,7 +22,7 @@ const shownWidth = (variant: VariantInfo) =>
 
 <div class="single-wrap">
   <div class="single-side">
-    <div class="single-sidebar">
+    <div class="single-sidebar" tabindex="-1">
       {variants.map((variant, idx) => (
         <button
           type="button"
@@ -169,6 +169,18 @@ const shownWidth = (variant: VariantInfo) =>
       background: var(--bg-hover);
       color: var(--text);
     }
+  }
+  /**
+   * Drawn inside: the list scrolls, and the steps and the stage touch the
+   * window's edges, so a ring drawn outside would be cut.
+   */
+  .single-tab:focus-visible,
+  .single-step:focus-visible,
+  .single-stage:focus-visible {
+    outline-offset: -2px;
+  }
+  .single-tab {
+    scroll-margin-block: 0.25rem;
   }
   .single-step.down svg {
     transform: rotate(-90deg);
