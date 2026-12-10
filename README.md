@@ -606,8 +606,7 @@ variants to `projects/_trash` without the app running, the way your agent is
 told to delete them in `AGENTS.md`.
 
 A commit runs ESLint and Prettier on staged files. CI runs the format check,
-lint, type check and tests on Node.js 26, then builds and boots the app to
-check that it serves.
+lint, type check and tests on Node.js 26, then builds the app.
 
 See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for what fits in scope.
 
