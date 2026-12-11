@@ -72,7 +72,7 @@ const updatePages = async (
 const hasPage = (pages: ProjectPages, dir: string): boolean =>
   pages.list.some((entry) => entry.dir === dir);
 
-/** Variants link to shared files in this folder, so it can never be a page. */
+/** Reserved for the project's own files, so it can never be a page. */
 const ASSETS_DIR = "assets";
 
 /**

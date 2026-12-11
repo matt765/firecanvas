@@ -40,7 +40,7 @@ Everything in `projects/` is git-ignored except the empty example project, so yo
    ```
 5. Push and open a pull request against `main`, then fill in the PR template
 
-A pre-commit hook runs ESLint and Prettier on staged files. CI runs the format check, lint, type check and tests on Node.js 26, then builds and boots the app to check that it serves.
+A pre-commit hook runs ESLint and Prettier on staged files. CI runs the format check, lint, type check and tests on Node.js 26, then builds the app.
 
 ### Code conventions
 

@@ -1,4 +1,7 @@
 ---
+import ChevronLeftIcon from "@/assets/chevron-left.svg";
+import OutOfBoundsArt from "@/assets/out-of-bounds.svg";
+import Button from "@/components/common/Button.astro";
 import Shell from "@/layouts/Shell.astro";
 
 /**
@@ -18,46 +21,86 @@ if (PLAIN_PREFIXES.some((prefix) => Astro.url.pathname.startsWith(prefix))) {
 Astro.response.status = 404;
 ---
 
-<Shell title="Page not found">
+<Shell title="Page not found" fullBleed>
   <section class="not-found">
-    <h1>Page not found</h1>
-    <p>This address does not lead to anything in FireCanvas.</p>
-    <a href="/">Back to projects</a>
+    <div class="not-found-art">
+      <OutOfBoundsArt />
+    </div>
+    <h1>Out of bounds</h1>
+    <p>
+      This page slipped outside the canvas.
+      <br />
+      Let's get you back to your projects.
+    </p>
+    <Button href="/" class="primary not-found-back">
+      <ChevronLeftIcon width={16} height={16} aria-hidden="true" />
+      Back to projects
+    </Button>
   </section>
 </Shell>
 
 <style>
   .not-found {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: center;
     gap: var(--space-3);
+    padding: var(--space-6) var(--space-5) var(--space-7);
+    padding-left: max(var(--space-5), env(safe-area-inset-left));
+    padding-right: max(var(--space-5), env(safe-area-inset-right));
+    padding-bottom: max(var(--space-7), env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  /**
+   * Uneven spacers keep the content 20% closer to the header than plain
+   * centering would, at every window height.
+   */
+  .not-found::before,
+  .not-found::after {
+    content: "";
+  }
+
+  .not-found::before {
+    flex-grow: 8;
+  }
+
+  .not-found::after {
+    flex-grow: 12;
+  }
+
+  .not-found-art {
+    inline-size: 100%;
+    max-inline-size: 520px;
+  }
+
+  .not-found-art :global(svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
   }
 
   .not-found h1 {
-    margin: 0;
+    margin: var(--space-1) 0 0;
     font-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
     font-weight: 700;
     letter-spacing: -0.02em;
   }
 
   .not-found p {
-    margin: 0;
+    margin: 0 0 var(--space-5);
     color: var(--text-muted);
+    line-height: 1.75;
   }
 
-  .not-found a {
-    color: var(--accent);
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--accent-border);
-    border-radius: var(--radius-md);
+  .not-found-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    min-block-size: 42px;
     font-size: 0.875rem;
-    transition: background 120ms ease;
-  }
-
-  @media (hover: hover) {
-    .not-found a:hover {
-      background: var(--bg-hover);
-    }
   }
 </style>

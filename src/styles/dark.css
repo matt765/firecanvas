@@ -44,5 +44,13 @@
   --settings-switch-thumb-shadow: oklch(0 0 0 / 0.1);
   --empty-project-dot: oklch(0.22 0.005 270);
   --empty-project-grid-line: oklch(0.185 0.005 270);
+  --not-found-digit-top: oklch(0.97 0.004 270);
+  --not-found-digit-bottom: oklch(0.64 0.008 270);
+  --not-found-four-top: oklch(0.83 0.1 35);
+  --not-found-four-bottom: oklch(0.66 0.18 35);
+  --not-found-glow: oklch(0.72 0.18 35 / 0.09);
+  --not-found-dot: oklch(0.34 0.006 270);
+  --not-found-guide: oklch(0.38 0.008 270);
+  --not-found-ghost: oklch(0.5 0.008 270);
   --shadow-canvas: oklch(0 0 0 / 0.4);
 }

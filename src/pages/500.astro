@@ -3,7 +3,9 @@ import "@/styles/globals.css";
 
 import { Font } from "astro:assets";
 
+import ChevronLeftIcon from "@/assets/chevron-left.svg";
 import faviconUrl from "@/assets/favicon.svg?url";
+import Button from "@/components/common/Button.astro";
 
 /**
  * Astro sends every thrown error here, the endpoints' too, and those are read
@@ -46,7 +48,10 @@ if (EMPTY_PREFIXES.some((prefix) => Astro.url.pathname.startsWith(prefix))) {
     <main class="error-page">
       <h1>Something went wrong</h1>
       <p>This page could not be shown. The cause is in the server's output.</p>
-      <a href="/">Back to projects</a>
+      <Button href="/" class="primary error-page-back">
+        <ChevronLeftIcon width={16} height={16} aria-hidden="true" />
+        Back to projects
+      </Button>
     </main>
     <style>
       .error-page {
@@ -72,8 +77,14 @@ if (EMPTY_PREFIXES.some((prefix) => Astro.url.pathname.startsWith(prefix))) {
         color: var(--text-muted);
       }
 
-      a {
-        color: var(--accent);
+      .error-page-back {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-top: calc(var(--space-6) - var(--space-3));
+        padding: var(--space-2) var(--space-4);
+        min-block-size: 42px;
+        font-size: 0.875rem;
       }
     </style>
   </body>

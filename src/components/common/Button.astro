@@ -1,15 +1,26 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-export type Props = HTMLAttributes<"button">;
+type ButtonProps = HTMLAttributes<"button"> & { href?: undefined };
+type LinkProps = HTMLAttributes<"a"> & { href: string };
+
+export type Props = ButtonProps | LinkProps;
+
+const props = Astro.props;
 ---
 
-<button {...Astro.props}>
-  <slot />
-</button>
+{props.href === undefined ? (
+  <button {...props}>
+    <slot />
+  </button>
+) : (
+  <a {...props}>
+    <slot />
+  </a>
+)}
 
 <style>
-  button {
+  :is(button, a) {
     cursor: pointer;
     background: var(--bg-elev);
     border: 1px solid var(--border);
@@ -21,17 +32,17 @@ export type Props = HTMLAttributes<"button">;
   }
 
   @media (hover: hover) {
-    button:hover {
+    :is(button, a):hover {
       background: var(--bg-hover);
       border-color: var(--accent);
     }
   }
 
-  button:active {
+  :is(button, a):active {
     background: var(--bg-hover);
   }
 
-  button.primary {
+  :is(button, a).primary {
     background: var(--accent-strong);
     border-color: var(--accent-strong);
     color: oklch(1 0 0);
@@ -39,32 +50,32 @@ export type Props = HTMLAttributes<"button">;
   }
 
   @media (hover: hover) {
-    button.primary:hover {
+    :is(button, a).primary:hover {
       background: var(--accent-strong-hover);
       border-color: var(--accent-strong-hover);
     }
   }
 
-  button.secondary {
+  :is(button, a).secondary {
     background: none;
     color: var(--text-muted);
   }
 
   @media (hover: hover) {
-    button.secondary:hover {
+    :is(button, a).secondary:hover {
       background: none;
       border-color: var(--border-hover);
       color: var(--text);
     }
   }
 
-  button.danger {
+  :is(button, a).danger {
     border-color: var(--danger);
     color: var(--danger);
   }
 
   @media (hover: hover) {
-    button.danger:hover {
+    :is(button, a).danger:hover {
       background: var(--danger);
       color: var(--bg);
     }
