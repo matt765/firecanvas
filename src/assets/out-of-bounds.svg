@@ -3,7 +3,7 @@
     <path id="out-of-bounds-four" fill-rule="evenodd" d="M73 0H107V89H128V117H107V149H74V117H0V89ZM74 42L35 89H74Z"/>
     <path id="out-of-bounds-zero" fill-rule="evenodd" d="M65 0C24 0 0 28 0 75C0 122 24 150 65 150C106 150 130 122 130 75C130 28 106 0 65 0ZM65 31C85 31 96 47 96 75C96 103 85 119 65 119C45 119 34 103 34 75C34 47 45 31 65 31Z"/>
     <linearGradient id="out-of-bounds-metal" x1="0" y1="0" x2=".22" y2="1"><stop offset="0" style="stop-color:var(--not-found-digit-top)"/><stop offset="1" style="stop-color:var(--not-found-digit-bottom)"/></linearGradient>
-    <linearGradient id="out-of-bounds-coral" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" style="stop-color:var(--not-found-four-top)"/><stop offset=".5" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--not-found-four-bottom)"/></linearGradient>
+    <linearGradient id="out-of-bounds-coral" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" style="stop-color:var(--not-found-four-top)"/><stop offset=".5" style="stop-color:var(--not-found-four-mid)"/><stop offset="1" style="stop-color:var(--not-found-four-bottom)"/></linearGradient>
     <radialGradient id="out-of-bounds-ambient"><stop offset="0" style="stop-color:var(--not-found-glow)"/><stop offset="1" style="stop-color:var(--not-found-glow);stop-opacity:0"/></radialGradient>
     <pattern id="out-of-bounds-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".75" style="fill:var(--not-found-dot)"/></pattern>
     <radialGradient id="out-of-bounds-fade"><stop offset=".42" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
@@ -35,5 +35,4 @@
     </g>
   </g>
   <g transform="translate(527 186)"><path d="M0 0L5 35L14 25L24 36L29 32L19 21L33 17Z" fill="url(#out-of-bounds-metal)" style="stroke:var(--bg)" stroke-width="2" stroke-linejoin="round"/></g>
-  <g style="stroke:var(--accent)" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M551 49l8-6M545 39l3-9M555 61l10-1"/></g>
 </svg>

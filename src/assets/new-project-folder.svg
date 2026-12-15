@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 38 292 228" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="An empty folder with a plus sign">
+  <path d="M98 69C97 54 107 43 122 44L187 46C199 46 206 51 212 62C216 69 223 73 233 73L300 75C313 75 321 85 320 98L310 209C309 222 300 230 286 230H125C111 230 103 220 102 206Z" style="fill:var(--bg-hover);stroke:var(--border-hover)" stroke-width="4"/>
+  <path d="M107 212L144 103C148 91 158 85 171 85L344 88C357 88 365 98 361 111L327 216C324 226 316 230 305 230H124C111 230 104 224 107 212Z" style="fill:var(--bg-elev);stroke:var(--border-hover)" stroke-width="4"/>
+  <circle cx="333.5" cy="216.4" r="49.3" style="fill:var(--bg)"/>
+  <circle cx="333.5" cy="216.4" r="39.4" style="fill:var(--accent-strong)"/>
+  <path d="M333.5 204.9v23M322 216.4h23" stroke="oklch(1 0 0)" stroke-width="3.7"/>
+</svg>

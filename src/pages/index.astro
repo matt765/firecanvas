@@ -1,4 +1,7 @@
 ---
+import NewProjectFolderArt from "@/assets/new-project-folder.svg";
+import PlusIcon from "@/assets/plus.svg";
+import Button from "@/components/common/Button.astro";
 import Pagination from "@/components/common/Pagination.astro";
 import ShareProjectDialog from "@/components/dialogs/ShareProjectDialog.astro";
 import HomeHero from "@/components/home/HomeHero.astro";
@@ -67,15 +70,24 @@ const view =
     : "grid";
 ---
 
-<Shell>
-  <HomeHero view={view} hasProjects={projects.length > 0} />
+<Shell fullBleed={projects.length === 0}>
+  {projects.length > 0 && <HomeHero view={view} hasProjects />}
 
   {projects.length === 0 ? (
     <div class="empty">
-      <p>No projects yet. Start with a new one.</p>
-      <a href="#new-project" class="cta" data-new-project>
-        + New project
-      </a>
+      <div class="empty-art">
+        <NewProjectFolderArt />
+      </div>
+      <h1>Create your first project</h1>
+      <p>
+        A project is a folder that holds your HTML variants.
+        <br />
+        It's stored locally in the FireCanvas directory.
+      </p>
+      <Button href="#new-project" class="primary empty-cta" data-new-project>
+        <PlusIcon width={16} height={16} aria-hidden="true" />
+        New project
+      </Button>
     </div>
   ) : (
     <>
@@ -190,27 +202,54 @@ const view =
   }
 
   .empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-6) var(--space-5) var(--space-7);
+    padding-left: max(var(--space-5), env(safe-area-inset-left));
+    padding-right: max(var(--space-5), env(safe-area-inset-right));
+    padding-bottom: max(var(--space-7), env(safe-area-inset-bottom));
     text-align: center;
-    padding: var(--space-7) var(--space-5);
-    background: var(--bg-elev);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius-lg);
+  }
+  /** As on the 404 page: centred, a little closer to the header. */
+  .empty::before,
+  .empty::after {
+    content: "";
+  }
+  .empty::before {
+    flex-grow: 8;
+  }
+  .empty::after {
+    flex-grow: 12;
+  }
+  .empty-art {
+    inline-size: 7.4rem;
+    margin-block-end: var(--space-6);
+  }
+  .empty-art :global(svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .empty h1 {
+    margin: 0;
+    font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.625rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   .empty p {
+    margin: var(--space-3) 0 var(--space-6);
     color: var(--text-muted);
-    margin: 0 0 var(--space-5) 0;
+    line-height: 1.75;
   }
-  .cta {
-    display: inline-block;
-    padding: var(--space-3) var(--space-5);
-    background: var(--accent);
-    color: var(--accent-contrast);
-    border-radius: var(--radius-md);
-    font-weight: 600;
-  }
-  .cta:hover {
-    background: var(--accent-hover);
-    color: var(--accent-contrast);
+  .empty-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    min-block-size: 42px;
+    font-size: 0.875rem;
   }
   .no-match {
     color: var(--text-muted);

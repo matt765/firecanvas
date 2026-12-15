@@ -47,6 +47,7 @@
   --not-found-digit-top: oklch(0.97 0.004 270);
   --not-found-digit-bottom: oklch(0.64 0.008 270);
   --not-found-four-top: oklch(0.83 0.1 35);
+  --not-found-four-mid: oklch(0.72 0.18 35);
   --not-found-four-bottom: oklch(0.66 0.18 35);
   --not-found-glow: oklch(0.72 0.18 35 / 0.09);
   --not-found-dot: oklch(0.34 0.006 270);
