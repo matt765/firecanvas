@@ -2,7 +2,7 @@ import { lstatSync, realpathSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 
-import { config } from "@/utils/load-config";
+import { config, ROOT_FOLDER } from "@/utils/load-config";
 import {
   PROJECT_FILE,
   readProjectFile,
@@ -40,12 +40,11 @@ export const isMissing = (error: unknown): boolean =>
  * and write the same files. Resolving to `public/` would make the build copy
  * them into `dist/`, leaving two directories that drift apart.
  *
- * `FIRECANVAS_ROOT` or `FIRECANVAS_PROJECTS_DIR` moves them elsewhere; the
- * default is the `projects/` folder of the app itself.
+ * `FIRECANVAS_PROJECTS_FOLDER` moves them elsewhere; the default is the
+ * `projects/` folder inside the app's root folder.
  */
-const ROOT = path.resolve(process.env.FIRECANVAS_ROOT ?? process.cwd());
 export const PROJECTS_DIR = path.resolve(
-  process.env.FIRECANVAS_PROJECTS_DIR ?? path.join(ROOT, "projects"),
+  process.env.FIRECANVAS_PROJECTS_FOLDER ?? path.join(ROOT_FOLDER, "projects"),
 );
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;

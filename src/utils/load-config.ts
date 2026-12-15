@@ -113,11 +113,12 @@ export const widthChoices = (
 };
 
 /**
- * The app's own directory, which is where the config file lives: the folder
- * the app is started from, unless `FIRECANVAS_APP_DIR` names another one.
+ * The app's root folder: the config file lives here, and so do the projects
+ * unless `FIRECANVAS_PROJECTS_FOLDER` says otherwise. It is the folder the app
+ * is started from, unless `FIRECANVAS_ROOT_FOLDER` names another one.
  */
-export const APP_DIR = path.resolve(
-  process.env.FIRECANVAS_APP_DIR ?? process.cwd(),
+export const ROOT_FOLDER = path.resolve(
+  process.env.FIRECANVAS_ROOT_FOLDER ?? process.cwd(),
 );
 
 const isLayout = (
@@ -173,7 +174,7 @@ const readLengths = <K extends string>(
  * be able to stop the app from coming up.
  */
 const load = (): FireCanvasConfig => {
-  const configFile = path.join(APP_DIR, "firecanvas.config.json");
+  const configFile = path.join(ROOT_FOLDER, "firecanvas.config.json");
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(configFile, "utf8").replace(/^\uFEFF/, ""));

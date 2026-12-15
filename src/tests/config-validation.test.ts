@@ -13,7 +13,7 @@ const loadWith = async (contents: string) => {
   dirs.push(dir);
   writeFileSync(path.join(dir, "firecanvas.config.json"), contents, "utf8");
   vi.resetModules();
-  process.env.FIRECANVAS_APP_DIR = dir;
+  process.env.FIRECANVAS_ROOT_FOLDER = dir;
   return await import("@/utils/load-config");
 };
 
@@ -30,7 +30,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  delete process.env.FIRECANVAS_APP_DIR;
+  delete process.env.FIRECANVAS_ROOT_FOLDER;
   await Promise.all(dirs.splice(0).map(removeTempDir));
 });
 
@@ -168,7 +168,7 @@ describe("a valid file", () => {
 
   it("does not warn about the shipped file", async () => {
     vi.resetModules();
-    process.env.FIRECANVAS_APP_DIR = process.cwd();
+    process.env.FIRECANVAS_ROOT_FOLDER = process.cwd();
     await import("@/utils/load-config");
 
     expect(warn).not.toHaveBeenCalled();

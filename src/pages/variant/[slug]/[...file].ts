@@ -96,7 +96,7 @@ const requestedFile = (
 /**
  * Variants are served from the projects directory rather than as static
  * assets, so the same files work in dev, in a production build, and when
- * `FIRECANVAS_PROJECTS_DIR` points that directory outside the app entirely.
+ * `FIRECANVAS_PROJECTS_FOLDER` points that directory outside the app entirely.
  *
  * The body is read into memory rather than streamed: variants are single HTML
  * files, and letting the adapter own the response length avoids a truncated

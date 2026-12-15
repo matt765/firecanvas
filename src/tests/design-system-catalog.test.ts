@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { removeTempDir } from "./helpers";
 
 let root!: string;
-const savedDir = process.env.FIRECANVAS_PROJECTS_DIR;
+const savedDir = process.env.FIRECANVAS_PROJECTS_FOLDER;
 
 const NAMED = `---
 name: Named
@@ -29,14 +29,14 @@ const load = () => import("@/utils/design-systems");
 
 beforeEach(() => {
   root = mkdtempSync(path.join(os.tmpdir(), "firecanvas-styles-"));
-  process.env.FIRECANVAS_PROJECTS_DIR = path.join(root, "projects");
+  process.env.FIRECANVAS_PROJECTS_FOLDER = path.join(root, "projects");
   vi.resetModules();
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  if (savedDir === undefined) delete process.env.FIRECANVAS_PROJECTS_DIR;
-  else process.env.FIRECANVAS_PROJECTS_DIR = savedDir;
+  if (savedDir === undefined) delete process.env.FIRECANVAS_PROJECTS_FOLDER;
+  else process.env.FIRECANVAS_PROJECTS_FOLDER = savedDir;
   await removeTempDir(root);
 });
 

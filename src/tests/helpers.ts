@@ -26,7 +26,7 @@ export const useTempProjects = async (): Promise<{
   cleanup: () => Promise<void>;
 }> => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "firecanvas-test-"));
-  process.env.FIRECANVAS_PROJECTS_DIR = dir;
+  process.env.FIRECANVAS_PROJECTS_FOLDER = dir;
   const projects = await import("@/utils/projects");
   return {
     dir,

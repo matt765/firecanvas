@@ -46,7 +46,7 @@ vi.mock("@/utils/cdp-client", () => ({
 
 const load = async () => {
   const projects = mkdtempSync(path.join(os.tmpdir(), "firecanvas-shot-"));
-  process.env.FIRECANVAS_PROJECTS_DIR = projects;
+  process.env.FIRECANVAS_PROJECTS_FOLDER = projects;
   vi.resetModules();
   const shots = await import("@/utils/browser-shot");
   return { shots, work: path.join(projects, "_thumbs", ".work") };

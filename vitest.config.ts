@@ -23,7 +23,7 @@ export default defineConfig({
      * settings decide what the tests do - with an external browser configured,
      * the picture route would go off and launch one.
      */
-    env: { FIRECANVAS_APP_DIR: "src/tests" },
+    env: { FIRECANVAS_ROOT_FOLDER: "src/tests" },
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.d.ts", "src/tests/**"],

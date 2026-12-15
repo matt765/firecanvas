@@ -23,7 +23,7 @@ type Route = (context: {
 }) => Promise<Response>;
 
 let root!: string;
-const savedDir = process.env.FIRECANVAS_PROJECTS_DIR;
+const savedDir = process.env.FIRECANVAS_PROJECTS_FOLDER;
 
 const STYLE = (name: string) => `---
 name: ${name}
@@ -72,15 +72,15 @@ const put = async (
 
 beforeEach(() => {
   root = mkdtempSync(path.join(os.tmpdir(), "firecanvas-design-"));
-  process.env.FIRECANVAS_PROJECTS_DIR = path.join(root, "projects");
+  process.env.FIRECANVAS_PROJECTS_FOLDER = path.join(root, "projects");
   vi.resetModules();
   addSystem("alpha");
   addSystem("beta");
 });
 
 afterEach(async () => {
-  if (savedDir === undefined) delete process.env.FIRECANVAS_PROJECTS_DIR;
-  else process.env.FIRECANVAS_PROJECTS_DIR = savedDir;
+  if (savedDir === undefined) delete process.env.FIRECANVAS_PROJECTS_FOLDER;
+  else process.env.FIRECANVAS_PROJECTS_FOLDER = savedDir;
   await removeTempDir(root);
 });
 

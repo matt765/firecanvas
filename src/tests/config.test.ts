@@ -20,12 +20,12 @@ const appDir = (contents?: string): string => {
 
 const loadFrom = async (dir: string) => {
   vi.resetModules();
-  process.env.FIRECANVAS_APP_DIR = dir;
+  process.env.FIRECANVAS_ROOT_FOLDER = dir;
   return await import("@/utils/load-config");
 };
 
 afterEach(async () => {
-  delete process.env.FIRECANVAS_APP_DIR;
+  delete process.env.FIRECANVAS_ROOT_FOLDER;
   await Promise.all(dirs.splice(0).map(removeTempDir));
 });
 
@@ -241,7 +241,7 @@ describe("reaching for an external browser", () => {
       JSON.stringify({ thumbnails: { autoDetectBrowser: false } }),
     );
     vi.resetModules();
-    process.env.FIRECANVAS_APP_DIR = dir;
+    process.env.FIRECANVAS_ROOT_FOLDER = dir;
     const shots = await import("@/utils/browser-shot");
 
     expect(shots.serverShotsEnabled()).toBe(false);

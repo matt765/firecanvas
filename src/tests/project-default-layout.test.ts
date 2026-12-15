@@ -26,7 +26,7 @@ beforeAll(async () => {
     JSON.stringify({ newProject: { layout: "single" } }),
     "utf8",
   );
-  process.env.FIRECANVAS_APP_DIR = appDir;
+  process.env.FIRECANVAS_ROOT_FOLDER = appDir;
   ({ dir, projects, cleanup } = await useTempProjects());
 });
 

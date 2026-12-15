@@ -103,7 +103,7 @@ contract and say so in one line.
   into the folder.
 - Location: **`projects/<project-slug>/`** - the `projects` folder at the root
   of the app, one folder per project, named after that project's slug. When the
-  environment variable `FIRECANVAS_PROJECTS_DIR` is set, the projects folder is
+  environment variable `FIRECANVAS_PROJECTS_FOLDER` is set, the projects folder is
   the folder it names, and `projects/` in the rest of this file means that
   folder.
 - **`projects/_thumbs/` is the app's own picture cache, not a project.** Leave

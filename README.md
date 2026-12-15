@@ -566,10 +566,11 @@ sensible defaults already filled in:
 The file is read when the server starts, so a change takes effect on the next
 `npm run dev` or `npm start`.
 
-Two environment variables move these folders: `FIRECANVAS_PROJECTS_DIR` is the
-folder of your projects (`projects/` by default), and `FIRECANVAS_APP_DIR` is the
-folder holding `firecanvas.config.json` (the folder you start the app from by
-default).
+Two environment variables move these folders: `FIRECANVAS_ROOT_FOLDER` is the
+folder holding `firecanvas.config.json` and, by default, `projects/` (the folder
+you start the app from by default), and `FIRECANVAS_PROJECTS_FOLDER` is the
+folder of your projects, when you want it somewhere other than `projects/` in
+the root folder.
 
 ## Project structure
 
