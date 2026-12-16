@@ -1,0 +1,29 @@
+---
+import "@/styles/home/project-table.css";
+
+import ChevronDownIcon from "@/assets/chevron-down.svg";
+import { TABLE_COLUMNS } from "@/scripts/home/project-sorts";
+
+export interface Props {
+  view: "list" | "grid";
+}
+
+const { view } = Astro.props;
+---
+
+<div class="table-head" id="table-head" hidden={view !== "list"}>
+  {TABLE_COLUMNS.map((column) => (
+    <button
+      type="button"
+      class="table-head-cell"
+      data-col={column.id}
+      data-asc={column.sort.asc}
+      data-desc={column.sort.desc}
+      data-first={column.sort.first}
+    >
+      <span>{column.label}</span>
+      <ChevronDownIcon width={12} height={12} aria-hidden="true" />
+    </button>
+  ))}
+  <span class="table-head-cell table-head-actions">Actions</span>
+</div>

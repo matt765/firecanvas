@@ -12,6 +12,12 @@ import {
 } from "@/scripts/home/home-context";
 import { createListing, MINUTE } from "@/scripts/home/listing";
 import { initLiveUpdates } from "@/scripts/home/live-updates";
+import {
+  DEFAULT_SORT,
+  sortsFor,
+  TABLE_SORT_KEY,
+} from "@/scripts/home/project-sorts";
+import { initProjectTable } from "@/scripts/home/project-table";
 import { createThumbFrames } from "@/scripts/home/thumb-frames";
 
 export const initHomePage = () => {
@@ -105,8 +111,59 @@ export const initHomePage = () => {
 
   initCardActions({ list, state, ...listing });
 
+  const sortKeyFor = (view: string) =>
+    view === "list" ? TABLE_SORT_KEY : SORT_KEY;
+  const sortKey = () => sortKeyFor(list.dataset.view as string);
+
+  /** Astro scopes the options' styles to attributes a new option has to carry. */
+  const optionScope = sort
+    ? Array.from(sort.options[0]?.attributes ?? []).filter(
+        (attribute) => attribute.name.indexOf("data-astro-cid-") === 0,
+      )
+    : [];
+
+  /**
+   * The grid and the table offer their own sort choices and remember their
+   * own pick, so the select is refilled whenever the view changes.
+   */
+  const showSorts = (view: string) => {
+    if (!sort) return;
+    const choices = sortsFor(view);
+    if (sort.dataset.sorts !== view) {
+      sort.replaceChildren(
+        ...choices.map((choice) => {
+          const option = new Option(choice.label, choice.value);
+          optionScope.forEach((attribute) => {
+            option.setAttribute(attribute.name, attribute.value);
+          });
+          return option;
+        }),
+      );
+      sort.dataset.sorts = view;
+    }
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(sortKeyFor(view));
+    } catch (error) {
+      console.error(error);
+    }
+    sort.value = choices.some((choice) => choice.value === stored)
+      ? (stored as string)
+      : DEFAULT_SORT;
+    applySort(sort.value);
+    document.dispatchEvent(new CustomEvent("firecanvas:sort-shown"));
+  };
+
   const setView = (view: string) => {
+    const switched = list.dataset.view !== view;
     list.dataset.view = view;
+    const head = document.getElementById("table-head");
+    if (head) head.hidden = view !== "list";
+    if (switched) {
+      showSorts(view);
+      state.page = 1;
+      applyPage();
+    }
     toggles.forEach((button) => {
       button.setAttribute(
         "aria-pressed",
@@ -141,33 +198,32 @@ export const initHomePage = () => {
       applySort(sort.value);
       applyPage();
       try {
-        localStorage.setItem(SORT_KEY, sort.value);
+        localStorage.setItem(sortKey(), sort.value);
       } catch (error) {
         console.error(error);
       }
     });
   }
 
-  initCardDrag({ list, sort, state, SORT_KEY, ...listing });
-  initCardMove({ list, sort, state, SORT_KEY, ...listing });
+  initCardDrag({ list, sort, state, sortKey, ...listing });
+  initCardMove({ list, sort, state, sortKey, ...listing });
+  initProjectTable(sort);
   initCardFocusOrder(list);
 
   let storedView = null;
-  let storedSort = null;
   try {
     storedView = localStorage.getItem(VIEW_KEY);
-    storedSort = localStorage.getItem(SORT_KEY);
   } catch (error) {
     console.error(error);
   }
+  const firstView =
+    list.dataset.view === "list" || storedView === "list" ? "list" : "grid";
 
   showUpdated();
   setInterval(showUpdated, MINUTE);
   adoptUnseen();
-  if (sort && storedSort) {
-    sort.value = storedSort;
-    applySort(storedSort);
-  }
+  /** The rendered view first, so the switch below refills the choices only if needed. */
+  showSorts(list.dataset.view as string);
   applyPage();
 
   if (pager) {
@@ -203,9 +259,7 @@ export const initHomePage = () => {
       applyPage();
     });
   }
-  setView(
-    list.dataset.view === "list" || storedView === "list" ? "list" : "grid",
-  );
+  setView(firstView);
 
   initLiveUpdates({ list, sort, state, ...listing, ...frames, placeMenu });
 };

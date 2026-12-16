@@ -338,19 +338,39 @@ export const initLiveUpdates = ({
           '.project[data-slug="' + CSS.escape(project.slug) + '"]',
         );
         if (!card) return;
-        if (card.dataset.count !== String(project.variantCount)) {
+        if (
+          card.dataset.count !== String(project.variantCount) ||
+          card.dataset.pages !== String(project.pageCount)
+        ) {
           recounted = true;
         }
         card.dataset.count = String(project.variantCount);
         card.dataset.storedCount = String(project.storedVariantCount);
         card.dataset.updated = project.updatedAt;
+        card.dataset.pages = String(project.pageCount);
+        /** The table view's cells, which the grid keeps hidden. */
+        const cells: [string, string][] = [
+          ["variants", String(project.variantCount)],
+          ["pages", String(project.pageCount)],
+        ];
+        cells.forEach(([column, text]) => {
+          const cell = card.querySelector(
+            '.project-cells [data-col="' + column + '"]',
+          );
+          if (cell) cell.textContent = text;
+        });
         const label = card.querySelector(".count");
         if (label) {
           label.textContent =
             project.variantCount +
             " variant" +
-            (project.variantCount === 1 ? "" : "s") +
-            (project.pageCount > 1 ? " · " + project.pageCount + " pages" : "");
+            (project.variantCount === 1 ? "" : "s");
+          if (project.pageCount > 1) {
+            const dot = document.createElement("span");
+            dot.className = "count-dot";
+            dot.textContent = " · ";
+            label.append(dot, project.pageCount + " pages");
+          }
         }
       });
       showUpdated();

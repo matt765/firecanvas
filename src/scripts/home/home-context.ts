@@ -9,6 +9,9 @@ export type ProjectItem = HTMLLIElement & {
     updated: string;
     created: string;
     path?: string;
+    layout?: string;
+    pages?: string;
+    device?: string;
   };
 };
 

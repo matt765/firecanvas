@@ -3,6 +3,7 @@ import { type HomeState, type ProjectItem } from "@/scripts/home/home-context";
 export const MINUTE = 60000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+const NUMERIC_FIELDS = ["count", "pages", "device"];
 
 interface ListingOptions {
   list: HTMLElement;
@@ -83,13 +84,24 @@ export const createListing = ({
       }
     });
 
+    /** Projects can arrive without a reload, so the count follows the cards. */
+    const count = document.getElementById("project-count");
+    if (count) count.textContent = String(cards().length);
+
     history.replaceState(
       Object.assign({}, history.state, { projectPage: state.page }),
       "",
     );
-    /** The row choice stays offered while there is any card to arrange. */
+    /**
+     * The row choice stays offered while there is any card to arrange; the
+     * table has no rows of cards to arrange.
+     */
     if (window.fcPagination) {
-      window.fcPagination.render(state.page, pages, matches.length > 0);
+      window.fcPagination.render(
+        state.page,
+        pages,
+        matches.length > 0 && list.dataset.view !== "list",
+      );
     }
     if (wanted) {
       document.dispatchEvent(new CustomEvent("firecanvas:thumbs-wanted"));
@@ -168,21 +180,56 @@ export const createListing = ({
     saveOrder();
   };
 
+  /** A table choice, `<field>-<asc|desc>`, sorts by that `data-` field. */
+  const byField = (a: ProjectItem, b: ProjectItem, mode: string) => {
+    const [field, direction] = mode.split("-");
+    const sign = direction === "desc" ? -1 : 1;
+    if (field === "created") return sign * (createdOf(a) - createdOf(b));
+    if (field === "updated") return sign * (updatedOf(a) - updatedOf(b));
+    const x = a.dataset[field] || "";
+    const y = b.dataset[field] || "";
+    if (NUMERIC_FIELDS.indexOf(field) !== -1) {
+      return sign * (Number(x) - Number(y));
+    }
+    return (
+      sign *
+      x.localeCompare(y, undefined, { numeric: true, sensitivity: "base" })
+    );
+  };
+
+  const compareBy = (mode: string, a: ProjectItem, b: ProjectItem) => {
+    if (mode === "custom")
+      return customRank(a.dataset.slug) - customRank(b.dataset.slug);
+    if (mode === "name")
+      return a.dataset.name.localeCompare(b.dataset.name, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      });
+    if (mode === "variants")
+      return Number(b.dataset.count) - Number(a.dataset.count);
+    if (mode === "oldest") return createdOf(a) - createdOf(b);
+    if (mode.indexOf("-") !== -1) return byField(a, b, mode);
+    return updatedOf(b) - updatedOf(a);
+  };
+
+  /**
+   * A tie goes to the project made first, then to the folder name: neither
+   * changes on a rename, so a project keeps its place among its equals
+   * instead of jumping to the front of them, as the server's
+   * newest-first order would put it. The custom order is left out: it places
+   * every project it knows, and the ones it does not yet know keep the
+   * server's order, the way `adoptUnseen` will add them.
+   */
   const applySort = (mode: string) => {
     cards()
-      .sort((a, b) => {
-        if (mode === "custom")
-          return customRank(a.dataset.slug) - customRank(b.dataset.slug);
-        if (mode === "name")
-          return a.dataset.name.localeCompare(b.dataset.name, undefined, {
-            numeric: true,
-            sensitivity: "base",
-          });
-        if (mode === "variants")
-          return Number(b.dataset.count) - Number(a.dataset.count);
-        if (mode === "oldest") return createdOf(a) - createdOf(b);
-        return updatedOf(b) - updatedOf(a);
-      })
+      .sort(
+        (a, b) =>
+          compareBy(mode, a, b) ||
+          (mode === "custom"
+            ? 0
+            : createdOf(a) - createdOf(b) ||
+              a.dataset.slug.localeCompare(b.dataset.slug)),
+      )
       .forEach((card, index) => {
         card.style.order = String(index);
       });

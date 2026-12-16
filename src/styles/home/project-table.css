@@ -1,0 +1,244 @@
+/**
+ * The table view of the project list. A row is the grid's own card laid out
+ * on a CSS grid: its inner boxes step aside with `display: contents`, so the
+ * title, menu and date the scripts already keep up to date become cells next
+ * to the extra ones in `.project-cells`. The head uses the same template, so
+ * every column keeps one share of the width whatever the cells hold; the
+ * preview and the title share the project column.
+ */
+.table-head,
+.grid[data-view="list"] .project .card {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 4fr) minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 0.8fr)
+    minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr);
+  grid-template-areas: "name layout variants pages device created updated actions";
+  align-items: center;
+  column-gap: var(--space-4);
+  padding: 0 var(--space-4);
+  --table-preview: 6.5rem;
+}
+.table-head[hidden] {
+  display: none;
+}
+
+/**
+ * The head and the rows make one block on one background: the head holds its
+ * top, the list its sides and bottom, and every row draws the line above it.
+ */
+.table-head {
+  min-block-size: 3.25rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-block-end: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.grid[data-view="list"] {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-block-start: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+/** Cuts the last row's fill to the corners; a dragged row must still leave the box. */
+.grid[data-view="list"]:not(.dragging-on) {
+  overflow: clip;
+}
+
+/** The row keeps its height; the preview leaves a margin above and below. */
+.grid[data-view="list"] .project .card {
+  min-block-size: 5.25rem;
+  padding-block: var(--space-2);
+  background: transparent;
+  border-radius: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+/**
+ * Widths only, never the shorthand: it would reset the colour as well, and the
+ * grid's outline fades its colour in, so leaving the table would flash it.
+ */
+.grid[data-view="list"] .project .card::after {
+  border-width: 1px 0 0;
+}
+.grid[data-view="list"] .project.dragging .card {
+  background: var(--bg-hover);
+}
+.grid[data-view="list"] .card:has(.card-link:focus-visible) {
+  outline-offset: -2px;
+}
+/** A lifted row would cover its neighbour, so the row lights up instead. */
+@media (hover: hover) {
+  .grid[data-view="list"] .project:hover .card {
+    transform: translate3d(0, 0, 0);
+    background: var(--bg-hover);
+  }
+  .grid[data-view="list"] .project:hover .card::after {
+    border-color: var(--border);
+  }
+}
+.grid[data-view="list"] .card-body,
+.grid[data-view="list"] .card-head,
+.grid[data-view="list"] .card-meta,
+.grid[data-view="list"] .card-foot,
+.grid[data-view="list"] .project-cells {
+  display: contents;
+  font-size: inherit;
+  line-height: inherit;
+}
+.grid[data-view="list"] .card .count,
+.grid[data-view="list"] .card .updated-label {
+  display: none;
+}
+
+/** The preview and the title share the project column, the title after it. */
+.grid[data-view="list"] .project .project-preview {
+  grid-area: name;
+  display: block;
+  inline-size: var(--table-preview);
+  aspect-ratio: 16 / 9;
+  overflow: visible;
+}
+.grid[data-view="list"] .card h2 {
+  grid-area: name;
+  min-width: 0;
+  padding-inline-start: calc(var(--table-preview) + var(--space-4));
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.grid[data-view="list"] .card .card-menu-btn {
+  grid-area: actions;
+  justify-self: center;
+}
+.table-head .table-head-actions {
+  grid-area: actions;
+  justify-self: center;
+}
+
+.grid[data-view="list"] .project .thumb {
+  display: block;
+  inline-size: 100%;
+  max-block-size: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  clip-path: inset(0 round var(--radius-sm));
+}
+.grid[data-view="list"] .project .thumb-empty {
+  font-size: 0.625rem;
+}
+
+.grid[data-view="list"] .card [data-col] {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+:is(.table-head, .grid[data-view="list"] .card) [data-col="name"] {
+  grid-area: name;
+}
+:is(.table-head, .grid[data-view="list"] .card) [data-col="layout"] {
+  grid-area: layout;
+}
+:is(.table-head, .grid[data-view="list"] .card) [data-col="variants"] {
+  grid-area: variants;
+}
+:is(.table-head, .grid[data-view="list"] .card) [data-col="pages"] {
+  grid-area: pages;
+}
+:is(.table-head, .grid[data-view="list"] .card) [data-col="device"] {
+  grid-area: device;
+}
+:is(.table-head, .grid[data-view="list"] .card) [data-col="created"] {
+  grid-area: created;
+}
+:is(.table-head, .grid[data-view="list"] .card) [data-col="updated"] {
+  grid-area: updated;
+}
+:is(.table-head, .grid[data-view="list"] .card) [data-col="variants"],
+:is(.table-head, .grid[data-view="list"] .card) [data-col="pages"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/** Narrower windows drop the columns that matter least, head and rows alike. */
+@media (max-width: 59.999rem) {
+  .table-head,
+  .grid[data-view="list"] .project .card {
+    grid-template-columns:
+      minmax(0, 4fr) minmax(0, 0.9fr) minmax(0, 0.8fr)
+      minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr);
+    grid-template-areas: "name variants pages created updated actions";
+  }
+  :is(.table-head, .grid[data-view="list"])
+    :is([data-col="layout"], [data-col="device"]) {
+    display: none;
+  }
+}
+@media (max-width: 47.999rem) {
+  .table-head,
+  .grid[data-view="list"] .project .card {
+    grid-template-columns:
+      minmax(0, 4fr) minmax(0, 0.9fr) minmax(0, 1.1fr)
+      minmax(0, 0.8fr);
+    grid-template-areas: "name variants updated actions";
+  }
+  :is(.table-head, .grid[data-view="list"])
+    :is([data-col="pages"], [data-col="created"]) {
+    display: none;
+  }
+}
+@media (max-width: 29.999rem) {
+  .table-head,
+  .grid[data-view="list"] .project .card {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 0.9fr) minmax(0, 0.8fr);
+    grid-template-areas: "name variants actions";
+    --table-preview: 4.5rem;
+  }
+  :is(.table-head, .grid[data-view="list"]) [data-col="updated"] {
+    display: none;
+  }
+}
+
+.table-head-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+button.table-head-cell {
+  cursor: pointer;
+}
+/**
+ * The arrow points down for the order a first click gives and turns for the
+ * other one, with no transition, so it never shows turning on its first show.
+ */
+.table-head-cell svg {
+  flex: none;
+  opacity: 0;
+}
+.table-head-cell[data-sorted] {
+  color: var(--text);
+}
+.table-head-cell[data-sorted] svg {
+  opacity: 1;
+}
+.table-head-cell[data-sorted="second"] svg {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  button.table-head-cell:hover {
+    color: var(--text);
+  }
+}
+button.table-head-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

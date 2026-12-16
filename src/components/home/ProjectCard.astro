@@ -5,6 +5,7 @@ import Button from "@/components/common/Button.astro";
 import Tooltip from "@/components/common/Tooltip.astro";
 import type { HomeProject } from "@/components/home/home-project";
 import ProjectThumb from "@/components/home/ProjectThumb.astro";
+import { DEVICE_RANK } from "@/utils/project-device";
 import { projectFullPath } from "@/utils/projects";
 
 export interface Props {
@@ -29,6 +30,25 @@ const updatedLabel = (updatedAt: string) => {
     year: "numeric",
   });
 };
+
+const DEVICE_LABEL: Record<HomeProject["device"], string> = {
+  mobile: "Mobile",
+  tablet: "Tablet",
+  desktop: "Desktop",
+  mixed: "Mixed",
+  none: "-",
+};
+
+const createdLabel = (createdAt: string) => {
+  const at = Date.parse(createdAt);
+  return at
+    ? new Date(at).toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+      })
+    : "-";
+};
 ---
 
 <li
@@ -40,9 +60,14 @@ const updatedLabel = (updatedAt: string) => {
   data-updated={p.updatedAt}
   data-created={p.createdAt}
   data-path={projectFullPath(p.slug)}
+  data-layout={p.layout}
+  data-pages={p.pageCount}
+  data-device={DEVICE_RANK[p.device]}
 >
   <div class="card">
-    <ProjectThumb project={p} />
+    <div class="project-preview">
+      <ProjectThumb project={p} />
+    </div>
     <div class="card-body">
       <div class="card-head">
         <h2>
@@ -62,12 +87,28 @@ const updatedLabel = (updatedAt: string) => {
       <div class="card-meta">
         <span class="count">
           {p.variantCount} variant{p.variantCount === 1 ? "" : "s"}
-          {p.pageCount > 1 ? ` · ${p.pageCount} pages` : ""}
+          {p.pageCount > 1 && (
+            <>
+              <span class="count-dot">{" · "}</span>
+              {p.pageCount} pages
+            </>
+          )}
         </span>
       </div>
       <div class="card-foot">
-        <span>Updated</span>
-        <span class="updated">{updatedLabel(p.updatedAt)}</span>
+        <span class="updated-label">Updated</span>
+        <span class="updated" data-col="updated">
+          {updatedLabel(p.updatedAt)}
+        </span>
+      </div>
+      <div class="project-cells">
+        <span data-col="layout">
+          {p.layout === "single" ? "Single screen" : "Canvas"}
+        </span>
+        <span data-col="variants">{p.variantCount}</span>
+        <span data-col="pages">{p.pageCount}</span>
+        <span data-col="device">{DEVICE_LABEL[p.device]}</span>
+        <span data-col="created">{createdLabel(p.createdAt)}</span>
       </div>
     </div>
   </div>
@@ -365,6 +406,17 @@ const updatedLabel = (updatedAt: string) => {
     line-height: 20px;
     block-size: 20px;
     margin-bottom: 6px;
+  }
+  /** Global: live-updates.ts builds the dot again without the scope attribute. */
+  .count :global(.count-dot) {
+    margin-inline: 0.1rem;
+  }
+  /** Parts only the table view lays out; project-table.css places them. */
+  .project-preview {
+    display: contents;
+  }
+  .project-cells {
+    display: none;
   }
   .card-foot {
     display: flex;

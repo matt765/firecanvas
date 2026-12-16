@@ -6,6 +6,7 @@ import Pagination from "@/components/common/Pagination.astro";
 import ShareProjectDialog from "@/components/dialogs/ShareProjectDialog.astro";
 import HomeHero from "@/components/home/HomeHero.astro";
 import ProjectCard from "@/components/home/ProjectCard.astro";
+import ProjectTableHead from "@/components/home/ProjectTableHead.astro";
 import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
 import Shell from "@/layouts/Shell.astro";
 import {
@@ -14,6 +15,7 @@ import {
   thumbnailEngine,
 } from "@/utils/browser-shot";
 import { isStyledByScript } from "@/utils/detect-tailwind-cdn";
+import { projectDevice } from "@/utils/project-device";
 import { getProjectsWithCounts } from "@/utils/projects";
 import {
   expectsPortrait,
@@ -66,6 +68,7 @@ const projects = await Promise.all(
       styledByScript:
         !hasThumb &&
         (await isStyledByScript(project.slug, project.firstVariant)),
+      device: await projectDevice(project),
     };
   }),
 );
@@ -77,7 +80,9 @@ const view =
 ---
 
 <Shell fullBleed={projects.length === 0}>
-  {projects.length > 0 && <HomeHero view={view} hasProjects />}
+  {projects.length > 0 && (
+    <HomeHero view={view} hasProjects projectCount={projects.length} />
+  )}
 
   {projects.length === 0 ? (
     <div class="empty">
@@ -97,6 +102,7 @@ const view =
     </div>
   ) : (
     <>
+      <ProjectTableHead view={view} />
       <ul
         class="grid"
         id="projects"
@@ -118,7 +124,10 @@ const view =
           try {
             const list = document.getElementById("projects");
             const sort = document.getElementById("sort");
-            let mode = localStorage.getItem("firecanvas.projectSort");
+            const table = list.dataset.view === "list";
+            let mode = localStorage.getItem(
+              table ? "firecanvas.projectTableSort" : "firecanvas.projectSort",
+            );
             let order = JSON.parse(
               localStorage.getItem("firecanvas.projectOrder") || "[]",
             );
@@ -146,24 +155,63 @@ const view =
             const updated = (card) => Date.parse(card.dataset.updated) || 0;
             const created = (card) =>
               Date.parse(card.dataset.created) || updated(card);
+            const byField = (a, b) => {
+              const field = mode.split("-")[0];
+              const sign = mode.split("-")[1] === "desc" ? -1 : 1;
+              if (field === "created") return sign * (created(a) - created(b));
+              if (field === "updated") return sign * (updated(a) - updated(b));
+              const x = a.dataset[field] || "";
+              const y = b.dataset[field] || "";
+              if (["count", "pages", "device"].indexOf(field) !== -1)
+                return sign * (Number(x) - Number(y));
+              return (
+                sign *
+                x.localeCompare(y, undefined, {
+                  numeric: true,
+                  sensitivity: "base",
+                })
+              );
+            };
+            const compareBy = (a, b) => {
+              if (mode === "custom")
+                return (
+                  order.indexOf(a.dataset.slug) - order.indexOf(b.dataset.slug)
+                );
+              if (mode === "name")
+                return a.dataset.name.localeCompare(b.dataset.name, undefined, {
+                  numeric: true,
+                  sensitivity: "base",
+                });
+              if (mode === "variants")
+                return Number(b.dataset.count) - Number(a.dataset.count);
+              if (mode === "oldest") return created(a) - created(b);
+              if (mode.indexOf("-") !== -1) return byField(a, b);
+              return updated(b) - updated(a);
+            };
             const cards = Array.prototype.slice
               .call(list.querySelectorAll(".project"))
-              .sort((a, b) => {
-                if (mode === "custom")
-                  return (
-                    order.indexOf(a.dataset.slug) -
-                    order.indexOf(b.dataset.slug)
-                  );
-                if (mode === "name")
-                  return a.dataset.name.localeCompare(
-                    b.dataset.name,
-                    undefined,
-                    { numeric: true, sensitivity: "base" },
-                  );
-                if (mode === "variants")
-                  return Number(b.dataset.count) - Number(a.dataset.count);
-                if (mode === "oldest") return created(a) - created(b);
-                return updated(b) - updated(a);
+              .sort(
+                (a, b) =>
+                  compareBy(a, b) ||
+                  (mode === "custom"
+                    ? 0
+                    : created(a) - created(b) ||
+                      a.dataset.slug.localeCompare(b.dataset.slug)),
+              );
+            /** The sorted column lights up from the first paint, as project-table.ts marks it. */
+            document
+              .querySelectorAll("#table-head button.table-head-cell")
+              .forEach((cell) => {
+                const first =
+                  cell.dataset.first === "desc"
+                    ? cell.dataset.desc
+                    : cell.dataset.asc;
+                if (mode === first) cell.dataset.sorted = "first";
+                else if (
+                  mode === cell.dataset.asc ||
+                  mode === cell.dataset.desc
+                )
+                  cell.dataset.sorted = "second";
               });
             const fullPage = perRow % 2 === 0 ? 32 : 30;
             const size = paginated ? fullPage : Math.max(cards.length, 1);
@@ -293,6 +341,11 @@ const view =
   /** A drag across a card would otherwise select the labels it crosses. */
   .grid.dragging-on {
     user-select: none;
+  }
+  /** After the row lengths above, which it overrides. */
+  .grid[data-view="list"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
   @media (max-width: 767.98px) {
     .grid:has(~ :global(.pagination[hidden])) {

@@ -51,7 +51,8 @@ interface CardDragOptions extends Pick<
   list: HTMLElement;
   sort: HTMLSelectElement | null;
   state: HomeState;
-  SORT_KEY: string;
+  /** Where the open view keeps its sort: the grid and the table keep their own. */
+  sortKey: () => string;
 }
 
 /**
@@ -64,7 +65,7 @@ export const initCardDrag = ({
   list,
   sort,
   state,
-  SORT_KEY,
+  sortKey,
   cards,
   byOrder,
   seedOrder,
@@ -157,11 +158,12 @@ export const initCardDrag = ({
       seedOrder();
       sort.value = "custom";
       try {
-        localStorage.setItem(SORT_KEY, "custom");
+        localStorage.setItem(sortKey(), "custom");
       } catch (error) {
         console.error(error);
       }
       applySort("custom");
+      document.dispatchEvent(new CustomEvent("firecanvas:sort-shown"));
     } else if (state.customOrder.length === 0) {
       seedOrder();
     }

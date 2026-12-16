@@ -1,3 +1,4 @@
+import type { ProjectDevice } from "@/utils/project-device";
 import type { getProjectsWithCounts } from "@/utils/projects";
 
 export type HomeProject = Awaited<
@@ -5,4 +6,5 @@ export type HomeProject = Awaited<
 >[number] & {
   hasThumb: boolean;
   styledByScript: boolean;
+  device: ProjectDevice;
 };
