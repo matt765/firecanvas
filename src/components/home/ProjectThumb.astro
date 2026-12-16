@@ -230,6 +230,16 @@ const tileAddress = (p: HomeProject) =>
     .thumb-loading {
     opacity: 1;
   }
+  /**
+   * A card whose picture is being made keeps its loading state until the
+   * picture is in: showing the live frame first would swap it for the picture
+   * in sight. The frame is covered rather than hidden, because the picture is
+   * taken of it and a hidden frame never loads its lazy images.
+   */
+  .thumb[data-awaiting-picture] .thumb-loading {
+    opacity: 1;
+    background: var(--bg);
+  }
   .thumb-loading span {
     inline-size: 1.5rem;
     block-size: 1.5rem;

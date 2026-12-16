@@ -20,7 +20,7 @@ const NUDGE_MS = 1000;
 const FONT_WAIT_MS = 4000;
 
 /** Every note below is for whoever is working on this, and only while they are. */
-export const DEV = import.meta.env.DEV;
+const DEV = import.meta.env.DEV;
 
 /**
  * Loaded means the document arrived, brought its images with it, and has

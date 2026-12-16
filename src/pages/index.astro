@@ -9,11 +9,7 @@ import ProjectCard from "@/components/home/ProjectCard.astro";
 import ProjectTableHead from "@/components/home/ProjectTableHead.astro";
 import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
 import Shell from "@/layouts/Shell.astro";
-import {
-  serverShotsEnabled,
-  THUMBNAIL_ENGINE_COOKIE,
-  thumbnailEngine,
-} from "@/utils/browser-shot";
+import { serverShotsEnabled } from "@/utils/browser-shot";
 import { isStyledByScript } from "@/utils/detect-tailwind-cdn";
 import { projectDevice } from "@/utils/project-device";
 import { getProjectsWithCounts } from "@/utils/projects";
@@ -34,16 +30,13 @@ Astro.response.headers.set("Cache-Control", "no-store");
 
 /**
  * A card shows a saved picture when there is one, and the variant itself in a
- * frame when there is not - the page then draws the missing picture and posts
- * it back, so the next visit is a file again.
+ * frame when there is not - the missing picture is then made and saved, so the
+ * next visit is a file again.
  *
- * An external browser, when one is configured, only changes who draws: the page
- * looks the same either way, and asks for the missing pictures in the
- * background rather than leaving a card empty while one is rendered.
+ * An installed browser, when the config allows it and one is found, only
+ * changes who draws: the page looks the same either way.
  */
-const serverDraws = serverShotsEnabled(
-  thumbnailEngine(Astro.cookies.get(THUMBNAIL_ENGINE_COOKIE)?.value),
-);
+const serverDraws = serverShotsEnabled();
 
 const projects = await Promise.all(
   (await getProjectsWithCounts()).map(async (project) => {

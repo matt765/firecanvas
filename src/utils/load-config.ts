@@ -15,7 +15,7 @@ export interface FireCanvasConfig {
     mobile: { width: number; height: number };
     presets: Record<string, VariantPreset>;
   };
-  thumbnails: { autoDetectBrowser: boolean };
+  thumbnails: { generateWithChromium: boolean };
 }
 
 const isSection = (value: unknown): value is Record<string, unknown> =>
@@ -69,7 +69,7 @@ const DEFAULTS: FireCanvasConfig = {
       "desktop-wide": { size: [1920, 1080], label: "Desktop wide" },
     }),
   },
-  thumbnails: { autoDetectBrowser: false },
+  thumbnails: { generateWithChromium: true },
 };
 
 /**
@@ -210,10 +210,10 @@ const load = (): FireCanvasConfig => {
         : DEFAULTS.variants.presets,
     },
     thumbnails: {
-      autoDetectBrowser: checked(
-        "thumbnails.autoDetectBrowser",
-        readSection("thumbnails", file.thumbnails).autoDetectBrowser,
-        DEFAULTS.thumbnails.autoDetectBrowser,
+      generateWithChromium: checked(
+        "thumbnails.generateWithChromium",
+        readSection("thumbnails", file.thumbnails).generateWithChromium,
+        DEFAULTS.thumbnails.generateWithChromium,
         isFlag,
       ),
     },

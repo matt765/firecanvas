@@ -7,7 +7,9 @@ import {
   styleScriptCovers,
 } from "@/scripts/thumbnails/capture-tailwind-styles";
 import { takeQuietThumbnails } from "@/scripts/thumbnails/quiet-thumbnails";
-import { DEV, drawThumb } from "@/scripts/thumbnails/thumbnail-draw";
+
+/** Every note below is for whoever is working on this, and only while they are. */
+const DEV = import.meta.env.DEV;
 
 /** A frame gets this long to finish, and longer on the second attempt. */
 const FIRST_WAIT_MS = 5000;
@@ -37,16 +39,27 @@ const variantName = (variantUrl: string): string => {
 };
 
 /**
- * A cover styled by a script waits behind the loading state while the external
- * browser draws it, so the picture goes in as soon as it arrives. Built by
- * hand, so the scoped styles' attributes are copied over from the card.
+ * A card waiting for its picture keeps its spinner over its frame, which is
+ * still loaded because the picture is taken of it. Showing the live frame
+ * first and the picture after would swap one for the other in plain sight, and
+ * the two never match exactly.
  */
-const showPicture = async (
-  card: HTMLElement,
-  answer: Response,
-): Promise<void> => {
-  if (!card.hasAttribute("data-styled-by-script")) return;
-  const url = URL.createObjectURL(await answer.blob());
+const awaitPicture = (card: HTMLElement): void => {
+  card.setAttribute("data-awaiting-picture", "");
+};
+
+/** No picture is coming, so the card shows its frame instead. */
+const showFrame = (card: HTMLElement): void => {
+  card.removeAttribute("data-awaiting-picture");
+};
+
+/**
+ * A finished picture takes the frame's place on the card at once, so the card
+ * changes when the progress toast moves on. Built by hand, so the scoped
+ * styles' attributes are copied over from the card.
+ */
+const showPicture = (card: HTMLElement, blob: Blob): void => {
+  const url = URL.createObjectURL(blob);
   const picture = document.createElement("img");
   card.getAttributeNames().forEach((name) => {
     if (name.startsWith("data-astro-cid-")) picture.setAttribute(name, "");
@@ -59,13 +72,10 @@ const showPicture = async (
   });
   picture.src = url;
   card.replaceChildren(picture);
+  showFrame(card);
 };
 
-/**
- * Asks the server for a picture it has not got yet, which is what makes it
- * render one. An ordinary card keeps the frame it is already showing and the
- * file is there for the next visit; a cover styled by a script shows it now.
- */
+/** Asks the server for a picture it has not got yet, which is what makes it render one. */
 const order = async (job: Pending): Promise<void> => {
   const answer = await fetch(`/thumb/${encodeURIComponent(job.slug)}.png`, {
     cache: "no-store",
@@ -74,7 +84,7 @@ const order = async (job: Pending): Promise<void> => {
   if (!answer.ok) {
     throw new Error(`the server could not draw it (${answer.status})`);
   }
-  await showPicture(job.card, answer);
+  showPicture(job.card, await answer.blob());
 };
 
 const run = async (
@@ -92,6 +102,11 @@ const run = async (
   if (job.card.hasAttribute("data-styled-by-script")) {
     await scriptStylesReady(job.card);
   }
+  /**
+   * Fetched on first use: the drawing library is large, and loading it with the
+   * page held back the progress toast that the spinners were already showing.
+   */
+  const { drawThumb } = await import("@/scripts/thumbnails/thumbnail-draw");
   const blob = await drawThumb(job.card, limit);
   /**
    * What was drawn, and at what width. Both can move while a picture is being
@@ -118,6 +133,9 @@ const run = async (
   ) {
     throw new Error(`could not save (${saved.status})`);
   }
+  /** A refusal means the cover moved on, so the frame shows until the list catches up. */
+  if (saved.ok) showPicture(job.card, blob);
+  else showFrame(job.card);
 };
 
 /** A refusal to hand pixels back would fail every card alike, so it stops. */
@@ -168,13 +186,8 @@ let draining = false;
 const queue: Pending[] = [];
 const again: Pending[] = [];
 
-/**
- * Who draws, read per job: picking the external browser in the settings moves
- * the work over while this queue may still be running. Whatever this tab gave
- * up on has lost its `data-needs-thumb`, so it is kept here for that moment.
- */
+/** Who draws, read per job: the installed browser can stop part-way, and this tab then takes over. */
 let serverDraws = false;
-const givenUp: Pending[] = [];
 
 /**
  * A browser that hangs costs its whole timeout per card, so a few failures in
@@ -186,36 +199,22 @@ let serverStopped = false;
 
 const serverInUse = (): boolean => serverDraws && !serverStopped;
 
+/** No picture is coming for these, so their frames show. */
+const giveUp = (...jobs: Pending[]): void => {
+  jobs.forEach((job) => showFrame(job.card));
+};
+
 /**
- * Every picture being made is counted out loud, whoever draws it. The count
+ * Pictures being made are counted out loud, whoever draws them. The count
  * covers what has been asked for since the queue last ran dry, so a page
- * turned mid-way adds to the same toast. A single picture is named by its
- * project instead of counted.
+ * turned mid-way adds to the same toast. A single picture goes without: its
+ * card already shows the spinner, and a toast would only flash past.
  */
 const PROGRESS_LABEL = "Generating thumbnails";
-const SINGLE_LABEL = "Generating thumbnail";
-const progress = { done: 0, total: 0, name: "" };
-
-const projectName = (job: Pending | undefined): string =>
-  job?.card
-    .closest(".project")
-    ?.querySelector(".card-link")
-    ?.textContent?.trim() ?? "";
+const progress = { done: 0, total: 0 };
 
 const showProgress = (): void => {
-  if (progress.total < 1) return;
-  /**
-   * Read once: a saved picture can make the list swap the card for a fresh one,
-   * and the old card, gone from the page, no longer says which project it was.
-   */
-  if (progress.total === 1 && !progress.name) {
-    const loud = (job: Pending) => !job.quiet;
-    progress.name = projectName(queue.find(loud) ?? again.find(loud));
-  }
-  if (progress.total === 1 && progress.name) {
-    showProgressToast(SINGLE_LABEL, `for ${progress.name}`);
-    return;
-  }
+  if (progress.total < 2) return;
   showProgressToast(
     PROGRESS_LABEL,
     `${Math.min(progress.done + 1, progress.total)}/${progress.total}`,
@@ -281,8 +280,6 @@ const drain = async (): Promise<void> => {
       }
       if (!retry) taken += 1;
       if (deferredWhileHidden(job, server)) continue;
-      /** A job handed over from this tab reaches the toast only once it is done. */
-      if (!progress.name && !job.quiet) progress.name = projectName(job);
       try {
         await timed(job, retry ? RETRY_WAIT_MS : FIRST_WAIT_MS, server);
         drawn += 1;
@@ -295,7 +292,7 @@ const drain = async (): Promise<void> => {
           continue;
         }
         if (fatal(error)) {
-          givenUp.push(job, ...queue, ...again);
+          giveUp(job, ...queue, ...again);
           queue.length = 0;
           again.length = 0;
           return;
@@ -307,7 +304,7 @@ const drain = async (): Promise<void> => {
             queue.push(job);
             continue;
           }
-          givenUp.push(job, ...queue, ...again);
+          giveUp(job, ...queue, ...again);
           queue.length = 0;
           again.length = 0;
           return;
@@ -318,8 +315,10 @@ const drain = async (): Promise<void> => {
         }
         settled(job);
         /** The external browser gave up on it, so its styles come from here. */
-        if (server) styleScriptCovers(job.card.parentElement ?? undefined);
-        else givenUp.push(job);
+        if (server) {
+          showFrame(job.card);
+          styleScriptCovers(job.card.parentElement ?? undefined);
+        } else giveUp(job);
       }
     }
     if (DEV) {
@@ -330,7 +329,6 @@ const drain = async (): Promise<void> => {
     draining = false;
     progress.done = 0;
     progress.total = 0;
-    progress.name = "";
     resetProgressToast();
   }
 };
@@ -409,14 +407,6 @@ export const startThumbnails = (root: ParentNode = document): void => {
 
   let added = 0;
   let loud = 0;
-  if (server && !serverDraws) {
-    queue.push(...givenUp.filter((job) => job.card.isConnected));
-    givenUp.length = 0;
-    added = queue.length + again.length;
-    loud = [...queue, ...again].filter((job) => !job.quiet).length;
-    serverStopped = false;
-    serverFailures = 0;
-  }
   serverDraws = server;
 
   for (const card of byDistanceFromView(cards)) {
@@ -432,6 +422,7 @@ export const startThumbnails = (root: ParentNode = document): void => {
     const quiet =
       quietSlugs().has(slug) || (!server && card.closest("[hidden]") !== null);
     queue.push({ slug, variant, card, quiet });
+    awaitPicture(card);
     added += 1;
     if (!quiet) loud += 1;
   }

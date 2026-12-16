@@ -69,35 +69,13 @@ export const findBrowser = (again = false): string | null => {
   return found;
 };
 
-/** Forgets the remembered answer, for when the user asks to look again. */
-export const findBrowserAgain = (): string | null => findBrowser(true);
-
-export type ThumbnailEngine = "own-browser" | "installed-chromium";
-
-export const THUMBNAIL_ENGINE_COOKIE = "firecanvas.thumbnailEngine";
-
 /**
- * The choice made in the settings drawer, kept in a cookie so the server sees
- * it too. Without one the config decides.
- */
-export const thumbnailEngine = (choice?: string): ThumbnailEngine => {
-  if (choice === "own-browser" || choice === "installed-chromium") {
-    return choice;
-  }
-  return config.thumbnails.autoDetectBrowser
-    ? "installed-chromium"
-    : "own-browser";
-};
-
-/**
- * True only when the engine asks for it and a browser is actually there. A
- * machine without one behaves exactly as if the setting were off, which is why
+ * True only when the config allows it and a browser is actually there. A
+ * machine without one behaves exactly as if the option were off, which is why
  * nothing downstream has to handle a third case.
  */
-export const serverShotsEnabled = (
-  engine: ThumbnailEngine = thumbnailEngine(),
-): boolean => {
-  return engine === "installed-chromium" && findBrowser() !== null;
+export const serverShotsEnabled = (): boolean => {
+  return config.thumbnails.generateWithChromium && findBrowser() !== null;
 };
 
 export type ShotQueue = "thumbnail" | "export";

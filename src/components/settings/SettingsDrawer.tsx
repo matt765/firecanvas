@@ -17,7 +17,6 @@ import {
   SettingsSwitch,
 } from "@/components/settings/SettingsControls";
 import { SettingsGithubLink } from "@/components/settings/SettingsGithubLink";
-import { ThumbnailEngineSection } from "@/components/settings/SettingsThumbnails";
 import {
   AlternativeFontSwitch,
   followAlternativeFont,
@@ -206,27 +205,11 @@ export const SettingsDrawer = () => {
       </HoverTooltip>
       <Drawer.Portal>
         <Drawer.Overlay className="settings-overlay" />
-        <Drawer.Content
-          className="settings-drawer"
-          onEscapeKeyDown={(event) => {
-            /**
-             * Escape with an info dialog open closes that dialog, not the
-             * drawer. Keeping the drawer open also cancels the browser's own
-             * close of the dialog, so the dialog is closed here instead.
-             */
-            const info = document.querySelector<HTMLDialogElement>(
-              ".settings-info-dialog[open]",
-            );
-            if (info) {
-              event.preventDefault();
-              info.close();
-            }
-          }}
-        >
+        <Drawer.Content className="settings-drawer">
           <div className="settings-header">
             <Drawer.Title className="settings-title">Settings</Drawer.Title>
             <Drawer.Description className="settings-sr-only">
-              Appearance, canvas and thumbnail preferences
+              Appearance and canvas preferences
             </Drawer.Description>
             <Drawer.Close className="settings-close">
               <svg
@@ -285,7 +268,6 @@ export const SettingsDrawer = () => {
               <HomePaginationSwitch />
             </div>
             <DefaultPerRowSection />
-            <ThumbnailEngineSection />
           </div>
           <SettingsGithubLink />
         </Drawer.Content>

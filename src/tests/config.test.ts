@@ -33,7 +33,7 @@ describe("reading the config file", () => {
   it("falls back to defaults when there is no file", async () => {
     const { config } = await loadFrom(appDir());
 
-    expect(config.thumbnails.autoDetectBrowser).toBe(false);
+    expect(config.thumbnails.generateWithChromium).toBe(true);
     expect(config.canvas.referenceWidth).toBe(1440);
     expect(config.newProject.layout).toBe("canvas");
   });
@@ -42,7 +42,7 @@ describe("reading the config file", () => {
     const { config } = await loadFrom(appDir("{ this is not json"));
 
     expect(config.canvas.referenceHeight).toBe(900);
-    expect(config.thumbnails.autoDetectBrowser).toBe(false);
+    expect(config.thumbnails.generateWithChromium).toBe(true);
   });
 
   it("takes the settings the file carries", async () => {
@@ -50,18 +50,18 @@ describe("reading the config file", () => {
       appDir(
         JSON.stringify({
           canvas: { referenceWidth: 1280, referenceHeight: 720 },
-          thumbnails: { autoDetectBrowser: true },
+          thumbnails: { generateWithChromium: false },
         }),
       ),
     );
 
     expect(config.canvas.referenceWidth).toBe(1280);
-    expect(config.thumbnails.autoDetectBrowser).toBe(true);
+    expect(config.thumbnails.generateWithChromium).toBe(false);
   });
 
   it("keeps the default for every section the file leaves out", async () => {
     const { config } = await loadFrom(
-      appDir(JSON.stringify({ thumbnails: { autoDetectBrowser: true } })),
+      appDir(JSON.stringify({ thumbnails: { generateWithChromium: false } })),
     );
 
     expect(config.newProject.layout).toBe("canvas");
@@ -74,7 +74,7 @@ describe("reading the config file", () => {
     );
 
     expect(config.canvas.referenceWidth).toBe(1440);
-    expect(config.thumbnails.autoDetectBrowser).toBe(false);
+    expect(config.thumbnails.generateWithChromium).toBe(true);
   });
 });
 
@@ -238,7 +238,7 @@ describe("widthChoices", () => {
 describe("reaching for an external browser", () => {
   it("stays off, and looks for nothing, while the setting is off", async () => {
     const dir = appDir(
-      JSON.stringify({ thumbnails: { autoDetectBrowser: false } }),
+      JSON.stringify({ thumbnails: { generateWithChromium: false } }),
     );
     vi.resetModules();
     process.env.FIRECANVAS_ROOT_FOLDER = dir;

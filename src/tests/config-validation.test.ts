@@ -92,13 +92,13 @@ describe("values of the wrong shape", () => {
     expect(warned(warn)).toContain("newProject.layout");
   });
 
-  it("keeps the default for autoDetectBrowser written as text", async () => {
+  it("keeps the default for generateWithChromium written as text", async () => {
     const { config } = await loadWith(
-      JSON.stringify({ thumbnails: { autoDetectBrowser: "true" } }),
+      JSON.stringify({ thumbnails: { generateWithChromium: "false" } }),
     );
 
-    expect(config.thumbnails.autoDetectBrowser).toBe(false);
-    expect(warned(warn)).toContain("thumbnails.autoDetectBrowser");
+    expect(config.thumbnails.generateWithChromium).toBe(true);
+    expect(warned(warn)).toContain("thumbnails.generateWithChromium");
   });
 
   it("keeps the good settings next to a bad one", async () => {
@@ -110,14 +110,14 @@ describe("values of the wrong shape", () => {
           mobile: { width: 400, height: 800 },
           presets: { phone: [390, 844] },
         },
-        thumbnails: { autoDetectBrowser: true },
+        thumbnails: { generateWithChromium: false },
       }),
     );
 
     expect(config.newProject.layout).toBe("single");
     expect(config.variants.mobile).toEqual({ width: 400, height: 800 });
     expect(Object.keys(config.variants.presets)).toEqual(["phone"]);
-    expect(config.thumbnails.autoDetectBrowser).toBe(true);
+    expect(config.thumbnails.generateWithChromium).toBe(false);
   });
 
   it("lets the variant listing work after a bad size", async () => {
@@ -139,7 +139,7 @@ describe("a valid file", () => {
           web: { width: 1200, height: 1800 },
           mobile: { width: 360, height: 640 },
         },
-        thumbnails: { autoDetectBrowser: true },
+        thumbnails: { generateWithChromium: false },
       }),
     );
 
@@ -150,7 +150,7 @@ describe("a valid file", () => {
     });
     expect(config.variants.web).toEqual({ width: 1200, height: 1800 });
     expect(config.variants.mobile).toEqual({ width: 360, height: 640 });
-    expect(config.thumbnails.autoDetectBrowser).toBe(true);
+    expect(config.thumbnails.generateWithChromium).toBe(false);
     expect(warn).not.toHaveBeenCalled();
   });
 

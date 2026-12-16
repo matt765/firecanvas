@@ -7,7 +7,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   makeProject,
@@ -16,11 +16,16 @@ import {
   writeVariant,
 } from "./helpers";
 
+/** The page's own browser draws, so a miss stays a miss. */
+vi.mock("@/utils/browser-shot", async (original) => ({
+  ...(await original<typeof import("@/utils/browser-shot")>()),
+  serverShotsEnabled: () => false,
+}));
+
 type Route = (context: {
   params: Record<string, string | undefined>;
   request: Request;
   url: URL;
-  cookies?: { get: (name: string) => { value: string } | undefined };
 }) => Promise<Response>;
 
 let dir!: string;
@@ -66,12 +71,10 @@ const post = (
 
 const get = (slug: string, query = ""): Promise<Response> => {
   const url = new URL(`http://localhost/thumb/${slug}.png${query}`);
-  /** The page's own browser draws, so a miss stays a miss. */
   return read({
     params: { slug },
     request: new Request(url),
     url,
-    cookies: { get: () => ({ value: "own-browser" }) },
   });
 };
 

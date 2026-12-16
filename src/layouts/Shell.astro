@@ -17,11 +17,6 @@ import Tooltip from "@/components/common/Tooltip.astro";
 import Modal from "@/components/dialogs/Modal.astro";
 import NewProjectForm from "@/components/dialogs/NewProjectForm.astro";
 import PromptDialog from "@/components/dialogs/PromptDialog.astro";
-import {
-  findBrowser,
-  THUMBNAIL_ENGINE_COOKIE,
-  thumbnailEngine,
-} from "@/utils/browser-shot";
 
 export interface Props {
   title?: string;
@@ -29,19 +24,10 @@ export interface Props {
 }
 
 const { title, fullBleed = false } = Astro.props;
-const engine = thumbnailEngine(
-  Astro.cookies.get(THUMBNAIL_ENGINE_COOKIE)?.value,
-);
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  data-thumbnail-engine={engine}
-  data-chromium-found={
-    engine === "installed-chromium" ? String(findBrowser() !== null) : undefined
-  }
->
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta

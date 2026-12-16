@@ -363,8 +363,8 @@ things:
 **Export** in a variant's options menu offers **Download HTML** (the file as it
 is on disk) and **Export PNG**: the whole page as one image at the variant's
 width, full height, 1:1 scale. The PNG is rendered by an installed Chrome,
-Edge, Brave or Chromium whatever the thumbnail setting says; the check for one
-runs once you click to export.
+Edge, Brave or Chromium, whatever `thumbnails.generateWithChromium` says; the
+check for one runs once you click to export.
 
 ## Browsing projects
 
@@ -382,8 +382,8 @@ at 2 and 4 cards in a row, and 30 at 3 and 5.
 The **Settings** drawer (the gear button in the bottom-right corner, or in the
 header on screens narrower than 1024 px) holds the rest: theme (Dark, Light or
 System), the background pattern (Default or Grid; click the selected one again
-for none, and choose whether it shows on the project list), an alternative font, the default number of variants per row,
-**Homepage pagination** and the thumbnail engine (see below).
+for none, and choose whether it shows on the project list), an alternative font, the default number of variants per row
+and **Homepage pagination**.
 
 A project's folder name is its identity. The name you type is turned into one
 of lowercase letters `a-z`, digits and hyphens, at most 64 characters; a folder
@@ -414,9 +414,10 @@ were made, without their widths and notes, which went with the page's entry.
 
 ## Project thumbnails
 
-The project list shows a picture of each project's first variant. Until there is
-one, the card renders that variant in a frame instead - a card is never blank -
-and the picture is drawn in the background for the next visit.
+The project list shows a picture of each project's first variant. While a
+picture is being made, its card shows a loading spinner; where no picture can
+be made, the card renders that variant in a frame instead, so a card is never
+blank.
 
 Pictures are files under `projects/_thumbs`, shared by every browser: whichever
 one draws them fills them in for all of them. Reordering variants changes which
@@ -428,31 +429,26 @@ reads as one at a glance. A variant says what it was drawn for with a `firecanva
 tag, and a width you pick on the canvas (on the variant's title bar or with
 **Set common width**) overrides it for that project.
 
-Two ways to draw them, picked under **Thumbnail engine** in the Settings
-drawer:
+The pictures are made by Chrome, Edge, Brave or Chromium installed on your
+computer, whichever browser you use FireCanvas in. FireCanvas looks for one in
+the standard install locations (`Program Files` and `AppData\Local` on Windows) and
+runs it in the background, headless, with an empty temporary profile, so it
+never sees your own tabs, logins or extensions. It opens the variant as an
+ordinary page and photographs it, so the picture matches the page exactly.
 
-- **Look for Chromium**. FireCanvas opens the variant as an ordinary
-  page in a Chromium-based browser you already have and photographs it, which
-  is exact and fills the cache for every browser. If none is found, the drawer
-  says so and the cards are drawn as with **Current browser**.
-- **Current browser** (default). The page redraws the variant into an image itself, and
-  nothing is searched for on your disk or launched to draw it. Only
-  Chromium-based browsers manage this - Firefox and Safari either refuse or get
-  it wrong - so there the cards keep showing the live frame until some Chromium
-  browser has filled the cache. It rebuilds the variant rather than photographing it, so
-  expect a close likeness rather than an exact one.
+If none is installed, or `thumbnails.generateWithChromium` is set to `false`
+(see _Configuration_), Chrome, Edge and Brave draw the pictures themselves while
+the project list is open. Firefox and Safari cannot do that - Firefox mixes up
+the pictures between cards and Safari refuses it for security reasons - so there
+the cards show the variant in a frame on every visit, until a Chromium-based
+browser has made the pictures.
 
 A file styled by the Tailwind CDN script (one made in ChatGPT, for example) needs
-its script to get any styles, and a card's preview runs no scripts. So while such
-a cover has no picture yet, its card shows a loading spinner: with **Look for
-Chromium** until the picture arrives, with **Current browser** until FireCanvas
-has built the Tailwind styles in a separate sandboxed frame and added them to the
-preview. This needs internet access to reach the Tailwind CDN; without it the
-card shows the page unstyled.
-
-The choice is kept in a cookie in that browser and wins over
-`thumbnails.autoDetectBrowser`, which only sets where a browser without a
-choice starts.
+its script to get any styles, and a card's preview runs no scripts. When the
+project list draws such a picture itself, FireCanvas first builds the Tailwind
+styles in a separate sandboxed frame and adds them to the preview. Either way
+this needs internet access to reach the Tailwind CDN; without it the card shows
+the page unstyled.
 
 ## `_project.json`
 
@@ -519,9 +515,8 @@ Saved only in the local storage of your browser:
   and **Scrollbar on fixed height**. **Reset all settings** clears these, and
   the widths you set yourself in `_project.json`.
 
-Saved in a cookie of your browser: the thumbnail engine, and the list or grid
-view of the project list, so the server can draw the page that way from the
-start.
+Saved in a cookie of your browser: the list or grid view of the project list,
+so the server can draw the page that way from the start.
 
 ## Configuration
 
@@ -540,7 +535,7 @@ sensible defaults already filled in:
       "iphone-15-pro": { "size": [393, 852], "label": "iPhone 15 Pro" }
     }
   },
-  "thumbnails": { "autoDetectBrowser": false }
+  "thumbnails": { "generateWithChromium": true }
 }
 ```
 
@@ -560,13 +555,11 @@ sensible defaults already filled in:
   label when its name is one of the built-in presets, and its own name
   otherwise. `mobile` and `tablet` carry no label on purpose. `web.height` is
   unused: such a variant grows with its content.
-- `thumbnails.autoDetectBrowser` - `false` in the shipped file: the thumbnail
-  engine starts on **Current browser**, and nothing is searched for or
-  launched. `true` starts it on **Look for Chromium**, which looks for an
-  installed Chromium-based browser (Chrome, Edge, Brave, Chromium) in the
-  standard install locations and launches it, headless, to render thumbnails.
-  Either way the choice made in the Settings drawer wins. See _Project
-  thumbnails_ above.
+- `thumbnails.generateWithChromium` - `true` in the shipped file: the project
+  thumbnails are made by an installed Chromium-based browser (Chrome, Edge,
+  Brave, Chromium), found in the standard install locations and run headless.
+  `false`: nothing is searched for or launched for thumbnails, and only
+  Chromium-based browsers draw them themselves. See _Project thumbnails_ above.
 
 The file is read when the server starts, so a change takes effect on the next
 `npm run dev` or `npm start`.
@@ -745,7 +738,8 @@ it. This is what the code does about that:
   renamed, so a failed write does not leave half a file.
 - **The browser used for pictures.** Thumbnails and PNG exports run an installed
   Chromium-based browser headless, with a temporary profile, extensions off and
-  no open debugging port.
+  no open debugging port. Set `thumbnails.generateWithChromium` to `false` and
+  thumbnails no longer run it.
 - **No account, no API key, no telemetry.** The app has no login and never talks
   to a model. Astro's telemetry is off in every npm script; `npx astro` run by
   hand skips that setting.
@@ -788,6 +782,7 @@ agents, though, because they make it easy to produce many variants at once.
 
 Yes. Pages that load Tailwind from its CDN show fully styled on the canvas. For
 security reasons, project cards on the home page don't run a variant's scripts,
-so FireCanvas builds the Tailwind styles in a sealed frame first and shows a
-short loading spinner meanwhile. This needs internet access to reach the
+so their pictures are made by a separate browser in the background, or, without
+one, from Tailwind styles FireCanvas builds in a sealed frame first. A short
+loading spinner shows meanwhile. This needs internet access to reach the
 Tailwind CDN.

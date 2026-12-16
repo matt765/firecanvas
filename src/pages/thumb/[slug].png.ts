@@ -2,12 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import type { APIRoute } from "astro";
 
-import {
-  serverShotsEnabled,
-  shoot,
-  THUMBNAIL_ENGINE_COOKIE,
-  thumbnailEngine,
-} from "@/utils/browser-shot";
+import { serverShotsEnabled, shoot } from "@/utils/browser-shot";
 import { fromThisApp, methodNotAllowed } from "@/utils/http";
 import { config } from "@/utils/load-config";
 import { isMissing } from "@/utils/project-meta";
@@ -59,9 +54,9 @@ const notFound = () =>
   });
 
 /**
- * Renders the variant with the browser the setting points at and keeps the
- * result. Only reached when the setting is on and a browser was found; without
- * that this route never generates anything and the page draws its own.
+ * Renders the variant with the installed Chromium-based browser and keeps the
+ * result. Only reached when the config allows it and a browser was found;
+ * without that this route never generates anything and the page draws its own.
  */
 const draw = async (
   origin: string,
@@ -98,12 +93,12 @@ const draw = async (
 };
 
 /**
- * Hands over a saved picture. Which side drew it depends on the setting: with
- * an external browser configured this route renders the ones it is missing,
+ * Hands over a saved picture. Which side drew it depends on the config: with
+ * an installed browser allowed and found, this route renders the ones it is missing,
  * otherwise the card falls back to the variant in a frame and the page draws
  * its own - either way what arrives here is a file on disk.
  */
-export const GET: APIRoute = async ({ params, request, url, cookies }) => {
+export const GET: APIRoute = async ({ params, request, url }) => {
   const slug = params.slug;
   if (!slug || !isValidSlug(slug)) return notFound();
 
@@ -127,12 +122,7 @@ export const GET: APIRoute = async ({ params, request, url, cookies }) => {
       return null;
     });
     if (saved) bytes = new Uint8Array(saved);
-  } else if (
-    fromThisApp(request) &&
-    serverShotsEnabled(
-      thumbnailEngine(cookies.get(THUMBNAIL_ENGINE_COOKIE)?.value),
-    )
-  ) {
+  } else if (fromThisApp(request) && serverShotsEnabled()) {
     bytes = await draw(url.origin, slug, coverPath, file, shown, height, stamp);
   }
   if (!bytes) return notFound();
