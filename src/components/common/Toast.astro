@@ -43,13 +43,13 @@
     bottom: max(var(--space-6), env(safe-area-inset-bottom));
     z-index: 60;
     max-inline-size: calc(100vw - var(--space-5) * 2);
-    padding: var(--space-3) var(--space-5);
+    padding: 0.875rem var(--space-5);
     background: var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: 0 0.75rem 1.5rem var(--shadow-canvas);
     color: var(--text);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     opacity: 0;
     pointer-events: none;
     transform: translate(-50%, 0.75rem);
@@ -103,22 +103,22 @@
 
   .fc-progress-toast {
     align-items: center;
-    gap: var(--space-2);
-    line-height: 1.25rem;
+    gap: var(--space-3);
+    line-height: 1.375rem;
     white-space: nowrap;
   }
 
   :global(:root:has(#fc-progress-toast[data-open])) #fc-toast {
     bottom: calc(
-      max(var(--space-6), env(safe-area-inset-bottom)) + 1.25rem +
-        var(--space-3) * 2 + 2px + var(--space-2)
+      max(var(--space-6), env(safe-area-inset-bottom)) + 1.375rem + 0.875rem *
+        2 + 2px + var(--space-2)
     );
   }
 
   .fc-progress-toast .spinner {
     flex: none;
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
     border: 2px solid var(--border-hover);
     border-block-start-color: var(--text);
     border-radius: 50%;

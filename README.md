@@ -440,10 +440,15 @@ drawer:
   Chromium-based browsers manage this - Firefox and Safari either refuse or get
   it wrong - so there the cards keep showing the live frame until some Chromium
   browser has filled the cache. It rebuilds the variant rather than photographing it, so
-  expect a close likeness rather than an exact one. A file styled by the Tailwind
-  CDN script (one made in ChatGPT, for example) shows right on the canvas and in the
-  previews, but its card can come out unstyled in this mode, because the card's
-  preview runs no scripts; **Look for Chromium** does not have this problem.
+  expect a close likeness rather than an exact one.
+
+A file styled by the Tailwind CDN script (one made in ChatGPT, for example) needs
+its script to get any styles, and a card's preview runs no scripts. So while such
+a cover has no picture yet, its card shows a loading spinner: with **Look for
+Chromium** until the picture arrives, with **Current browser** until FireCanvas
+has built the Tailwind styles in a separate sandboxed frame and added them to the
+preview. This needs internet access to reach the Tailwind CDN; without it the
+card shows the page unstyled.
 
 The choice is kept in a cookie in that browser and wins over
 `thumbnails.autoDetectBrowser`, which only sets where a browser without a
@@ -711,8 +716,11 @@ it. This is what the code does about that:
   PNG or thumbnail request started by another site.
 - **Variants run in a sandbox.** On the canvas, in the single view and in the
   canvas export, a variant's scripts run in a frame with no access to the app or
-  its API. The live preview on the project list runs no scripts at all, and
-  neither does the style preview in the design system window: it is built from
+  its API. The live preview on the project list runs no scripts at all; for a
+  cover styled by the Tailwind CDN script, the script runs briefly in a separate
+  sandboxed frame with no access to the app, and only the CSS it produces is
+  added to the preview. The style preview in the design system window runs no
+  scripts either: it is built from
   checked values only, may load nothing but Google Fonts, and reads no
   `DESIGN.md` larger than 1 MB.
 - **Opening a variant in its own tab.** The server adds the same sandbox when
@@ -748,3 +756,38 @@ it. This is what the code does about that:
 - **CI.** Workflows get a read-only token, and actions are pinned to a commit hash.
 
 See [`.github/SECURITY.md`](.github/SECURITY.md) for how to report a problem.
+
+## FAQ
+
+**Is it a replacement for Figma or Stitch?**
+
+No. FireCanvas is not a design editor and does not generate designs itself: it
+has no drawing tools and no built-in AI. It is a place to review and compare
+design variants that your agent writes as HTML files, so it sits next to your
+design tools rather than instead of them.
+
+**Is it free and open source?**
+
+Yes. FireCanvas is free and released under the [MIT license](LICENSE). It runs
+on your own machine, with no account and no subscription.
+
+**Is there an MCP server?**
+
+No. FireCanvas does not need one: your agent writes plain HTML files into the
+project folder and the app picks them up by itself. Giving your agent a browser
+tool such as the Playwright MCP server is strongly advised, though: it lets the
+agent look at its own variants and fix what does not render the way it meant.
+
+**Do I need an AI agent to use this app?**
+
+Not at all. Any HTML file you put in a project folder shows up on the canvas, whether
+you wrote it by hand or copied it from a chat. The app is built around AI coding
+agents, though, because they make it easy to produce many variants at once.
+
+**Does it work with Tailwind styles in HTML variants?**
+
+Yes. Pages that load Tailwind from its CDN show fully styled on the canvas. For
+security reasons, project cards on the home page don't run a variant's scripts,
+so FireCanvas builds the Tailwind styles in a sealed frame first and shows a
+short loading spinner meanwhile. This needs internet access to reach the
+Tailwind CDN.

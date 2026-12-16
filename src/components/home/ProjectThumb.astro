@@ -47,6 +47,7 @@ const tileAddress = (p: HomeProject) =>
   data-narrow={isNarrow(p.firstVariantWidth) ? "" : undefined}
   data-variant={p.firstVariant ? tileAddress(p) : undefined}
   data-needs-thumb={p.firstVariant && !p.hasThumb ? "" : undefined}
+  data-styled-by-script={p.styledByScript ? "" : undefined}
 >
   {!p.firstVariant ? (
     <span class="thumb-empty">no variants</span>
@@ -214,6 +215,19 @@ const tileAddress = (p: HomeProject) =>
     transition: opacity 200ms ease;
   }
   .thumb:has(iframe:not([data-loaded="true"])) .thumb-loading {
+    opacity: 1;
+  }
+  /**
+   * A cover styled by a script is bare HTML in a frame that runs none, so the
+   * card keeps its loading state until the frame has the generated styles or
+   * the picture arrives. If the styles cannot be had, the frame shows as is.
+   */
+  .thumb[data-styled-by-script]:not([data-captured]):not([data-capture-failed])
+    iframe {
+    visibility: hidden;
+  }
+  .thumb[data-styled-by-script]:not([data-captured]):not([data-capture-failed])
+    .thumb-loading {
     opacity: 1;
   }
   .thumb-loading span {

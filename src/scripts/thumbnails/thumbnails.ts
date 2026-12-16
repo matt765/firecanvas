@@ -2,6 +2,11 @@ import {
   resetProgressToast,
   showProgressToast,
 } from "@/scripts/common/progress-toast";
+import {
+  scriptStylesReady,
+  styleScriptCovers,
+} from "@/scripts/thumbnails/capture-tailwind-styles";
+import { takeQuietThumbnails } from "@/scripts/thumbnails/quiet-thumbnails";
 import { DEV, drawThumb } from "@/scripts/thumbnails/thumbnail-draw";
 
 /** A frame gets this long to finish, and longer on the second attempt. */
@@ -12,6 +17,8 @@ interface Pending {
   slug: string;
   variant: string;
   card: HTMLElement;
+  /** Drawn without counting in the progress toast. */
+  quiet: boolean;
 }
 
 /**
@@ -30,9 +37,34 @@ const variantName = (variantUrl: string): string => {
 };
 
 /**
+ * A cover styled by a script waits behind the loading state while the external
+ * browser draws it, so the picture goes in as soon as it arrives. Built by
+ * hand, so the scoped styles' attributes are copied over from the card.
+ */
+const showPicture = async (
+  card: HTMLElement,
+  answer: Response,
+): Promise<void> => {
+  if (!card.hasAttribute("data-styled-by-script")) return;
+  const url = URL.createObjectURL(await answer.blob());
+  const picture = document.createElement("img");
+  card.getAttributeNames().forEach((name) => {
+    if (name.startsWith("data-astro-cid-")) picture.setAttribute(name, "");
+  });
+  picture.alt = "";
+  picture.setAttribute("aria-hidden", "true");
+  picture.decoding = "sync";
+  picture.addEventListener("load", () => URL.revokeObjectURL(url), {
+    once: true,
+  });
+  picture.src = url;
+  card.replaceChildren(picture);
+};
+
+/**
  * Asks the server for a picture it has not got yet, which is what makes it
- * render one. Nothing on the page changes: the card keeps the frame it is
- * already showing, and the file is there for the next visit.
+ * render one. An ordinary card keeps the frame it is already showing and the
+ * file is there for the next visit; a cover styled by a script shows it now.
  */
 const order = async (job: Pending): Promise<void> => {
   const answer = await fetch(`/thumb/${encodeURIComponent(job.slug)}.png`, {
@@ -42,6 +74,7 @@ const order = async (job: Pending): Promise<void> => {
   if (!answer.ok) {
     throw new Error(`the server could not draw it (${answer.status})`);
   }
+  await showPicture(job.card, answer);
 };
 
 const run = async (
@@ -55,6 +88,10 @@ const run = async (
   const mtime = new URL(job.variant, window.location.origin).searchParams.get(
     "v",
   );
+  /** Drawn before its styles are in, it would be saved as bare HTML. */
+  if (job.card.hasAttribute("data-styled-by-script")) {
+    await scriptStylesReady(job.card);
+  }
   const blob = await drawThumb(job.card, limit);
   /**
    * What was drawn, and at what width. Both can move while a picture is being
@@ -150,24 +187,43 @@ let serverStopped = false;
 const serverInUse = (): boolean => serverDraws && !serverStopped;
 
 /**
- * Only the external browser is counted out loud: there the page shows nothing
- * else while it waits. The count covers what has been asked for since the
- * queue last ran dry, so a page turned mid-way adds to the same toast.
+ * Every picture being made is counted out loud, whoever draws it. The count
+ * covers what has been asked for since the queue last ran dry, so a page
+ * turned mid-way adds to the same toast. A single picture is named by its
+ * project instead of counted.
  */
 const PROGRESS_LABEL = "Generating thumbnails";
-const progress = { done: 0, total: 0 };
+const SINGLE_LABEL = "Generating thumbnail";
+const progress = { done: 0, total: 0, name: "" };
+
+const projectName = (job: Pending | undefined): string =>
+  job?.card
+    .closest(".project")
+    ?.querySelector(".card-link")
+    ?.textContent?.trim() ?? "";
 
 const showProgress = (): void => {
-  if (progress.total < 2) return;
+  if (progress.total < 1) return;
+  /**
+   * Read once: a saved picture can make the list swap the card for a fresh one,
+   * and the old card, gone from the page, no longer says which project it was.
+   */
+  if (progress.total === 1 && !progress.name) {
+    const loud = (job: Pending) => !job.quiet;
+    progress.name = projectName(queue.find(loud) ?? again.find(loud));
+  }
+  if (progress.total === 1 && progress.name) {
+    showProgressToast(SINGLE_LABEL, `for ${progress.name}`);
+    return;
+  }
   showProgressToast(
     PROGRESS_LABEL,
-    Math.min(progress.done + 1, progress.total),
-    progress.total,
+    `${Math.min(progress.done + 1, progress.total)}/${progress.total}`,
   );
 };
 
-const settled = (server: boolean): void => {
-  if (!server) return;
+const settled = (job: Pending): void => {
+  if (job.quiet) return;
   progress.done += 1;
   showProgress();
 };
@@ -180,12 +236,19 @@ const settled = (server: boolean): void => {
 const deferredWhileHidden = (job: Pending, server: boolean): boolean => {
   if (server || job.card.closest("[hidden]") === null) return false;
   job.card.setAttribute("data-thumb-deferred", "");
+  /** Counted again when its page is shown and it is asked for anew. */
+  if (!job.quiet) {
+    progress.total = Math.max(progress.done, progress.total - 1);
+    showProgress();
+  }
   return true;
 };
 
 /** True when this tab can carry on with the cards the server was drawing. */
 const stopServerDrawing = (): boolean => {
   serverStopped = true;
+  /** The picture is no longer coming, so these get their styles here. */
+  styleScriptCovers();
   const canDraw = drawsWithoutMixing();
   resetProgressToast();
   if (window.fcToast) {
@@ -213,21 +276,22 @@ const drain = async (): Promise<void> => {
       const server = serverInUse();
       /** A tile the list has since replaced with a newer cover. */
       if (!job.card.isConnected) {
-        settled(server);
+        settled(job);
         continue;
       }
       if (!retry) taken += 1;
       if (deferredWhileHidden(job, server)) continue;
+      /** A job handed over from this tab reaches the toast only once it is done. */
+      if (!progress.name && !job.quiet) progress.name = projectName(job);
       try {
         await timed(job, retry ? RETRY_WAIT_MS : FIRST_WAIT_MS, server);
         drawn += 1;
         if (server) serverFailures = 0;
-        settled(server);
+        settled(job);
       } catch (error) {
         /** The server took over while this tab was still trying this one. */
         if (!server && serverInUse()) {
           queue.push(job);
-          progress.total += 1;
           continue;
         }
         if (fatal(error)) {
@@ -252,8 +316,10 @@ const drain = async (): Promise<void> => {
           again.push(job);
           continue;
         }
-        settled(server);
-        if (!server) givenUp.push(job);
+        settled(job);
+        /** The external browser gave up on it, so its styles come from here. */
+        if (server) styleScriptCovers(job.card.parentElement ?? undefined);
+        else givenUp.push(job);
       }
     }
     if (DEV) {
@@ -264,9 +330,14 @@ const drain = async (): Promise<void> => {
     draining = false;
     progress.done = 0;
     progress.total = 0;
+    progress.name = "";
     resetProgressToast();
   }
 };
+
+/** Taken on first use, so the mark left before the reload is read once. */
+let quietTaken: Set<string> | null = null;
+const quietSlugs = (): Set<string> => (quietTaken ??= takeQuietThumbnails());
 
 /** Whatever the reader is actually looking at is drawn first. */
 const byDistanceFromView = (cards: HTMLElement[]): HTMLElement[] => {
@@ -325,6 +396,11 @@ export const startThumbnails = (root: ParentNode = document): void => {
    * applies to drawing here, not to ordering a picture from the server.
    */
   const server = root.querySelector(".grid[data-server-thumbs]") !== null;
+  /**
+   * Before the engine gate: without an external browser, a cover styled by a
+   * script needs its styles to be shown at all, whether or not this tab draws.
+   */
+  if (!server) styleScriptCovers(root);
   if (!server && !drawsWithoutMixing()) return;
 
   const cards = [
@@ -332,10 +408,12 @@ export const startThumbnails = (root: ParentNode = document): void => {
   ];
 
   let added = 0;
+  let loud = 0;
   if (server && !serverDraws) {
     queue.push(...givenUp.filter((job) => job.card.isConnected));
     givenUp.length = 0;
     added = queue.length + again.length;
+    loud = [...queue, ...again].filter((job) => !job.quiet).length;
     serverStopped = false;
     serverFailures = 0;
   }
@@ -347,8 +425,15 @@ export const startThumbnails = (root: ParentNode = document): void => {
     if (!slug || !variant) continue;
     card.removeAttribute("data-needs-thumb");
     if ([...queue, ...again].some((job) => job.card === card)) continue;
-    queue.push({ slug, variant, card });
+    /**
+     * A card on a page not shown is put off by this tab until its page is, and
+     * counted then; the external browser draws it now, so it counts now.
+     */
+    const quiet =
+      quietSlugs().has(slug) || (!server && card.closest("[hidden]") !== null);
+    queue.push({ slug, variant, card, quiet });
     added += 1;
+    if (!quiet) loud += 1;
   }
 
   if (DEV && added > 0) {
@@ -357,8 +442,8 @@ export const startThumbnails = (root: ParentNode = document): void => {
         (server ? "an external browser" : "this browser"),
     );
   }
-  if (serverInUse() && added > 0) {
-    progress.total += added;
+  if (loud > 0) {
+    progress.total += loud;
     showProgress();
   }
   if (added > 0) void drain();

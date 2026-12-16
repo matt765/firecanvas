@@ -10,6 +10,7 @@ import { reloadKeepingPlace } from "@/scripts/common/reload";
 import { trashToast } from "@/scripts/common/trash-path";
 import type { HomeState, ProjectItem } from "@/scripts/home/home-context";
 import type { Listing } from "@/scripts/home/listing";
+import { quietThumbnail } from "@/scripts/thumbnails/quiet-thumbnails";
 
 /**
  * The canvas keeps `firecanvas.<kind>.<slug>`, page keys with `/<page>`
@@ -234,6 +235,7 @@ export const initCardActions = ({
               const renamed = await response.json();
               renameInOrder(slug, renamed.slug);
               moveProjectKeys(slug, renamed.slug);
+              quietThumbnail(renamed.slug);
               toastAfterReload(
                 'Renamed "' + name + '" to "' + renamed.name + '"',
               );
@@ -277,6 +279,7 @@ export const initCardActions = ({
       send(projectUrl(slug), { method: "POST" }, async (response) => {
         const copy = await response.json();
         placeAfter(slug, copy.slug);
+        quietThumbnail(copy.slug);
         toastAfterReload('Duplicated "' + name + '" as "' + copy.name + '"');
       }).then((failure) => {
         if (failure) {

@@ -3,16 +3,12 @@
  * counter is hidden from screen readers and the start is said once, so a
  * reader is not interrupted by every step.
  */
-export const showProgressToast = (
-  label: string,
-  done: number,
-  total: number,
-): void => {
+export const showProgressToast = (label: string, detail: string): void => {
   const toast = document.getElementById("fc-progress-toast");
   if (!toast || toast.dataset.dismissed) return;
   const text = toast.querySelector("[data-progress-text]");
   const spoken = toast.querySelector("[data-progress-spoken]");
-  if (text) text.textContent = `${label} ${done}/${total}`;
+  if (text) text.textContent = `${label} ${detail}`;
   if (toast.dataset.open) return;
 
   if (

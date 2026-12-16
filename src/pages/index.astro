@@ -13,6 +13,7 @@ import {
   THUMBNAIL_ENGINE_COOKIE,
   thumbnailEngine,
 } from "@/utils/browser-shot";
+import { isStyledByScript } from "@/utils/detect-tailwind-cdn";
 import { getProjectsWithCounts } from "@/utils/projects";
 import {
   expectsPortrait,
@@ -47,19 +48,24 @@ const projects = await Promise.all(
     const file = project.firstVariant
       ? thumbFile(project.slug, project.firstVariant, project.firstVariantWidth)
       : null;
+    const hasThumb = file
+      ? await isFreshThumb(
+          file,
+          project.coverStamp,
+          expectsPortrait(
+            project.firstVariantWidth,
+            project.firstVariantHeight,
+          ),
+        )
+      : false;
     return {
       ...project,
       coverStamp: thumbVersion(project.coverStamp, project.firstVariantWidth),
-      hasThumb: file
-        ? await isFreshThumb(
-            file,
-            project.coverStamp,
-            expectsPortrait(
-              project.firstVariantWidth,
-              project.firstVariantHeight,
-            ),
-          )
-        : false,
+      hasThumb,
+      /** Only a card still waiting for its picture needs to know. */
+      styledByScript:
+        !hasThumb &&
+        (await isStyledByScript(project.slug, project.firstVariant)),
     };
   }),
 );
