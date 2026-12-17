@@ -52,7 +52,7 @@ const FONT_IMPORTS: Record<ExportAppearance["font"], string> = {
   default:
     '@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");',
   alternative:
-    '@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..900&display=swap");',
+    '@import url("https://fonts.googleapis.com/css2?family=Rubik:wght@300..900&display=swap");',
 };
 
 /**

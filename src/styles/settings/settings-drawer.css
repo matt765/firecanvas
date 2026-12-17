@@ -291,7 +291,7 @@ body[data-scroll-locked][data-scroll-locked] {
 
 @media (hover: hover) {
   .settings-github:hover {
-    background: var(--bg-hover);
+    background: var(--settings-github-hover);
   }
 }
 

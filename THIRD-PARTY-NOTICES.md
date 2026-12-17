@@ -91,17 +91,19 @@ The design system catalog in `design-systems/` is different: those files are
 
 ## Fonts in the app - SIL Open Font License 1.1
 
-The app's interface uses two fonts from Google Fonts. Astro downloads them at
+The app's interface uses three fonts from Google Fonts. Astro downloads them at
 build time and serves them from the built app (`dist/client/_astro/fonts/`).
-The canvas export also loads them from Google Fonts.
+The canvas export also loads Outfit and Rubik from Google Fonts.
 
 - **Outfit** - Copyright 2021 The Outfit Project Authors
   (https://github.com/Outfitio/Outfit-Fonts)
-- **DM Sans** - Copyright 2014 The DM Sans Project Authors
-  (https://github.com/googlefonts/dm-fonts)
+- **Rubik** - Copyright 2015 The Rubik Project Authors
+  (https://github.com/googlefonts/rubik)
+- **Kode Mono** - Copyright 2023 The Kode Mono Project Authors
+  (https://github.com/isaozler/kode-mono)
 
-Both are licensed under the SIL Open Font License, Version 1.1, full text under
-_License texts_ below.
+All three are licensed under the SIL Open Font License, Version 1.1, full text
+under _License texts_ below.
 
 ## Libraries in the built app - MIT
 
@@ -383,9 +385,9 @@ SOFTWARE.
 
 ### SIL Open Font License 1.1
 
-Applies to Outfit and DM Sans, under the copyright lines listed above. Text as
-published with each font at https://github.com/google/fonts (`ofl/outfit/OFL.txt`,
-`ofl/dmsans/OFL.txt`).
+Applies to Outfit, Rubik and Kode Mono, under the copyright lines listed above.
+Text as published with each font at https://github.com/google/fonts
+(`ofl/outfit/OFL.txt`, `ofl/rubik/OFL.txt`, `ofl/kodemono/OFL.txt`).
 
 ```text
 -----------------------------------------------------------

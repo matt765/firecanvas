@@ -37,7 +37,7 @@ export const STYLE = `
   --canvas-grid-line: oklch(0.932 0.005 270);
 }
 :root[data-font="alternative"] {
-  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /**

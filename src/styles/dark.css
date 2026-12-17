@@ -6,6 +6,8 @@
   --bg-hover: oklch(0.24 0.009 270);
   --bg-scrollbar-thumb: oklch(0.36 0.01 270);
   --bg-scrollbar-track: oklch(0.185 0.006 270);
+  --bg-guide-answer: oklch(0.18 0.006 270);
+  --bg-guide-next: oklch(0.19 0.0065 270);
   --border: oklch(0.3 0.01 270);
   --border-hover: oklch(0.42 0.012 270);
   --text: oklch(0.95 0.005 270);
@@ -37,6 +39,7 @@
   --settings-preview-line: oklch(0.24 0.005 270);
   --settings-pattern-active-border: oklch(0.55 0.1 35);
   --settings-divider: oklch(0.27 0.01 270);
+  --settings-github-hover: oklch(0.18 0.006 270);
   --settings-switch-track: oklch(1 0 0 / 0.08);
   --settings-switch-track-hover: oklch(1 0 0 / 0.14);
   --settings-switch-track-checked: oklch(0.635 0.14 35);

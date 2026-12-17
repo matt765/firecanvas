@@ -5,7 +5,7 @@ import { SettingsSwitch } from "@/components/settings/SettingsControls";
 export const FONT_KEY = "firecanvas.font";
 export const HOME_PAGINATION_KEY = "firecanvas.homePagination";
 const DEFAULT_FONT_VARIABLE = "--font-outfit";
-const ALTERNATIVE_FONT_VARIABLE = "--font-dm-sans";
+const ALTERNATIVE_FONT_VARIABLE = "--font-rubik";
 const FONT_WEIGHTS = [400, 500, 600, 700];
 
 const readAlternativeFont = (): boolean =>

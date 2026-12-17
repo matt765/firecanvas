@@ -1,0 +1,1476 @@
+---
+import ChevronLeftIcon from "@/assets/chevron-left.svg";
+import CopyIcon from "@/assets/copy.svg";
+import designSystemDialogUrl from "@/assets/guide/design-system-dialog.png?url";
+import emptyHomeUrl from "@/assets/guide/empty-home.png?url";
+import exportProjectDialogUrl from "@/assets/guide/export-project-dialog.png?url";
+import exportVariantDialogUrl from "@/assets/guide/export-variant-dialog.png?url";
+import homeOneProjectUrl from "@/assets/guide/home-one-project.png?url";
+import homeTableViewUrl from "@/assets/guide/home-table-view.png?url";
+import newProjectDialogUrl from "@/assets/guide/new-project-dialog.png?url";
+import noteEditorUrl from "@/assets/guide/note-editor.png?url";
+import projectCanvasUrl from "@/assets/guide/project-canvas.png?url";
+import singleViewUrl from "@/assets/guide/single-view.png?url";
+import PaletteIcon from "@/assets/palette.svg";
+import PencilIcon from "@/assets/pencil.svg";
+import PlusIcon from "@/assets/plus.svg";
+import RefreshIcon from "@/assets/refresh.svg";
+import TrashIcon from "@/assets/trash.svg";
+import ViewGridIcon from "@/assets/view-grid.svg";
+import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
+import Shell from "@/layouts/Shell.astro";
+
+const faq = [
+  {
+    q: "Is it a replacement for Figma or Stitch?",
+    a: "No. FireCanvas is not a design editor and does not generate designs itself: it has no drawing tools and no built-in AI. It is a place to review and compare design variants that your agent writes as HTML files, so it sits next to your design tools rather than instead of them.",
+  },
+  {
+    q: "Is it free and open source?",
+    a: "Yes. FireCanvas is free and released under the MIT license. It runs on your own machine, with no account and no subscription.",
+  },
+  {
+    q: "Is there an MCP server?",
+    a: "No. FireCanvas does not need one: your agent writes plain HTML files into the project folder and the app picks them up by itself. Giving your agent a browser tool such as the Playwright MCP server is strongly advised, though: it lets the agent look at its own variants and fix what does not render the way it meant.",
+  },
+  {
+    q: "Do I need an AI agent to use this app?",
+    a: "Not at all. Any HTML file you put in a project folder shows up on the canvas, whether you wrote it by hand or copied it from a chat. The app is built around AI coding agents, though, because they make it easy to produce many variants at once.",
+  },
+  {
+    q: "Does it work with Tailwind styles in HTML variants?",
+    a: "Yes. Pages that load Tailwind from its CDN show fully styled on the canvas. For security reasons, project cards on the home page don't run a variant's scripts, so their pictures are made by a separate browser in the background, or, without one, from Tailwind styles FireCanvas builds in a sealed frame first. A short loading spinner shows meanwhile. This needs internet access to reach the Tailwind CDN.",
+  },
+];
+---
+
+<Shell title="Guide">
+  <div class="guide">
+    <header class="page-title">
+      <h1>How to use FireCanvas</h1>
+      <div class="title-rule" aria-hidden="true"></div>
+    </header>
+
+    <section class="stop" aria-labelledby="s1-title">
+      <div class="stop-head">
+        <div class="stop-no">01</div>
+        <h2 id="s1-title">Install and run it on your own computer</h2>
+        <div class="intro">
+          <p>
+            No package, no global install: clone it and run it. Node.js, current
+            LTS; the minimum is 22.23.4.
+          </p>
+        </div>
+      </div>
+      <figure
+        class="screen term center-term"
+        aria-label="A terminal running the install commands"
+      >
+        <div class="sc">
+          <div class="tbar" aria-hidden="true">
+            <div class="lights">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+            <span>terminal</span>
+          </div>
+          <pre><span class="pr">$</span> git clone <span class="st">https://github.com/matt765/firecanvas.git</span>
+<span class="pr">$</span> cd firecanvas
+<span class="pr">$</span> npm install
+<span class="pr">$</span> npm start
+<span class="cm"># builds the app, then serves it at http://localhost:4321</span>
+<span class="cm"># optional: npm run dev starts the development server instead</span></pre>
+        </div>
+      </figure>
+    </section>
+
+    <section class="stop" aria-labelledby="s2-title">
+      <div class="stop-head">
+        <div class="stop-no">02</div>
+        <h2 id="s2-title">
+          Open the app
+          <br /> in your browser
+        </h2>
+        <div class="intro">
+          <p>
+            Go to <span class="path">http://localhost:4321</span>. This is where
+            your projects live.
+          </p>
+        </div>
+      </div>
+      <figure class="shot narrow">
+        <img
+          src={emptyHomeUrl}
+          alt="The FireCanvas homepage with no projects yet"
+          width="1440"
+          height="900"
+        />
+      </figure>
+    </section>
+
+    <section class="stop" aria-labelledby="s3-title">
+      <div class="stop-head">
+        <div class="stop-no">03</div>
+        <h2 id="s3-title">Create a project</h2>
+        <div class="intro">
+          <p>
+            Click <strong>New Project</strong>, type a name and pick a view
+            mode. The name becomes a folder in{" "}
+            <span class="path">projects/</span>.
+          </p>
+        </div>
+      </div>
+      <figure class="shot modal-shot">
+        <img
+          src={newProjectDialogUrl}
+          alt="The New project dialog"
+          width="541"
+          height="442"
+        />
+      </figure>
+    </section>
+
+    <section class="stop" aria-labelledby="s4-title">
+      <div class="stop-head">
+        <div class="stop-no">04</div>
+        <h2 id="s4-title">
+          Find your project
+          <br /> and open it
+        </h2>
+        <div class="intro">
+          <p>
+            The homepage lists all your projects as cards. Yours is the new one,
+            with 0 variants for now. Its cover will be the first variant.
+          </p>
+        </div>
+      </div>
+      <figure class="shot narrow">
+        <img
+          src={homeOneProjectUrl}
+          alt="The FireCanvas homepage with one project in the grid view"
+          width="1440"
+          height="900"
+        />
+      </figure>
+    </section>
+
+    <section class="stop" aria-labelledby="s5-title">
+      <div class="stop-head">
+        <div class="stop-no">05</div>
+        <h2 id="s5-title">Create first variants</h2>
+        <div class="intro">
+          <p>
+            Variants are plain HTML files in the project folder. Your AI coding
+            agent can write them, or you can put them there yourself.
+          </p>
+        </div>
+      </div>
+      <div class="two-ways">
+        <div class="way">
+          <figure
+            class="screen"
+            aria-label="An empty project with the folder path and an example prompt"
+          >
+            <div
+              class="sc"
+              aria-hidden="true"
+              style="font-size: calc(100cqi / 44)"
+            >
+              <div class="tbar2">
+                <div class="l">
+                  <ChevronLeftIcon class="ic" />
+                  <h4>landing-redesign</h4>
+                  <span class="meta">0 variants</span>
+                </div>
+                <div class="r">
+                  <span class="u-ib">
+                    <PaletteIcon class="ic" />
+                  </span>
+                  <span class="u-ib">
+                    <ViewGridIcon class="ic" />
+                  </span>
+                </div>
+              </div>
+              <div class="empty">
+                <p class="lead">
+                  No variants yet. Ask your coding agent to generate variants
+                  into:
+                </p>
+                <div class="code-row">
+                  projects/landing-redesign
+                  <CopyIcon class="ic" />
+                </div>
+                <p>
+                  Example prompt. Make sure your code agent reads AGENTS.md
+                  first.
+                </p>
+                <div class="code-row wide">
+                  <span>
+                    Create 8 landing pages for a meal-kit delivery startup,
+                    project `landing-redesign` in FireCanvas. Each a different
+                    visual direction.
+                  </span>
+                  <RefreshIcon class="ic" />
+                  <CopyIcon class="ic" />
+                </div>
+                <p>They appear here on their own: the folder is watched.</p>
+                <div class="acts">
+                  <span class="u-ib">
+                    <PencilIcon class="ic" />
+                  </span>
+                  <span class="u-ib">
+                    <PaletteIcon class="ic" />
+                  </span>
+                  <span class="u-ib">
+                    <TrashIcon class="ic" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </figure>
+          <h3>Ask your AI coding agent</h3>
+          <p>
+            Copy the example prompt, or write your own, and paste it into your
+            agent. <strong>Another example</strong> swaps the prompt for a
+            different one.
+          </p>
+        </div>
+        <div class="way">
+          <figure
+            class="screen"
+            aria-label="A project folder with a hand-made HTML file added to it"
+          >
+            <div class="sc files" aria-hidden="true">
+              <div class="tbar">
+                <div class="lights">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </div>
+                <span>projects\landing-redesign</span>
+              </div>
+              <ul>
+                <li>
+                  <svg
+                    class="ic"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                    <path d="M14 3v5h5"></path>
+                  </svg>
+                  _project.json
+                </li>
+                <li>
+                  <svg
+                    class="ic"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                    <path d="M14 3v5h5"></path>
+                  </svg>
+                  aurora-dark.html
+                </li>
+                <li class="added">
+                  <PlusIcon class="ic" />
+                  my-page.html
+                </li>
+              </ul>
+            </div>
+          </figure>
+          <h3>Or add your own HTML file</h3>
+          <p>
+            A page made elsewhere, in a chat for example, goes on the canvas
+            too: put the <span class="path">.html</span> file in the project
+            folder, with its CSS and JS inside.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stop" aria-labelledby="s6-title">
+      <div class="stop-head">
+        <div class="stop-no">06</div>
+        <h2 id="s6-title">Review the designs</h2>
+        <div class="intro">
+          <p>
+            The variants appear as the files are written, side by side on one
+            infinite canvas. The folder is watched, so there is nothing to
+            refresh.
+          </p>
+        </div>
+      </div>
+      <figure class="shot narrow">
+        <img
+          src={projectCanvasUrl}
+          alt="A FireCanvas project canvas with several variants side by side"
+          width="1440"
+          height="900"
+        />
+      </figure>
+    </section>
+
+    <section class="stop" aria-labelledby="s7-title">
+      <div class="stop-head">
+        <div class="stop-no">07</div>
+        <h2 id="s7-title">What's next?</h2>
+        <div class="intro">
+          <p>Once you have the direction you want, the files are yours.</p>
+        </div>
+      </div>
+      <ul class="next">
+        <li>
+          <svg
+            class="next-ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8 7l-5 5 5 5"></path>
+            <path d="M16 7l5 5-5 5"></path>
+            <path d="M14 4l-4 16"></path>
+          </svg>
+          <h3>Build the one you picked</h3>
+          <p>
+            Ask your agent to move the chosen variant into your real app, for
+            example a Next.js or Astro project. It is a plain HTML file, so the
+            agent can read all of it.
+          </p>
+        </li>
+        <li>
+          <svg
+            class="next-ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 4h16v12H4z"></path>
+            <path d="M8 20h8"></path>
+            <path d="M12 16v4"></path>
+          </svg>
+          <h3>Show the canvas to a client</h3>
+          <p>
+            <strong>Export canvas</strong> saves one page of the project as a
+            single HTML file, laid out the way the canvas shows it. Send it for
+            review and approval.
+          </p>
+        </li>
+        <li>
+          <svg
+            class="next-ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 4v11"></path>
+            <path d="M7 10l5 5 5-5"></path>
+            <path d="M5 20h14"></path>
+          </svg>
+          <h3>Take the files with you</h3>
+          <p>
+            <strong>Download ZIP</strong> packs the HTML file of every variant.
+            For one variant, <strong>Download HTML</strong> or{" "}
+            <strong>Export PNG</strong>.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="gtk" aria-labelledby="gtk-title">
+      <h2 class="big-title" id="gtk-title">
+        Good to know
+      </h2>
+      <div class="title-rule" aria-hidden="true"></div>
+
+      <section class="gk-item" aria-labelledby="gk-privacy-title">
+        <div class="gk-head">
+          <h3 id="gk-privacy-title">Private by design</h3>
+          <p>
+            FireCanvas is a local tool. Your projects are plain files on your
+            disk, and the app has nowhere to send them.
+          </p>
+        </div>
+        <div class="gk-files">
+          <div class="gk-file">
+            <strong class="gk-sec-t">Runs on localhost</strong>
+            <p>
+              The server listens only on your computer and refuses requests
+              addressed to any other host. It has no login, so keep it off a
+              network.
+            </p>
+          </div>
+          <div class="gk-file">
+            <strong class="gk-sec-t">No account, no telemetry</strong>
+            <p>
+              No sign-up and no API key. The app never talks to an AI model, and
+              Astro's telemetry is off in every npm script.
+            </p>
+          </div>
+          <div class="gk-file">
+            <strong class="gk-sec-t">Variants in a sandbox</strong>
+            <p>
+              A variant's scripts run in a frame with no access to the app or
+              its API. The covers on the project list run no scripts at all.
+            </p>
+          </div>
+          <div class="gk-file">
+            <strong class="gk-sec-t">Files stay in the project</strong>
+            <p>
+              The server serves nothing outside the project folder, and the
+              exports pack only the variants, never the files beside them.
+            </p>
+          </div>
+          <div class="gk-file">
+            <strong class="gk-sec-t">What goes online</strong>
+            <p>
+              Google Fonts, when the app is built and when a canvas export or a
+              style preview opens, the Tailwind CDN for covers that need it, and
+              whatever a variant's own HTML loads.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="gk-item" aria-labelledby="gk-notes-a-title">
+        <div class="gk-head">
+          <h3 id="gk-notes-a-title">You can write notes on variants</h3>
+          <p>
+            Point at the exact spot that should change, write what you want, and
+            your agent finds the note in the project folder.
+          </p>
+        </div>
+        <div>
+          <figure class="gk-shots gk-framed">
+            <img
+              src={noteEditorUrl}
+              alt="The note editor open on a variant, waiting for text"
+              width="520"
+              height="340"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section class="gk-item" aria-labelledby="gk-views-a-title">
+        <div class="gk-head">
+          <h3 id="gk-views-a-title">Alternative view modes</h3>
+          <p>
+            The project list can be a table, and a project can show one variant
+            at a time instead of the canvas.
+          </p>
+        </div>
+        <div class="gk-shots gk-two gk-views">
+          <figure>
+            <img
+              src={homeTableViewUrl}
+              alt="The project list in the table view"
+              width="1440"
+              height="900"
+            />
+            <figcaption>
+              <b>Table view</b> on the homepage: variants, pages, device and
+              dates, sortable by any column.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src={singleViewUrl}
+              alt="A project in the single view, with the variant list on the left"
+              width="1920"
+              height="1080"
+            />
+            <figcaption>
+              <b>Single view</b> in a project: one variant at a time, and its
+              buttons work.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="gk-item" aria-labelledby="gk-ds-title">
+        <div class="gk-head">
+          <h3 id="gk-ds-title">Design system</h3>
+          <p>
+            A catalog of ready-made styles. Click one and it is saved at once:
+            its <code>DESIGN.md</code> is copied into the project folder, and
+            your agent follows it whenever your prompt names no style of its
+            own.
+          </p>
+        </div>
+        <figure class="gk-shots">
+          <img
+            src={designSystemDialogUrl}
+            alt="The Design system window with the catalog of ready-made styles"
+            width="832"
+            height="706"
+          />
+        </figure>
+      </section>
+
+      <section class="gk-item" aria-labelledby="gk-canvas-title">
+        <div class="gk-head">
+          <h3 id="gk-canvas-title">Canvas navigation</h3>
+          <p>
+            All variants on one infinite plane. The keys stand down while a
+            dialog, a menu or the Settings drawer is open, and while you type in
+            a text field.
+          </p>
+        </div>
+        <div>
+          <dl class="gk-keys">
+            <div>
+              <dt class="gk-combo">
+                <kbd>+</kbd>
+                <span class="gk-or">or</span>
+                <kbd>=</kbd>
+              </dt>
+              <dd>Zoom in</dd>
+            </div>
+            <div>
+              <dt class="gk-combo">
+                <kbd>&minus;</kbd>
+                <span class="gk-or">or</span>
+                <kbd>_</kbd>
+              </dt>
+              <dd>Zoom out</dd>
+            </div>
+            <div>
+              <dt class="gk-combo">
+                <kbd class="gk-hot">Space</kbd>
+              </dt>
+              <dd>
+                Back to the view the page opened at
+                <span>fitted to its variants</span>
+              </dd>
+            </div>
+            <div>
+              <dt class="gk-combo">
+                <kbd>0</kbd>
+              </dt>
+              <dd>
+                100% zoom<span>back to the top-left corner of the canvas</span>
+              </dd>
+            </div>
+            <div>
+              <dt class="gk-combo">
+                <kbd>&larr;</kbd>
+                <kbd>&uarr;</kbd>
+                <kbd>&darr;</kbd>
+                <kbd>&rarr;</kbd>
+              </dt>
+              <dd>Move around the canvas</dd>
+            </div>
+            <div>
+              <dt class="gk-combo">
+                <kbd>Shift</kbd>
+                <span class="gk-plus">+</span>
+                <kbd>&rarr;</kbd>
+              </dt>
+              <dd>
+                Move three times as far<span>with any arrow</span>
+              </dd>
+            </div>
+          </dl>
+          <div class="gk-mouse">
+            <p>
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <rect x="6" y="3" width="12" height="18" rx="6"></rect>
+                <path d="M12 7v3"></path>
+              </svg>
+              <b>Wheel</b> zooms
+            </p>
+            <p>
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 9l-3 3 3 3M19 9l3 3-3 3M9 5l3-3 3 3M9 19l3 3 3-3M2 12h20M12 2v20"></path>
+              </svg>
+              <b>Drag</b> pans
+            </p>
+            <p>
+              <kbd class="gk-sm">Shift</kbd>
+              <span class="gk-plus">+</span>
+              <b>wheel</b> pans sideways in Chrome
+            </p>
+            <p>
+              <kbd class="gk-sm">Ctrl</kbd>
+              <span class="gk-plus">+</span>
+              <b>wheel</b> is left to the browser
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="gk-item" aria-labelledby="gk-export-title">
+        <div class="gk-head">
+          <h3 id="gk-export-title">Exports</h3>
+          <p>
+            The HTML files are already on your disk. The downloads are only a
+            shortcut, so you don't have to go looking for them.
+          </p>
+        </div>
+        <figure class="gk-shots gk-two">
+          <img
+            src={exportProjectDialogUrl}
+            alt="The Export project dialog with Export canvas and Download ZIP"
+            width="576"
+            height="508"
+          />
+          <img
+            src={exportVariantDialogUrl}
+            alt="The Export variant dialog with Download HTML and Export PNG"
+            width="576"
+            height="414"
+          />
+        </figure>
+      </section>
+
+      <section class="gk-item" aria-labelledby="gk-files-title">
+        <div class="gk-head">
+          <h3 id="gk-files-title">What sits in the folder</h3>
+          <p>
+            The app reads projects and variants straight from disk, and the
+            folder is yours to open.
+          </p>
+        </div>
+        <div class="gk-files">
+          <div class="gk-file">
+            <code>AGENTS.md</code>
+            <p>
+              The rules your agent follows when it generates variants: where to
+              save them, the HTML format, sizes, notes. Worth renaming to the
+              file your agent reads by default, such as <code>CLAUDE.md</code>{" "}
+              for Claude Code or <code>GEMINI.md</code> for Gemini CLI.
+            </p>
+          </div>
+          <div class="gk-file">
+            <code>design-skills/</code>
+            <p>
+              The design discipline: 26 Markdown files to start with. Your agent
+              opens <code>SKILLS-INDEX.md</code> first. Replace the set with
+              your own rules whenever you like.
+            </p>
+          </div>
+          <div class="gk-file">
+            <code>design-systems/</code>
+            <p>
+              Ready-made <code>DESIGN.md</code> files for the design system
+              picker, and <code>FONT-SUBSTITUTES.md</code> with the Google Fonts
+              they use.
+            </p>
+          </div>
+          <div class="gk-file">
+            <code>projects/&lt;project&gt;/</code>
+            <p>
+              One folder per project. Every variant is one standalone{" "}
+              <code>.html</code> file in it.
+            </p>
+          </div>
+          <div class="gk-file">
+            <code>_project.json</code>
+            <p>
+              The project's data: name, view mode, pages, the order of the
+              variants, the widths you set, measured heights and notes. The app
+              writes it for you.
+            </p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 class="big-title" id="faq-title">
+        Frequently asked questions
+      </h2>
+      <div class="title-rule" aria-hidden="true"></div>
+      {faq.map(({ q, a }) => (
+        <article class="faq-qa">
+          <h3 class="faq-q">{q}</h3>
+          <p class="faq-a">{a}</p>
+        </article>
+      ))}
+    </section>
+
+    <footer class="guide-author">
+      <ul>
+        <li>
+          <a
+            href="https://github.com/matt765"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            title="GitHub"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M12.001 2C6.47598 2 2.00098 6.475 2.00098 12C2.00098 16.425 4.86348 20.1625 8.83848 21.4875C9.33848 21.575 9.52598 21.275 9.52598 21.0125C9.52598 20.775 9.51348 19.9875 9.51348 19.15C7.00098 19.6125 6.35098 18.5375 6.15098 17.975C6.03848 17.6875 5.55098 16.8 5.12598 16.5625C4.77598 16.375 4.27598 15.9125 5.11348 15.9C5.90098 15.8875 6.46348 16.625 6.65098 16.925C7.55098 18.4375 8.98848 18.0125 9.56348 17.75C9.65098 17.1 9.91348 16.6625 10.201 16.4125C7.97598 16.1625 5.65098 15.3 5.65098 11.475C5.65098 10.3875 6.03848 9.4875 6.67598 8.7875C6.57598 8.5375 6.22598 7.5125 6.77598 6.1375C6.77598 6.1375 7.61348 5.875 9.52598 7.1625C10.326 6.9375 11.176 6.825 12.026 6.825C12.876 6.825 13.726 6.9375 14.526 7.1625C16.4385 5.8625 17.276 6.1375 17.276 6.1375C17.826 7.5125 17.476 8.5375 17.376 8.7875C18.0135 9.4875 18.401 10.375 18.401 11.475C18.401 15.3125 16.0635 16.1625 13.8385 16.4125C14.201 16.725 14.5135 17.325 14.5135 18.2625C14.5135 19.6 14.501 20.675 14.501 21.0125C14.501 21.275 14.6885 21.5875 15.1885 21.4875C19.259 20.1133 21.9999 16.2963 22.001 12C22.001 6.475 17.526 2 12.001 2Z"></path>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://matt765.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Portfolio"
+            title="Portfolio"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3.6 9h16.8M3.6 15h16.8"></path>
+              <path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"></path>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a
+            href="mailto:mateusz.wyrebek@gmail.com"
+            aria-label="Email"
+            title="Email"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="m3 7 9 6 9-6"></path>
+            </svg>
+          </a>
+        </li>
+      </ul>
+      <p>
+        Made by <b>matt765</b>
+      </p>
+    </footer>
+  </div>
+  <SettingsDrawer client:load />
+</Shell>
+
+<style is:global>
+  .guide {
+    padding-bottom: clamp(0.5rem, 2vw, 1.75rem);
+  }
+  .guide :is(h1, h2, h3, h4, p, figure, dl, dd, pre) {
+    margin: 0;
+  }
+  .guide :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  .guide p {
+    text-wrap: pretty;
+  }
+  .guide .path {
+    color: var(--text-path);
+    overflow-wrap: anywhere;
+  }
+
+  /* section titles, each with a rule below */
+  .guide .page-title {
+    padding-top: clamp(1rem, 4vw, 4rem);
+  }
+  .guide .page-title h1,
+  .guide .big-title {
+    font-size: clamp(2rem, 1.1rem + 3.2vw, 3.875rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .guide .title-rule {
+    block-size: 1px;
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
+    background: linear-gradient(
+      to right,
+      var(--accent) 0 3.5rem,
+      var(--border) 3.5rem
+    );
+  }
+
+  /* steps */
+  .guide .stop {
+    padding-top: clamp(5rem, 10vw, 9rem);
+  }
+  .guide .page-title + .stop {
+    padding-top: clamp(3rem, 6vw, 5.5rem);
+  }
+  .guide .stop-head {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+    margin-bottom: clamp(3.5rem, 6vw, 5.5rem);
+  }
+  .guide .stop-no {
+    font-size: 5.5rem;
+    line-height: 0.8;
+    font-weight: 200;
+    letter-spacing: -0.05em;
+    color: var(--border-hover);
+    font-variant-numeric: tabular-nums;
+  }
+  .guide .stop-head h2 {
+    font-size: clamp(1.625rem, 1.05rem + 1.65vw, 2.625rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+  .guide .stop-head .intro {
+    color: var(--text-dialog);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  /* drawn screens: every measure inside is in em, so each scales as one */
+  .guide .screen {
+    position: relative;
+    container-type: inline-size;
+    min-inline-size: 0;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .guide .sc {
+    font-size: calc(100cqi / 60);
+    line-height: 1.4;
+  }
+  .guide .lights {
+    display: flex;
+    gap: 0.4em;
+  }
+  .guide .lights i {
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    border-radius: 50%;
+    background: var(--border-hover);
+  }
+  .guide .ic {
+    inline-size: 1.125em;
+    block-size: 1.125em;
+    flex: none;
+  }
+  .guide .u-ib {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75em;
+    block-size: 2.75em;
+    border: 1px solid var(--border);
+    border-radius: 0.625em;
+    background: var(--bg-elev);
+    color: var(--text);
+    flex: none;
+  }
+
+  /* step 1: terminal */
+  .guide .center-term {
+    inline-size: 100%;
+    max-inline-size: 46rem;
+    margin-inline: auto;
+  }
+  .guide .center-term .sc {
+    font-size: calc(100cqi / 42);
+  }
+  .guide .term .tbar {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 0.7em 1em;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9em;
+  }
+  .guide .term .tbar span {
+    color: var(--text-muted);
+    font-size: 0.8em;
+  }
+  .guide .term pre {
+    padding: 1.6em 1.8em 2em;
+    font-family: inherit;
+    font-size: 1.05em;
+    line-height: 2.1;
+    white-space: pre-wrap;
+    color: var(--text);
+    background: var(--bg);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .guide .term .pr {
+    color: var(--accent);
+  }
+  .guide .term .cm {
+    color: var(--text-code-comment);
+  }
+  .guide .term .st {
+    color: var(--text-code-string);
+  }
+
+  /* screenshots */
+  .guide .shot img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .guide .shot.narrow {
+    inline-size: 80%;
+    margin-inline: auto;
+  }
+  .guide .modal-shot {
+    inline-size: 100%;
+    max-inline-size: 33.75rem;
+    margin-inline: auto;
+  }
+  .guide .modal-shot img {
+    border: 0;
+  }
+
+  /* step 5: two ways in */
+  .guide .two-ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  .guide .way {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .guide .way .screen {
+    order: 1;
+    margin-top: var(--space-6);
+    inline-size: 90%;
+    justify-self: center;
+  }
+  .guide .way h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .guide .way > p {
+    color: var(--text-dialog);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .guide .tbar2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    block-size: 3.5em;
+    padding: 0 1.5em 0 1em;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .guide .tbar2 .l {
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+  }
+  .guide .tbar2 .l .ic {
+    inline-size: 1.4em;
+    block-size: 1.4em;
+    color: var(--text-muted);
+  }
+  .guide .tbar2 h4 {
+    font-size: 1.05em;
+    font-weight: 700;
+  }
+  .guide .tbar2 .meta {
+    font-size: 0.78em;
+    color: var(--text-muted);
+  }
+  .guide .tbar2 .r {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+  }
+  .guide .tbar2 .u-ib {
+    inline-size: 2.5em;
+    block-size: 2.5em;
+  }
+  .guide .empty {
+    display: grid;
+    justify-items: center;
+    gap: 1.2em;
+    padding: 3.2em 3em 3.6em;
+    text-align: center;
+    background: var(--bg);
+    background-image: radial-gradient(
+      circle,
+      var(--empty-project-dot) 0.0625em,
+      transparent 0.0625em
+    );
+    background-size: 1.5em 1.5em;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .guide .empty p {
+    color: var(--text-muted);
+    font-size: 0.95em;
+  }
+  .guide .empty p.lead {
+    color: var(--text-dialog);
+    font-size: 1.15em;
+  }
+  .guide .code-row {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 0.7em 1em;
+    border: 1px solid var(--border);
+    border-radius: 0.5em;
+    background: var(--bg-elev);
+    font-size: 0.85em;
+    color: var(--text-path);
+    text-align: left;
+  }
+  .guide .code-row.wide {
+    max-inline-size: 40em;
+    line-height: 1.6;
+  }
+  .guide .code-row .ic {
+    color: var(--text-muted);
+  }
+  .guide .empty .acts {
+    display: flex;
+    gap: 0.6em;
+    margin-top: 0.6em;
+  }
+  .guide .files {
+    font-size: calc(100cqi / 34);
+  }
+  .guide .files .tbar {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 0.7em 1em;
+    border-bottom: 1px solid var(--border);
+  }
+  .guide .files .tbar span {
+    color: var(--text-muted);
+    font-size: 0.8em;
+  }
+  .guide .files ul {
+    list-style: none;
+    margin: 0;
+    padding: 1.2em 1.4em 1.6em;
+    display: grid;
+    gap: 0.5em;
+    background: var(--bg);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .guide .files li {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.55em 0.8em;
+    border-radius: 0.5em;
+    color: var(--text-dialog);
+    font-size: 0.9em;
+  }
+  .guide .files li .ic {
+    color: var(--text-muted);
+  }
+  .guide .files li.added {
+    border: 1px dashed var(--accent-border);
+    color: var(--accent);
+  }
+  .guide .files li.added .ic {
+    color: var(--accent);
+  }
+
+  /* step 7 */
+  .guide .next {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    max-inline-size: 64rem;
+    margin-inline: auto;
+  }
+  .guide .next li {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-guide-next);
+  }
+  .guide .next-ic {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    color: var(--accent);
+  }
+  .guide .next h3 {
+    margin-block: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .guide .next p {
+    color: var(--text-dialog);
+    line-height: 1.65;
+  }
+
+  /* good to know */
+  .guide .gtk {
+    padding-top: calc(clamp(6rem, 12vw, 10rem) + 2rem);
+  }
+  .guide .gtk .title-rule {
+    margin-bottom: 0.5rem;
+  }
+  .guide .gtk code,
+  .guide .gtk kbd,
+  .guide .gk-plus,
+  .guide .gk-mouse b {
+    font-family: var(--font-kode-mono);
+  }
+  .guide .gk-item {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(2rem, 5vw, 5.5rem);
+    align-items: start;
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+  }
+  .guide .gk-item + .gk-item {
+    border-top: 1px dashed var(--border);
+  }
+  .guide .gk-head h3 {
+    font-size: clamp(1.875rem, 3.2vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .guide .gk-head p {
+    margin-top: 1.25rem;
+    max-inline-size: 28rem;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+  }
+  .guide :is(.gk-head, .gk-file) p code {
+    font-size: 0.92em;
+    color: var(--text-path);
+    overflow-wrap: anywhere;
+  }
+  .guide .gtk kbd {
+    display: inline-grid;
+    place-items: center;
+    align-content: center;
+    min-inline-size: 3.25rem;
+    block-size: 3.25rem;
+    padding: 0 0.85rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text);
+    background: var(--bg-hover);
+    border: 1px solid var(--border-hover);
+    border-bottom-width: 4px;
+    border-radius: 0.7rem;
+    box-shadow: 0 0.5rem 1rem -0.4rem var(--shadow-canvas);
+    white-space: nowrap;
+  }
+  .guide .gtk kbd.gk-sm {
+    min-inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0 0.55rem;
+    font-size: 0.9375rem;
+    border-bottom-width: 3px;
+    border-radius: 0.5rem;
+  }
+  .guide .gtk kbd.gk-hot {
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  .guide .gk-plus {
+    color: var(--text-muted);
+    font-size: 1rem;
+    padding-inline: 0.15rem;
+  }
+  .guide .gk-or {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    padding-inline: 0.2rem;
+  }
+  .guide .gk-keys {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 3.5rem;
+  }
+  .guide .gk-keys > div {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .guide .gk-keys dd {
+    font-size: 1.125rem;
+    color: var(--text);
+    max-inline-size: 24rem;
+  }
+  .guide .gk-keys dd span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+  }
+  .guide .gk-combo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .guide .gk-mouse {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px dashed var(--border);
+  }
+  .guide .gk-mouse p {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1rem;
+    color: var(--text-dialog);
+  }
+  .guide .gk-mouse svg {
+    flex: none;
+    color: var(--text-muted);
+  }
+  .guide .gk-mouse b {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .guide .gk-shots img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .guide .gk-shots.gk-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .guide .gk-file {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    gap: 0.5rem 2.5rem;
+    padding-block: 1.75rem;
+  }
+  .guide .gk-file + .gk-file {
+    border-top: 1px dashed var(--border);
+  }
+  .guide .gk-file > code {
+    font-size: clamp(1.125rem, 1.9vw, 1.5rem);
+    font-weight: 600;
+    color: var(--text-path);
+    overflow-wrap: anywhere;
+  }
+  .guide .gk-file p {
+    font-size: 1.0625rem;
+    color: var(--text-dialog);
+    max-inline-size: 36rem;
+  }
+  .guide .gk-sec-t {
+    font-size: clamp(1.125rem, 1.9vw, 1.375rem);
+    font-weight: 600;
+    color: var(--text);
+  }
+  .guide :is(.gk-framed, .gk-views) img {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .guide .gk-shots.gk-views {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.7778fr);
+  }
+  .guide .gk-views figure {
+    margin: 0;
+  }
+  .guide .gk-views figcaption {
+    margin-top: var(--space-3);
+    font-size: 1rem;
+    color: var(--text-dialog);
+  }
+
+  /* author */
+  .guide .guide-author {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    margin-top: clamp(5rem, 9vw, 8rem);
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .guide .guide-author b {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .guide .guide-author ul {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .guide .guide-author a {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-dialog);
+    transition:
+      color 120ms ease,
+      border-color 120ms ease,
+      background 120ms ease;
+  }
+  .guide .guide-author a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .guide .guide-author a:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--bg-hover);
+    }
+  }
+
+  /* frequently asked questions */
+  .guide .faq {
+    padding-top: clamp(3rem, 6vw, 5rem);
+  }
+  .guide .faq .title-rule {
+    margin-bottom: calc(clamp(2.5rem, 5vw, 4rem) + 1rem);
+  }
+  .guide .faq-qa + .faq-qa {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .guide .faq-q {
+    font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.4375rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .guide .faq-a {
+    margin: 1.25rem 0 0 2.375rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--bg-guide-answer);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--text-dialog);
+  }
+  @media (max-width: 1279.98px) {
+    .guide .faq-a {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .guide .stop-head,
+    .guide .two-ways,
+    .guide .next {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+    .guide .stop-no {
+      font-size: 3.5rem;
+    }
+  }
+  @media (max-width: 900px) {
+    .guide .gk-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+    }
+  }
+  @media (max-width: 640px) {
+    .guide .shot.narrow {
+      inline-size: 100%;
+    }
+    .guide .gk-keys,
+    .guide .gk-file,
+    .guide .gk-shots.gk-two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .guide .gk-keys {
+      gap: 2.25rem;
+    }
+    .guide .gtk kbd {
+      min-inline-size: 2.75rem;
+      block-size: 2.75rem;
+      font-size: 1rem;
+      padding: 0 0.65rem;
+    }
+    .guide .faq-a {
+      font-size: 1rem;
+    }
+  }
+</style>

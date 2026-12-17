@@ -18,7 +18,7 @@
 }
 
 :root[data-font="alternative"] {
-  --font-sans: var(--font-dm-sans);
+  --font-sans: var(--font-rubik);
 }
 
 /**

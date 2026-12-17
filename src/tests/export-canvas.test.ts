@@ -168,7 +168,7 @@ describe("buildCanvasExport", () => {
     expect(html).toContain(
       '<html lang="en" data-theme="light" data-font="alternative" data-bg-pattern="grid">',
     );
-    expect(html).toContain("family=DM+Sans");
+    expect(html).toContain("family=Rubik");
     expect(html).not.toContain("family=Outfit");
   });
 
