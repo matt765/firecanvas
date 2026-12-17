@@ -18,6 +18,11 @@ import {
 } from "@/components/settings/SettingsControls";
 import { SettingsGithubLink } from "@/components/settings/SettingsGithubLink";
 import {
+  followHomeCardsPerRow,
+  HOME_CARDS_PER_ROW_KEY,
+  HomeCardsPerRowSection,
+} from "@/components/settings/SettingsHomeCards";
+import {
   AlternativeFontSwitch,
   followAlternativeFont,
   followHomePagination,
@@ -159,6 +164,8 @@ export const SettingsDrawer = () => {
         followHomePagination(event.newValue !== "off");
       } else if (event.key === DEFAULT_PER_ROW_KEY) {
         followDefaultPerRow();
+      } else if (event.key === HOME_CARDS_PER_ROW_KEY) {
+        followHomeCardsPerRow();
       }
     };
 
@@ -255,7 +262,7 @@ export const SettingsDrawer = () => {
                 onChange={handleBgPatternChange}
               />
               <SettingsSwitch
-                label="Show on homepage"
+                label="Show it on homepage"
                 checked={homePattern}
                 disabled={bgPattern === "none"}
                 onChange={handleHomePatternChange}
@@ -267,6 +274,7 @@ export const SettingsDrawer = () => {
             <div className="settings-section">
               <HomePaginationSwitch />
             </div>
+            <HomeCardsPerRowSection />
             <DefaultPerRowSection />
           </div>
           <SettingsGithubLink />

@@ -7,8 +7,10 @@ import { initEmptyListLive } from "@/scripts/home/empty-list-live";
 import {
   CARDS_PER_ROW,
   DEFAULT_CARDS_PER_ROW,
+  defaultRowsFor,
   type HomeState,
   pageSizeFor,
+  ROWS_PER_PAGE,
 } from "@/scripts/home/home-context";
 import { createListing, MINUTE } from "@/scripts/home/listing";
 import { initLiveUpdates } from "@/scripts/home/live-updates";
@@ -56,10 +58,13 @@ export const initHomePage = () => {
   const ORDER_KEY = "firecanvas.projectOrder";
   const HOME_PAGINATION_KEY = "firecanvas.homePagination";
   const CARDS_PER_ROW_KEY = "firecanvas.projectCardsPerRow";
+  const ROWS_PER_PAGE_KEY = "firecanvas.projectRowsPerPage";
   const pager = document.getElementById("pagination");
-  const cardsPerRow = document.getElementById(
-    "cards-per-row",
+  const pageSize = document.getElementById(
+    "page-size",
   ) as HTMLSelectElement | null;
+  /** Rows per page as picked; without a pick the row length decides. */
+  let rows: number | null = null;
   const state: HomeState = {
     /**
      * Kept in the history entry rather than the address: the way back from a
@@ -85,14 +90,25 @@ export const initHomePage = () => {
   try {
     const stored = Number(localStorage.getItem(CARDS_PER_ROW_KEY));
     if (CARDS_PER_ROW.indexOf(stored) !== -1) state.perRow = stored;
-    state.pageSize = pageSizeFor(state.perRow);
+    const storedRows = Number(localStorage.getItem(ROWS_PER_PAGE_KEY));
+    if (ROWS_PER_PAGE.indexOf(storedRows) !== -1) rows = storedRows;
+    state.pageSize = pageSizeFor(state.perRow, rows);
     state.paginated = localStorage.getItem(HOME_PAGINATION_KEY) !== "off";
   } catch (error) {
     console.error(error);
   }
 
   list.dataset.perRow = String(state.perRow);
-  if (cardsPerRow) cardsPerRow.value = String(state.perRow);
+
+  /** The choices are rows, named by the cards they hold at this row length. */
+  const showPageSizes = () => {
+    if (!pageSize) return;
+    Array.from(pageSize.options).forEach((option) => {
+      option.textContent = Number(option.value) * state.perRow + " per page";
+    });
+    pageSize.value = String(rows ?? defaultRowsFor(state.perRow));
+  };
+  showPageSizes();
 
   const listing = createListing({
     list,
@@ -244,18 +260,27 @@ export const initHomePage = () => {
     state.page = Math.floor(((state.page - 1) * state.pageSize) / next) + 1;
     state.pageSize = next;
   };
-  if (cardsPerRow) {
-    cardsPerRow.addEventListener("change", () => {
-      const next = Number(cardsPerRow.value);
-      if (CARDS_PER_ROW.indexOf(next) === -1) return;
-      state.perRow = next;
-      list.dataset.perRow = String(next);
+  /** Picked in the settings drawer, which also keeps the choice. */
+  document.addEventListener("firecanvas:home-cards-per-row", (event) => {
+    const next = (event as CustomEvent<{ perRow: number }>).detail.perRow;
+    if (CARDS_PER_ROW.indexOf(next) === -1) return;
+    state.perRow = next;
+    list.dataset.perRow = String(next);
+    resizePage(pageSizeFor(next, rows));
+    showPageSizes();
+    applyPage();
+  });
+  if (pageSize) {
+    pageSize.addEventListener("change", () => {
+      const next = Number(pageSize.value);
+      if (ROWS_PER_PAGE.indexOf(next) === -1) return;
+      rows = next;
       try {
-        localStorage.setItem(CARDS_PER_ROW_KEY, String(next));
+        localStorage.setItem(ROWS_PER_PAGE_KEY, String(next));
       } catch (error) {
         console.error(error);
       }
-      resizePage(pageSizeFor(next));
+      resizePage(pageSizeFor(state.perRow, next));
       applyPage();
     });
   }

@@ -4,8 +4,6 @@ export const initPagination = () => {
   const list = nav.querySelector(".pages") as HTMLElement;
   const prev = nav.querySelector('[data-step="-1"]') as HTMLButtonElement;
   const next = nav.querySelector('[data-step="1"]') as HTMLButtonElement;
-  const pager = nav.querySelector(".pager") as HTMLElement;
-  const perRowWrap = nav.querySelector(".per-row-wrap") as HTMLElement;
   let current = 1;
 
   /** Built by hand, so the scoped styles' attributes are copied over. */
@@ -41,11 +39,9 @@ export const initPagination = () => {
     return out;
   };
 
-  const render = (page: number, pages: number, arrangeable = false) => {
+  const render = (page: number, pages: number, shown: boolean) => {
     current = page;
-    pager.hidden = pages <= 1;
-    perRowWrap.hidden = !arrangeable;
-    nav.hidden = pages <= 1 && !arrangeable;
+    nav.hidden = !shown;
     prev.disabled = page <= 1;
     next.disabled = page >= pages;
 

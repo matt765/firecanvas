@@ -26,6 +26,13 @@ const FEW_ROW_SHARE = 0.7;
 const FEW_TOP = 60;
 /** A lone variant would fill the screen at the share the rest get. */
 const LONE_SHRINK = 0.7;
+/**
+ * More variants open at the fixed start, unless their first row would leave
+ * the screen half empty there - a row of phones - and then it is enlarged to
+ * this share of the screen, up to MANY_MAX_SCALE, and centred.
+ */
+const MANY_ROW_SHARE = 0.9;
+const MANY_MAX_SCALE = 0.5;
 
 /** Moves the view without drawing it; the caller applies it. */
 export const setTransform = (
@@ -41,7 +48,8 @@ export const setTransform = (
 /**
  * Where a page opens, and where Reset all settings returns. A few variants
  * open centred, their first row across 70% of the screen and never above
- * full size, 60 px from the top; more open at the fixed start.
+ * full size, 60 px from the top; more open at the fixed start, or enlarged
+ * and centred when their first row is narrow.
  */
 export const startView = (row: {
   count: number;
@@ -49,8 +57,25 @@ export const startView = (row: {
   pad: number;
 }) => {
   const screen = wrap.clientWidth;
-  if (row.count > FEW_VARIANTS || !(row.width > 0) || !(screen > 0)) {
+  if (!(row.width > 0) || !(screen > 0)) {
     setTransform(INITIAL_SCALE, INITIAL_TX, INITIAL_TY);
+    return;
+  }
+  if (row.count > FEW_VARIANTS) {
+    const enlarged = Math.min(
+      MANY_MAX_SCALE,
+      (screen * MANY_ROW_SHARE) / row.width,
+    );
+    if (enlarged <= INITIAL_SCALE) {
+      setTransform(INITIAL_SCALE, INITIAL_TX, INITIAL_TY);
+      return;
+    }
+    /** The first row starts as high up as it does at the fixed start. */
+    setTransform(
+      enlarged,
+      (screen - row.width * enlarged) / 2 - row.pad * enlarged,
+      INITIAL_TY + row.pad * (INITIAL_SCALE - enlarged),
+    );
     return;
   }
   const fitted = Math.max(

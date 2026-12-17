@@ -86,6 +86,18 @@ const { title, fullBleed = false } = Astro.props;
           attributes: true,
           attributeFilter: ["data-theme"],
         });
+
+        // A page without a scrollbar pads its navbar by the room the homepage
+        // holds for one, so the navbar's controls stay where they are there.
+        const probe = document.createElement("div");
+        probe.style.cssText =
+          "position:absolute;top:-999px;width:100px;height:100px;overflow:hidden;scrollbar-gutter:stable";
+        root.appendChild(probe);
+        root.style.setProperty(
+          "--scrollbar-width",
+          probe.offsetWidth - probe.clientWidth + "px",
+        );
+        probe.remove();
       })();
     </script>
   </head>
@@ -212,6 +224,18 @@ const { title, fullBleed = false } = Astro.props;
         position: sticky;
         top: 0;
         z-index: 10;
+      }
+
+      /**
+       * A page that never scrolls holds no room for a scrollbar, so its navbar
+       * takes that room as padding: the controls on the right stay put on the
+       * way from the homepage, which does hold it.
+       */
+      body[data-full-bleed="true"] .shell-header {
+        padding-right: calc(
+          max(var(--space-5), env(safe-area-inset-right)) +
+            var(--scrollbar-width, 0px)
+        );
       }
 
       .shell-brand {

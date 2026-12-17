@@ -2,18 +2,20 @@
 import ChevronLeftIcon from "@/assets/chevron-left.svg";
 import Button from "@/components/common/Button.astro";
 import Select from "@/components/common/Select.astro";
-import { CARDS_PER_ROW } from "@/scripts/home/home-context";
+import {
+  DEFAULT_CARDS_PER_ROW,
+  ROWS_PER_PAGE,
+} from "@/scripts/home/home-context";
 ---
 
 <nav class="pagination" id="pagination" aria-label="Project list pages" hidden>
   <div class="choices">
-    <div class="per-row-wrap">
-      <Select id="cards-per-row" class="page-size" aria-label="Cards per row">
-        {CARDS_PER_ROW.map((count) => (
-          <option value={count}>{count} per row</option>
-        ))}
-      </Select>
-    </div>
+    {/* Counted in rows; the page script names each in cards for the row length in use. */}
+    <Select id="page-size" class="page-size" aria-label="Cards per page">
+      {ROWS_PER_PAGE.map((rows) => (
+        <option value={rows}>{rows * DEFAULT_CARDS_PER_ROW} per page</option>
+      ))}
+    </Select>
   </div>
   <div class="pager">
     <Button
@@ -37,7 +39,7 @@ import { CARDS_PER_ROW } from "@/scripts/home/home-context";
 </nav>
 
 <style>
-  /** The pager keeps the middle of the row; the row choice holds the left edge. */
+  /** The pager keeps the middle of the row; the page size holds the left edge. */
   .pagination {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -55,9 +57,6 @@ import { CARDS_PER_ROW } from "@/scripts/home/home-context";
     justify-content: center;
     gap: var(--space-4);
   }
-  .pager[hidden] {
-    display: none;
-  }
   .choices {
     grid-column: 1;
     justify-self: start;
@@ -65,14 +64,6 @@ import { CARDS_PER_ROW } from "@/scripts/home/home-context";
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
-  }
-  .per-row-wrap {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-  }
-  .per-row-wrap[hidden] {
-    display: none;
   }
   .page-size {
     appearance: none;

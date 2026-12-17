@@ -63,5 +63,5 @@ export interface FcDesignSystem {
 }
 
 export interface FcPagination {
-  render: (page: number, pages: number, arrangeable?: boolean) => void;
+  render: (page: number, pages: number, shown: boolean) => void;
 }

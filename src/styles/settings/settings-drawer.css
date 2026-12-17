@@ -171,8 +171,13 @@ body[data-scroll-locked][data-scroll-locked] {
   border-bottom: 1px solid var(--settings-divider);
 }
 
+/**
+ * The last divider is a shadow, which takes no room: a list scrolled to its end
+ * clips it at the footer instead of doubling the footer's own line.
+ */
 .settings-section:last-child {
   border-bottom: 0;
+  box-shadow: 0 1px 0 var(--settings-divider);
 }
 
 .settings-section .settings-section-title {

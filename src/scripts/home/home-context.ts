@@ -19,9 +19,19 @@ export type ProjectItem = HTMLLIElement & {
 export const CARDS_PER_ROW = [2, 3, 4, 5];
 export const DEFAULT_CARDS_PER_ROW = 4;
 
-/** A full page ends on a full row. */
-export const pageSizeFor = (perRow: number) => {
-  return perRow % 2 === 0 ? 32 : 30;
+/**
+ * The page sizes offered, counted in rows so a full page always ends on a full
+ * row. Every default row count below is among them.
+ */
+export const ROWS_PER_PAGE = [4, 6, 8, 10, 12, 16];
+
+/** A full page ends on a full row; without a choice, about thirty cards. */
+export const defaultRowsFor = (perRow: number) => {
+  return (perRow % 2 === 0 ? 32 : 30) / perRow;
+};
+
+export const pageSizeFor = (perRow: number, rows: number | null = null) => {
+  return perRow * (rows ?? defaultRowsFor(perRow));
 };
 
 /** What the parts of the project list share and reassign. */

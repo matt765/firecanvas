@@ -206,7 +206,15 @@ const view =
                 )
                   cell.dataset.sorted = "second";
               });
-            const fullPage = perRow % 2 === 0 ? 32 : 30;
+            const rows = Number(
+              localStorage.getItem("firecanvas.projectRowsPerPage"),
+            );
+            const fullPage =
+              [4, 6, 8, 10, 12, 16].indexOf(rows) === -1
+                ? perRow % 2 === 0
+                  ? 32
+                  : 30
+                : rows * perRow;
             const size = paginated ? fullPage : Math.max(cards.length, 1);
             const pages = Math.max(1, Math.ceil(cards.length / size));
             page = Math.min(Math.max(1, page), pages);

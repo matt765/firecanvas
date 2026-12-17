@@ -222,7 +222,10 @@ touch screen one finger pans, two fingers pinch to zoom.
 
 The keys stand down while a dialog, a menu or the Settings drawer is open, and
 while you type in a text field. Every project opens at the same starting zoom
-and position. A note is pinned to a spot on a variant and kept in the
+and position, fitted to its variants: up to four variants open centred, their
+first row across most of the screen; more open at 25% from the top-left corner,
+unless their first row would leave the screen half empty there (a row of
+phones, say), and then it opens larger, up to 50%, and centred. A note is pinned to a spot on a variant and kept in the
 project's `_project.json`, where your agent can read it and apply it. While a
 variant has an open note, **Copy prompt for notes** in its options menu (`⋯`)
 copies a prompt that asks your agent to apply that variant's open notes.
@@ -369,21 +372,35 @@ check for one runs once you click to export.
 ## Browsing projects
 
 The project list has two views - a grid that previews the first variant of each
-project, and a compact list - plus search and sorting, including a custom order
-you set by dragging the cards. The grid is the default. The choice is remembered
-per browser, so a browser that has opened the project list before keeps the
-view it showed then. The
-theme is dark by default; the switch in the header flips it between dark and
-light.
+project, and a table - plus search and sorting, including a custom order you set
+by dragging the cards or the rows. The grid is the default. The choice is
+remembered per browser, so a browser that has opened the project list before
+keeps the view it showed then. The number next to **Your projects** counts all
+your projects. The theme is dark by default; the switch in the header flips it
+between dark and light.
 
-The grid shows 2, 3, 4 or 5 cards in a row, as you pick. A page holds 32 cards
-at 2 and 4 cards in a row, and 30 at 3 and 5.
+The table lists one project per row: **Project** (a small preview and the
+name), **View mode**, **Variants**, **Pages**, **Device**, **Created**,
+**Updated** and **Actions**. **Device** says which screen most variants of the
+project are made for - **Mobile** under 600 px, **Tablet** under 1200 px,
+**Desktop** from 1200 px - or **Mixed** when no size covers more than half of
+them. Click a column title to sort by it, and click it again to reverse the
+order. The table remembers its own sorting, apart from the grid's. Projects
+that tie in a sort keep the order they were created in, so a rename or a
+duplicate does not move a project among its equals.
+
+The grid shows 2, 3, 4 or 5 cards in a row, set under **Homepage cards per
+row** in the Settings drawer. The select at the bottom left of the list sets how
+many projects a page holds, counted in full rows; without a choice a page holds
+32 cards at 2 and 4 cards in a row, and 30 at 3 and 5. The page numbers show
+even when there is only one page, as long as **Homepage pagination** is on.
 
 The **Settings** drawer (the gear button in the bottom-right corner, or in the
 header on screens narrower than 1024 px) holds the rest: theme (Dark, Light or
 System), the background pattern (Default or Grid; click the selected one again
-for none, and choose whether it shows on the project list), an alternative font, the default number of variants per row
-and **Homepage pagination**.
+for none, and choose whether it shows on the project list), an alternative font,
+**Homepage pagination**, **Homepage cards per row** and the default number of
+variants per row.
 
 A project's folder name is its identity. The name you type is turned into one
 of lowercase letters `a-z`, digits and hyphens, at most 64 characters; a folder
@@ -506,16 +523,16 @@ Saved in the project folder:
 Saved only in the local storage of your browser:
 
 - the settings from the **Settings** drawer: theme, background pattern,
-  alternative font, homepage pagination and the default number of variants per
-  row
-- the project list: list or grid view, sorting, your custom order of projects
-  and the number of cards per row
+  alternative font, homepage pagination, the number of cards per row on the
+  homepage and the default number of variants per row
+- the project list: table or grid view, the sorting of each view, your custom
+  order of projects and the number of projects per page
 - the view settings of each project: variants per row, **All in one row**,
   **Free placement** and its positions, **Fixed height** with its height in px,
   and **Scrollbar on fixed height**. **Reset all settings** clears these, and
   the widths you set yourself in `_project.json`.
 
-Saved in a cookie of your browser: the list or grid view of the project list,
+Saved in a cookie of your browser: the table or grid view of the project list,
 so the server can draw the page that way from the start.
 
 ## Configuration

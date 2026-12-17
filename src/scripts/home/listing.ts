@@ -93,14 +93,14 @@ export const createListing = ({
       "",
     );
     /**
-     * The row choice stays offered while there is any card to arrange; the
-     * table has no rows of cards to arrange.
+     * Shown even for a single page, so turning pagination on and off in the
+     * settings always shows; a search that matches nothing hides it.
      */
     if (window.fcPagination) {
       window.fcPagination.render(
         state.page,
         pages,
-        matches.length > 0 && list.dataset.view !== "list",
+        state.paginated && matches.length > 0,
       );
     }
     if (wanted) {
