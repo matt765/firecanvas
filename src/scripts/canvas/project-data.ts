@@ -17,6 +17,7 @@ export interface ProjectData {
   initialView: { scale: number; x: number; y: number };
   vh: number;
   vw: number;
+  allVariantsAlwaysLoaded: boolean;
 }
 
 /**

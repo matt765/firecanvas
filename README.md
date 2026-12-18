@@ -543,7 +543,11 @@ sensible defaults already filled in:
 ```json
 {
   "newProject": { "layout": "canvas" },
-  "canvas": { "referenceWidth": 1440, "referenceHeight": 900 },
+  "canvas": {
+    "referenceWidth": 1440,
+    "referenceHeight": 900,
+    "allVariantsAlwaysLoaded": false
+  },
   "variants": {
     "web": { "width": 1440, "height": 2200 },
     "mobile": { "width": 393, "height": 852 },
@@ -563,6 +567,13 @@ sensible defaults already filled in:
   units to fixed px while rendering, for variants that declare no height of
   their own (your variant files on disk keep their real `vh`/`vw`).
   `referenceWidth` is unused: `vw` always follows the variant's own width.
+  `allVariantsAlwaysLoaded` is `false` in the shipped file: a variant loads only
+  when it comes into view, so opening a large project does not load all of its
+  variants at once, and a variant that has been far out of view for a while is
+  unloaded and loads again when you come back to it. A large project uses far
+  less memory this way. `true`: every variant of a page is loaded right after
+  the page opens, including the ones you have not scrolled to, and all of them
+  stay loaded as long as the page is open.
 - `variants` - the size a variant without the tag falls back to (`web`;
   `mobile` only for a project whose `_project.json` says `"kind": "mobile"`), and
   the presets: the names a variant can give in its `firecanvas:viewport` meta

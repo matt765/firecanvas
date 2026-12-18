@@ -4,7 +4,12 @@
   },
   "canvas": {
     "referenceWidth": 1440,
-    "referenceHeight": 900
+    "referenceHeight": 900,
+    "//": [
+      "allVariantsAlwaysLoaded false: a variant loads only when it comes into view, so opening a large project does not load all of its variants at once, and a variant that has been far out of view for a while is unloaded and loads again when you come back to it. A large project uses far less memory this way.",
+      "allVariantsAlwaysLoaded true: every variant of a page is loaded right after the page opens, including the ones you have not scrolled to, and all of them stay loaded as long as the page is open."
+    ],
+    "allVariantsAlwaysLoaded": false
   },
   "variants": {
     "web": { "width": 1440, "height": 2200 },
@@ -25,7 +30,10 @@
     }
   },
   "thumbnails": {
-    "//": "true: FireCanvas finds an installed Chrome, Edge or Brave and makes the project thumbnails with it, so they load instantly afterwards. false: nothing is searched for, and Firefox and Safari show a spinner on every card on every visit.",
+    "//": [
+      "generateWithChromium true: FireCanvas finds an installed Chrome, Edge or Brave and makes the project thumbnails with it, so they load instantly every time you enter homepage",
+      "generateWithChromium false: nothing is searched for, and Firefox and Safari show a spinner on every card on every visit."
+    ],
     "generateWithChromium": true
   }
 }

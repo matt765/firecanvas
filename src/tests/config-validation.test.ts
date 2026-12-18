@@ -68,6 +68,7 @@ describe("values of the wrong shape", () => {
     expect(config.canvas).toEqual({
       referenceWidth: 1440,
       referenceHeight: 720,
+      allVariantsAlwaysLoaded: false,
     });
     expect(warned(warn)).toContain("variants.web.width");
     expect(warned(warn)).toContain("canvas.referenceWidth");
@@ -79,6 +80,7 @@ describe("values of the wrong shape", () => {
     expect(config.canvas).toEqual({
       referenceWidth: 1440,
       referenceHeight: 900,
+      allVariantsAlwaysLoaded: false,
     });
     expect(warned(warn)).toContain("canvas");
   });
@@ -147,6 +149,7 @@ describe("a valid file", () => {
     expect(config.canvas).toEqual({
       referenceWidth: 1280,
       referenceHeight: 720,
+      allVariantsAlwaysLoaded: false,
     });
     expect(config.variants.web).toEqual({ width: 1200, height: 1800 });
     expect(config.variants.mobile).toEqual({ width: 360, height: 640 });
@@ -162,6 +165,7 @@ describe("a valid file", () => {
     expect(config.canvas).toEqual({
       referenceWidth: 1280,
       referenceHeight: 900,
+      allVariantsAlwaysLoaded: false,
     });
     expect(warn).not.toHaveBeenCalled();
   });

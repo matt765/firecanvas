@@ -9,7 +9,11 @@ export interface VariantPreset {
 
 export interface FireCanvasConfig {
   newProject: { layout: "canvas" | "single" };
-  canvas: { referenceWidth: number; referenceHeight: number };
+  canvas: {
+    referenceWidth: number;
+    referenceHeight: number;
+    allVariantsAlwaysLoaded: boolean;
+  };
   variants: {
     web: { width: number; height: number };
     mobile: { width: number; height: number };
@@ -49,7 +53,11 @@ const readPresets = (
 
 const DEFAULTS: FireCanvasConfig = {
   newProject: { layout: "canvas" },
-  canvas: { referenceWidth: 1440, referenceHeight: 900 },
+  canvas: {
+    referenceWidth: 1440,
+    referenceHeight: 900,
+    allVariantsAlwaysLoaded: false,
+  },
   variants: {
     web: { width: 1440, height: 2200 },
     mobile: { width: 393, height: 852 },
@@ -187,6 +195,7 @@ const load = (): FireCanvasConfig => {
   if (!raw || typeof raw !== "object") return DEFAULTS;
 
   const file = raw as { [K in keyof FireCanvasConfig]?: unknown };
+  const canvas = readSection("canvas", file.canvas);
   const variants = readSection("variants", file.variants);
   return {
     newProject: {
@@ -197,7 +206,18 @@ const load = (): FireCanvasConfig => {
         isLayout,
       ),
     },
-    canvas: readLengths("canvas", file.canvas, DEFAULTS.canvas),
+    canvas: {
+      ...readLengths("canvas", canvas, {
+        referenceWidth: DEFAULTS.canvas.referenceWidth,
+        referenceHeight: DEFAULTS.canvas.referenceHeight,
+      }),
+      allVariantsAlwaysLoaded: checked(
+        "canvas.allVariantsAlwaysLoaded",
+        canvas.allVariantsAlwaysLoaded,
+        DEFAULTS.canvas.allVariantsAlwaysLoaded,
+        isFlag,
+      ),
+    },
     variants: {
       web: readLengths("variants.web", variants.web, DEFAULTS.variants.web),
       mobile: readLengths(
