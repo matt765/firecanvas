@@ -91,9 +91,10 @@ The design system catalog in `design-systems/` is different: those files are
 
 ## Fonts in the app - SIL Open Font License 1.1
 
-The app's interface uses three fonts from Google Fonts. Astro downloads them at
-build time and serves them from the built app (`dist/client/_astro/fonts/`).
-The canvas export also loads Outfit and Rubik from Google Fonts.
+The app's interface uses three fonts from Google Fonts. Their files ship with
+the app in `src/assets/fonts/` (the Google Fonts latin subset, in WOFF2), and
+the built app serves them from `dist/client/_astro/fonts/`. The canvas export
+also loads Outfit and Rubik from Google Fonts.
 
 - **Outfit** - Copyright 2021 The Outfit Project Authors
   (https://github.com/Outfitio/Outfit-Fonts)
