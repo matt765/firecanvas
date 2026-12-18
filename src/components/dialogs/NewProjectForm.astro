@@ -1,6 +1,8 @@
 ---
+import CloseIcon from "@/assets/close.svg";
 import Button from "@/components/common/Button.astro";
 import TextInput from "@/components/common/TextInput.astro";
+import ViewModeArt from "@/components/dialogs/ViewModeArt.astro";
 import { config } from "@/utils/load-config";
 
 export interface Props {
@@ -13,9 +15,17 @@ const { title, titleId } = Astro.props;
 
 <form method="POST" action="/api/projects" class="form">
   {title && (
-    <h2 class="form-title" id={titleId}>
-      {title}
-    </h2>
+    <div class="fc-modal-head">
+      <h2 id={titleId}>{title}</h2>
+      <Button
+        type="button"
+        class="fc-modal-close"
+        aria-label="Close"
+        data-modal-close
+      >
+        <CloseIcon width={18} height={18} aria-hidden="true" />
+      </Button>
+    </div>
   )}
 
   <div class="field">
@@ -37,7 +47,7 @@ const { title, titleId } = Astro.props;
   <div class="field">
     <label id="new-project-layout-label">View mode</label>
     <div
-      class="radio-group"
+      class="modes"
       role="radiogroup"
       aria-labelledby="new-project-layout-label"
     >
@@ -48,7 +58,15 @@ const { title, titleId } = Astro.props;
           value="canvas"
           checked={config.newProject.layout === "canvas"}
         />
-        <span>Canvas (zoom + drag)</span>
+        <span class="mode-art">
+          <ViewModeArt mode="canvas" />
+        </span>
+        <span class="mode-text">
+          <span class="mode-name">Canvas</span>
+          <span class="mode-desc">
+            Every variant side by side on one board you zoom and drag.
+          </span>
+        </span>
       </label>
       <label>
         <input
@@ -57,7 +75,15 @@ const { title, titleId } = Astro.props;
           value="single"
           checked={config.newProject.layout === "single"}
         />
-        <span>Single variant view</span>
+        <span class="mode-art">
+          <ViewModeArt mode="single" />
+        </span>
+        <span class="mode-text">
+          <span class="mode-name">Single variant view</span>
+          <span class="mode-desc">
+            One variant at a time, with the list of variants on the left.
+          </span>
+        </span>
       </label>
     </div>
     <p class="hint">
@@ -86,26 +112,27 @@ const { title, titleId } = Astro.props;
     font-weight: 500;
   }
 
-  /** Radio cards: the whole label is the target, the marker is drawn by hand. */
-  .radio-group {
+  /** Mode rows: the whole label is the target, the chosen one takes the accent. */
+  .modes {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: var(--space-2);
   }
 
-  .radio-group label {
-    flex: 1 1 10rem;
-    display: flex;
+  .modes label {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
     align-items: center;
-    justify-content: flex-start;
-    padding: var(--space-3) var(--space-4);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0.625rem var(--space-4);
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    cursor: pointer;
-    margin: 0;
     color: var(--text);
-    min-block-size: 44px;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    cursor: pointer;
     transition:
       background 120ms ease,
       border-color 120ms ease;
@@ -115,7 +142,7 @@ const { title, titleId } = Astro.props;
    * The input stays focusable and only visually hidden: `display: none` would
    * drop the whole radio group out of the keyboard tab order.
    */
-  .radio-group input[type="radio"] {
+  .modes input[type="radio"] {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -127,67 +154,64 @@ const { title, titleId } = Astro.props;
     border: 0;
   }
 
-  .radio-group label > span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
+  .mode-art {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
   }
 
-  .radio-group label > span::before {
-    content: "";
-    flex: none;
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-    border: 2px solid var(--border);
-    border-radius: 50%;
-    background: var(--bg);
-    transition:
-      border-color 120ms ease,
-      background 120ms ease,
-      box-shadow 120ms ease;
+  .mode-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-inline-size: 0;
   }
 
-  .radio-group input[type="radio"]:checked + span {
-    color: var(--accent);
-    font-weight: 600;
+  .mode-name {
+    font-weight: 500;
   }
 
-  .radio-group input[type="radio"]:checked + span::before {
-    border-color: var(--accent);
-    background: var(--accent);
-    box-shadow: inset 0 0 0 3px var(--bg);
+  .mode-desc {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
   }
 
-  .radio-group label:has(input[type="radio"]:checked) {
+  .modes label:has(input[type="radio"]:checked) {
     border-color: var(--accent);
     background: var(--bg-elev);
   }
 
   @media (hover: hover) {
-    .radio-group label:not(:has(input[type="radio"]:checked)):hover {
+    .modes label:not(:has(input[type="radio"]:checked)):hover {
       border-color: var(--border-hover);
     }
   }
 
-  .radio-group label:has(input[type="radio"]:focus-visible) {
+  .modes label:has(input[type="radio"]:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
+  @media (max-width: 30rem) {
+    .modes label {
+      grid-template-columns: 4.5rem 1fr;
+      gap: var(--space-3);
+      padding-inline: var(--space-3);
+    }
+  }
+
   .form {
+    --modal-pad: var(--space-6);
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
     background: var(--bg-elev);
-    padding: var(--space-6);
+    padding: var(--modal-pad);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     font-size: 0.9375rem;
-  }
-  .form-title {
-    margin: 0;
-    font-size: 1.375rem;
-    letter-spacing: -0.02em;
   }
   .field {
     display: flex;
@@ -200,10 +224,6 @@ const { title, titleId } = Astro.props;
   .field input[type="text"] {
     padding: var(--space-3) var(--space-4);
     font-size: 1rem;
-  }
-  .radio-group label {
-    padding: var(--space-4);
-    font-size: 0.9375rem;
   }
   .hint {
     margin: calc(var(--space-3) + 0.4rem) 0 0;

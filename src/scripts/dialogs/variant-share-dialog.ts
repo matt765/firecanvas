@@ -28,7 +28,6 @@ export const initVariantShareDialog = () => {
 
   const byId = (id: string) =>
     document.getElementById("fc-share-variant-" + id) as HTMLElement;
-  const nameText = byId("name");
   const pathRow = byId("path-row");
   const pathText = byId("path");
   const copy = byId("copy");
@@ -238,7 +237,6 @@ export const initVariantShareDialog = () => {
         height: Number(height) || 0,
         screenHeight: Number(screenHeight) || 0,
       };
-      nameText.textContent = file;
       pathText.textContent = path || "";
       pathRow.hidden = !path;
       copy.dataset.path = path || "";

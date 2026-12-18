@@ -41,7 +41,6 @@ export const initShareProjectDialog = () => {
     "fc-share-zip",
   ) as HTMLButtonElement;
   const error = document.getElementById("fc-share-error") as HTMLElement;
-  const nameText = document.getElementById("fc-share-name") as HTMLElement;
   const canvasDetail = document.getElementById(
     "fc-share-canvas-detail",
   ) as HTMLElement;
@@ -362,13 +361,12 @@ export const initShareProjectDialog = () => {
   });
 
   window.fcShareProject = {
-    open: ({ slug, name, path, page }) => {
+    open: ({ slug, path, page }) => {
       if (controller) controller.abort();
       controller = null;
       if (pagesRequest) pagesRequest.abort();
       empty = false;
       project = { slug, page: page || "" };
-      nameText.textContent = name || "";
       resetPages();
       loadPages(slug);
       pathText.textContent = path || "";

@@ -49,18 +49,18 @@ const ownPreview =
 >
   <form class="ds-panel fc-modal-panel" id="ds-form" data-view="browse">
     <div class="ds-browse" id="ds-browse">
-      <Button
-        type="button"
-        class="fc-modal-close"
-        id="ds-close"
-        aria-label="Close"
-        data-modal-close
-      >
-        <CloseIcon width={18} height={18} aria-hidden="true" />
-      </Button>
-      <h2 class="ds-title" id="ds-title">
-        Design system
-      </h2>
+      <div class="fc-modal-head">
+        <h2 id="ds-title">Design system</h2>
+        <Button
+          type="button"
+          class="fc-modal-close"
+          id="ds-close"
+          aria-label="Close"
+          data-modal-close
+        >
+          <CloseIcon width={18} height={18} aria-hidden="true" />
+        </Button>
+      </div>
       <p class="ds-text">
         By default the agent picks the look itself, following the rules in the
         design-skills folder, AGENTS.md and your prompt. If you pick a style
@@ -265,12 +265,6 @@ const ownPreview =
     block-size: 100%;
     overflow: hidden;
     font-size: 0.9375rem;
-  }
-
-  .ds-title {
-    margin: 0;
-    font-size: 1.375rem;
-    letter-spacing: -0.02em;
   }
 
   .ds-grid-current {
@@ -576,7 +570,7 @@ const ownPreview =
       max-block-size: none;
     }
     .ds-panel {
-      padding: var(--space-4);
+      --modal-pad: var(--space-4);
     }
     .ds-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

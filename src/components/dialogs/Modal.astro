@@ -38,12 +38,50 @@ const { dismissible = true, class: className, ...rest } = Astro.props;
   }
 
   .fc-modal-panel {
+    --modal-pad: var(--space-6);
     display: flex;
     flex-direction: column;
-    padding: var(--space-6);
+    padding: var(--modal-pad);
     background: var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
+  }
+
+  /**
+   * A darker band across the top of the panel: it reaches the panel's edges
+   * through its padding, so the panel keeps its own padding for the rest.
+   */
+  .fc-modal-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: 5rem;
+    margin: calc(var(--modal-pad) * -1) calc(var(--modal-pad) * -1) 0;
+    padding: 0 var(--space-3) 0 var(--modal-pad);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .fc-modal-head[data-dragging] {
+    cursor: grabbing;
+  }
+
+  .fc-modal .fc-modal-head h2 {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .fc-modal .fc-modal-head .fc-modal-close {
+    position: static;
+    flex: none;
   }
 
   .fc-modal .fc-modal-close {

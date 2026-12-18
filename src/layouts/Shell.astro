@@ -4,7 +4,6 @@ import "@/styles/globals.css";
 import { Font } from "astro:assets";
 
 import appleTouchIconUrl from "@/assets/apple-touch-icon.png?url";
-import CloseIcon from "@/assets/close.svg";
 import faviconPngUrl from "@/assets/favicon.png?url";
 import faviconUrl from "@/assets/favicon.svg?url";
 import MarkIcon from "@/assets/mark.svg";
@@ -161,13 +160,7 @@ const { title, fullBleed = false } = Astro.props;
       class="new-dialog"
       aria-labelledby="new-dialog-title"
     >
-      <div class="new-dialog-panel">
-        <Button type="button" class="fc-modal-close" data-modal-close>
-          <CloseIcon width={18} height={18} aria-hidden="true" />
-          <span class="sr-only">Close</span>
-        </Button>
-        <NewProjectForm title="New project" titleId="new-dialog-title" />
-      </div>
+      <NewProjectForm title="New project" titleId="new-dialog-title" />
     </Modal>
 
     <PromptDialog />
@@ -507,13 +500,9 @@ const { title, fullBleed = false } = Astro.props;
       }
 
       .new-dialog {
-        inline-size: min(33.75rem, calc(100vw - var(--space-5) * 2));
+        inline-size: min(37.125rem, calc(100vw - var(--space-5) * 2));
         max-block-size: calc(100svh - var(--space-6) * 2);
         overflow: auto;
-      }
-
-      .new-dialog-panel {
-        position: relative;
       }
     </style>
   </body>

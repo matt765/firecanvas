@@ -16,18 +16,18 @@ const { presets } = Astro.props;
   aria-labelledby="common-width-title"
 >
   <form class="form fc-modal-panel" id="common-width-form">
-    <Button
-      type="button"
-      class="fc-modal-close"
-      id="common-width-close"
-      aria-label="Close"
-      data-modal-close
-    >
-      <CloseIcon width={18} height={18} aria-hidden="true" />
-    </Button>
-    <h2 class="form-title" id="common-width-title">
-      Set common width
-    </h2>
+    <div class="fc-modal-head">
+      <h2 id="common-width-title">Set common width</h2>
+      <Button
+        type="button"
+        class="fc-modal-close"
+        id="common-width-close"
+        aria-label="Close"
+        data-modal-close
+      >
+        <CloseIcon width={18} height={18} aria-hidden="true" />
+      </Button>
+    </div>
     <p class="text">
       Use this option to set one common width for every variant on every page of
       this project. It works the same as if you would set the same width on each
@@ -74,12 +74,6 @@ const { presets } = Astro.props;
     position: relative;
     gap: var(--space-5);
     font-size: 0.9375rem;
-  }
-
-  .form-title {
-    margin: 0;
-    font-size: 1.375rem;
-    letter-spacing: -0.02em;
   }
 
   .text {
