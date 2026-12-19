@@ -1,3 +1,5 @@
+import { onPageScroll } from "@/scripts/shell/page-scroller";
+
 /**
  * A popover paints in the top layer, so its box is placed against the
  * button by hand; the width is pinned in CSS to keep the maths simple.
@@ -47,7 +49,7 @@ export const createCardMenus = (list: HTMLElement) => {
       });
   };
 
-  window.addEventListener("scroll", closeMenus, { passive: true });
+  onPageScroll(closeMenus);
   window.addEventListener("resize", closeMenus);
 
   return { placeMenu };

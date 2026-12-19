@@ -86,22 +86,27 @@ const { title, fullBleed = false } = Astro.props;
           attributes: true,
           attributeFilter: ["data-theme"],
         });
-
-        // A page without a scrollbar pads its navbar by the room the homepage
-        // holds for one, so the navbar's controls stay where they are there.
-        const probe = document.createElement("div");
-        probe.style.cssText =
-          "position:absolute;top:-999px;width:100px;height:100px;overflow:hidden;scrollbar-gutter:stable";
-        root.appendChild(probe);
-        root.style.setProperty(
-          "--scrollbar-width",
-          probe.offsetWidth - probe.clientWidth + "px",
-        );
-        probe.remove();
       })();
     </script>
   </head>
   <body data-full-bleed={fullBleed}>
+    <script is:inline>
+      // Where a scrollbar takes room, a page scrolls below the navbar, so the
+      // navbar spans the window and its controls never move between pages.
+      // It reads layout, so it runs here, after the head stylesheets: in the
+      // head, Firefox would lay out and paint before they load.
+      (() => {
+        const root = document.documentElement;
+        const probe = document.createElement("div");
+        probe.style.cssText =
+          "position:absolute;top:-999px;width:100px;height:100px;overflow:hidden;scrollbar-gutter:stable";
+        root.appendChild(probe);
+        if (probe.offsetWidth > probe.clientWidth) {
+          root.dataset.classicScrollbar = "";
+        }
+        probe.remove();
+      })();
+    </script>
     <header class="shell-header">
       <a href="/" class="shell-brand">
         <MarkIcon width={28} height={28} aria-hidden="true" />
@@ -146,14 +151,16 @@ const { title, fullBleed = false } = Astro.props;
         </a>
       </nav>
     </header>
-    <noscript>
-      <p class="shell-noscript">
-        FireCanvas needs JavaScript to show the canvas.
-      </p>
-    </noscript>
-    <main class="shell-main" data-full-bleed={fullBleed}>
-      <slot />
-    </main>
+    <div class="shell-scroll">
+      <noscript>
+        <p class="shell-noscript">
+          FireCanvas needs JavaScript to show the canvas.
+        </p>
+      </noscript>
+      <main class="shell-main" data-full-bleed={fullBleed}>
+        <slot />
+      </main>
+    </div>
 
     <Modal
       id="new-dialog"
@@ -170,6 +177,10 @@ const { title, fullBleed = false } = Astro.props;
       import { initCheckboxEnter } from "@/scripts/shell/checkbox-enter";
       import { initHistoryLinks } from "@/scripts/shell/history-links";
       import { initNewProjectDialog } from "@/scripts/shell/new-project-dialog";
+      import {
+        initKeyboardScroll,
+        initScrollRestore,
+      } from "@/scripts/shell/page-scroller";
       import { initSelectEnter } from "@/scripts/shell/select-enter";
       import {
         initSystemTheme,
@@ -188,6 +199,8 @@ const { title, fullBleed = false } = Astro.props;
       initSelectEnter();
       initCheckboxEnter();
       initNewProjectDialog();
+      initScrollRestore();
+      initKeyboardScroll();
     </script>
     <style>
       body {
@@ -220,16 +233,41 @@ const { title, fullBleed = false } = Astro.props;
         z-index: 10;
       }
 
+      .shell-scroll {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-block-size: 0;
+      }
+
       /**
-       * A page that never scrolls holds no room for a scrollbar, so its navbar
-       * takes that room as padding: the controls on the right stay put on the
-       * way from the homepage, which does hold it.
+       * Where a scrollbar takes room (the probe above), a page that scrolls
+       * does so in this box, and the gutter it holds starts below the navbar.
        */
-      body[data-full-bleed="true"] .shell-header {
-        padding-right: calc(
-          max(var(--space-5), env(safe-area-inset-right)) +
-            var(--scrollbar-width, 0px)
-        );
+      :global(:root[data-classic-scrollbar]) body[data-full-bleed="false"] {
+        block-size: 100vh;
+        block-size: 100dvh;
+      }
+
+      :global(:root[data-classic-scrollbar])
+        body[data-full-bleed="false"]
+        .shell-scroll {
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scroll-padding-block: 0.5rem;
+      }
+
+      /** Focused only by a script, for the keys to scroll it (page-scroller.ts). */
+      .shell-scroll:focus-visible {
+        outline: none;
+      }
+
+      /** A modal dialog owns the scroll; the stable gutter keeps the layout still. */
+      :global(:root[data-classic-scrollbar]:has(dialog:modal))
+        body[data-full-bleed="false"]
+        .shell-scroll {
+        overflow-y: hidden;
       }
 
       .shell-brand {
@@ -311,12 +349,6 @@ const { title, fullBleed = false } = Astro.props;
           content: "";
           position: absolute;
           inset: -5px -2px;
-        }
-      }
-
-      @media (min-width: 22.5rem) and (max-width: 63.999rem) {
-        :global(body:has(.settings-trigger)) .shell-nav {
-          margin-inline-end: calc(2.5rem + var(--space-2));
         }
       }
 

@@ -1,5 +1,6 @@
 import type { HomeState, ProjectItem } from "@/scripts/home/home-context";
 import type { Listing } from "@/scripts/home/listing";
+import { pageScroller } from "@/scripts/shell/page-scroller";
 
 interface Slot {
   left: number;
@@ -74,6 +75,7 @@ export const initCardDrag = ({
   saveOrder,
 }: CardDragOptions) => {
   const DRAG_THRESHOLD = 5;
+  const scroller = pageScroller();
   let drag: Drag | null = null;
   let suppressClick = false;
 
@@ -94,17 +96,17 @@ export const initCardDrag = ({
     return visible.map((card) => {
       const at = card.getBoundingClientRect();
       return {
-        left: at.left + window.scrollX,
-        top: at.top + window.scrollY,
-        right: at.right + window.scrollX,
-        bottom: at.bottom + window.scrollY,
+        left: at.left + scroller.scrollLeft,
+        top: at.top + scroller.scrollTop,
+        right: at.right + scroller.scrollLeft,
+        bottom: at.bottom + scroller.scrollTop,
       };
     });
   };
 
   const slotUnder = (x: number, y: number) => {
-    const px = x + window.scrollX;
-    const py = y + window.scrollY;
+    const px = x + scroller.scrollLeft;
+    const py = y + scroller.scrollTop;
     for (let i = 0; i < (drag as Drag).slots.length; i++) {
       const at = (drag as Drag).slots[i];
       if (px >= at.left && px <= at.right && py >= at.top && py <= at.bottom) {
@@ -117,8 +119,8 @@ export const initCardDrag = ({
   const placeDragged = (x: number, y: number) => {
     const at = (drag as Drag).slots[(drag as Drag).index];
     if (!at) return;
-    const dx = x - (at.left - window.scrollX) - (drag as Drag).grabX;
-    const dy = y - (at.top - window.scrollY) - (drag as Drag).grabY;
+    const dx = x - (at.left - scroller.scrollLeft) - (drag as Drag).grabX;
+    const dy = y - (at.top - scroller.scrollTop) - (drag as Drag).grabY;
     (drag as Drag).card.style.transform =
       "translate(" + dx + "px," + dy + "px)";
   };
@@ -192,9 +194,9 @@ export const initCardDrag = ({
     card.classList.remove("shifting");
     card.style.transform =
       "translate(" +
-      (was.left - (slot.left - window.scrollX)) +
+      (was.left - (slot.left - scroller.scrollLeft)) +
       "px," +
-      (was.top - (slot.top - window.scrollY)) +
+      (was.top - (slot.top - scroller.scrollTop)) +
       "px)";
     requestAnimationFrame(() => {
       card.classList.add("shifting");

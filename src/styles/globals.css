@@ -58,6 +58,12 @@ html {
   scrollbar-gutter: auto;
 }
 
+/** Where a scrollbar takes room, a page scrolls below the navbar instead (Shell.astro). */
+:root[data-classic-scrollbar]:has(> body[data-full-bleed="false"]) {
+  scrollbar-gutter: auto;
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100vh;

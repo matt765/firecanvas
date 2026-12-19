@@ -21,6 +21,7 @@ import {
 } from "@/scripts/home/project-sorts";
 import { initProjectTable } from "@/scripts/home/project-table";
 import { createThumbFrames } from "@/scripts/home/thumb-frames";
+import { pageScroller } from "@/scripts/shell/page-scroller";
 
 export const initHomePage = () => {
   const params = new URLSearchParams(location.search);
@@ -246,7 +247,7 @@ export const initHomePage = () => {
     pager.addEventListener("firecanvas:page-select", (event) => {
       state.page = (event as CustomEvent<{ page: number }>).detail.page;
       applyPage();
-      window.scrollTo({ top: 0 });
+      pageScroller().scrollTo({ top: 0 });
     });
   }
   document.addEventListener("firecanvas:home-pagination", (event) => {

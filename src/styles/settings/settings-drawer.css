@@ -48,35 +48,11 @@
   }
 }
 
-@media (min-width: 22.5rem) and (max-width: 63.999rem) {
-  .settings-trigger {
-    top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
-    bottom: auto;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    background: var(--bg);
-  }
-
-  .settings-trigger svg {
-    inline-size: 1.375rem;
-    block-size: 1.375rem;
-  }
-
-  .tooltip:has(> .settings-trigger) {
-    top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
-    bottom: auto;
-  }
-
-  .tooltip[data-placement]:has(> .settings-trigger) .bubble {
-    top: calc(100% + var(--space-2));
-    bottom: auto;
-  }
-}
-
 /**
  * The drawer locks scrolling through Radix, which also pads the body by the
- * scrollbar width. The page already reserves that space with a stable
- * scrollbar gutter, so the extra margin would shift the whole app sideways.
+ * scrollbar width. The page already holds that room: a stable gutter where
+ * the document scrolls, the box below the navbar where it does not
+ * (Shell.astro). The extra margin would only shift the whole app sideways.
  */
 body[data-scroll-locked][data-scroll-locked] {
   margin-right: 0 !important;
