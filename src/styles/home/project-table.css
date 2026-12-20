@@ -159,42 +159,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/** Narrower windows drop the columns that matter least, head and rows alike. */
-@media (max-width: 59.999rem) {
-  .table-head,
-  .grid[data-view="list"] .project .card {
-    grid-template-columns:
-      minmax(0, 4fr) minmax(0, 0.9fr) minmax(0, 0.8fr)
-      minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr);
-    grid-template-areas: "name variants pages created updated actions";
+/**
+ * Every column stays at every width. Below 1024px the table keeps the width it
+ * has there and its own box scrolls sideways, the head and the rows together.
+ * The width leaves room for a classic scrollbar, so 1023px does not scroll.
+ */
+@media (max-width: 63.999rem) {
+  .table-scroll:has(> .grid[data-view="list"]) {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
-  :is(.table-head, .grid[data-view="list"])
-    :is([data-col="layout"], [data-col="device"]) {
-    display: none;
-  }
-}
-@media (max-width: 47.999rem) {
-  .table-head,
-  .grid[data-view="list"] .project .card {
-    grid-template-columns:
-      minmax(0, 4fr) minmax(0, 0.9fr) minmax(0, 1.1fr)
-      minmax(0, 0.8fr);
-    grid-template-areas: "name variants updated actions";
-  }
-  :is(.table-head, .grid[data-view="list"])
-    :is([data-col="pages"], [data-col="created"]) {
-    display: none;
-  }
-}
-@media (max-width: 29.999rem) {
-  .table-head,
-  .grid[data-view="list"] .project .card {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 0.9fr) minmax(0, 0.8fr);
-    grid-template-areas: "name variants actions";
-    --table-preview: 4.5rem;
-  }
-  :is(.table-head, .grid[data-view="list"]) [data-col="updated"] {
-    display: none;
+  .table-scroll:has(> .grid[data-view="list"]) > :is(.table-head, .grid) {
+    min-inline-size: calc(64rem - 2 * var(--space-5) - 1.5rem);
   }
 }
 

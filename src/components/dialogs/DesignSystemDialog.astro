@@ -563,17 +563,30 @@ const ownPreview =
   }
 
   @media (max-width: 47.999rem) {
-    .ds-dialog {
-      inline-size: calc(100% - var(--space-3) * 2);
-      block-size: calc(100% - var(--space-3) * 2);
-      max-inline-size: none;
-      max-block-size: none;
-    }
     .ds-panel {
       --modal-pad: var(--space-4);
     }
     .ds-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 79.999rem) {
+    .ds-dialog {
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      inset: 0;
+    }
+    .ds-panel {
+      border: 0;
+      border-radius: 0;
+    }
+    .ds-panel .fc-modal-head {
+      border-radius: 0;
+      cursor: auto;
     }
   }
 </style>

@@ -81,7 +81,13 @@ const { title, titleId } = Astro.props;
         <span class="mode-text">
           <span class="mode-name">Single variant view</span>
           <span class="mode-desc">
-            One variant at a time, with the list of variants on the left.
+            <span class="desc-wide">
+              One variant at a time, with the list of variants on the left.
+            </span>
+            <span class="desc-narrow">
+              Works on screens 1280 px wide and up. Smaller screens show the
+              canvas.
+            </span>
           </span>
         </span>
       </label>
@@ -176,6 +182,19 @@ const { title, titleId } = Astro.props;
     font-size: 0.8125rem;
     line-height: 1.45;
     letter-spacing: 0.01em;
+  }
+
+  .desc-narrow {
+    display: none;
+  }
+
+  @media (max-width: 79.999rem) {
+    .desc-wide {
+      display: none;
+    }
+    .desc-narrow {
+      display: inline;
+    }
   }
 
   .modes label:has(input[type="radio"]:checked) {

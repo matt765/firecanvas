@@ -32,9 +32,7 @@ const { dismissible = true, class: className, ...rest } = Astro.props;
   }
 
   .fc-modal::backdrop {
-    background: oklch(0 0 0 / 0.6);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
+    background: oklch(0 0 0 / 0.7);
   }
 
   .fc-modal-panel {
@@ -110,5 +108,43 @@ const { dismissible = true, class: className, ...rest } = Astro.props;
   .fc-modal .fc-modal-close[disabled] {
     opacity: 0.6;
     cursor: default;
+  }
+
+  @media (max-width: 79.999rem) {
+    dialog.fc-modal :is(button, .cancel):not(.ds-tile) {
+      white-space: nowrap;
+    }
+  }
+
+  /**
+   * Every dialog's own size is scoped, which outweighs a plain class, so these
+   * selectors are one step stronger. The content keeps a centred column of
+   * 36rem, and the header band still reaches both edges.
+   */
+  @media (max-width: 47.999rem) {
+    dialog.fc-modal:modal {
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      inset: 0;
+    }
+
+    dialog.fc-modal:modal > :first-child {
+      --modal-gutter: max(var(--modal-pad), calc((100vw - 36rem) / 2));
+      min-block-size: 100%;
+      padding-inline: var(--modal-gutter);
+      border: 0;
+      border-radius: 0;
+    }
+
+    dialog.fc-modal:modal .fc-modal-head {
+      margin-inline: calc(var(--modal-gutter) * -1);
+      padding-inline: var(--modal-gutter)
+        calc(var(--modal-gutter) - var(--modal-pad) + var(--space-3));
+      border-radius: 0;
+      cursor: auto;
+    }
   }
 </style>

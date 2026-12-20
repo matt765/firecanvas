@@ -92,8 +92,10 @@ import Modal from "@/components/dialogs/Modal.astro";
     inline-size: min(28rem, calc(100vw - var(--space-5) * 2));
   }
 
-  .fc-dialog[data-wide] {
-    inline-size: min(34rem, calc(100vw - var(--space-5) * 2));
+  @media (min-width: 48rem) {
+    .fc-dialog[data-wide] {
+      inline-size: min(34rem, calc(100vw - var(--space-5) * 2));
+    }
   }
 
   .panel {

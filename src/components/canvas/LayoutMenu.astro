@@ -108,7 +108,11 @@ const { pagesEnabled, isCanvas, scope = "canvas" } = Astro.props;
       </Tooltip>
     </>
   )}
-  <Button type="button" id="view-layout">
+  <Button
+    type="button"
+    id="view-layout"
+    data-to-single={isCanvas ? "" : undefined}
+  >
     {isCanvas ? "Switch to single view" : "Switch to canvas"}
   </Button>
   {scope !== "pages" && (
@@ -364,6 +368,11 @@ const { pagesEnabled, isCanvas, scope = "canvas" } = Astro.props;
     .variant-menu a,
     .variant-menu button {
       padding-block: 0.75rem;
+    }
+  }
+  @media (max-width: 79.999rem) {
+    .view-menu #view-layout[data-to-single] {
+      display: none;
     }
   }
 </style>

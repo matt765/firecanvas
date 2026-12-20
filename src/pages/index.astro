@@ -95,18 +95,20 @@ const view =
     </div>
   ) : (
     <>
-      <ProjectTableHead view={view} />
-      <ul
-        class="grid"
-        id="projects"
-        data-view={view}
-        data-server-thumbs={serverDraws ? "" : undefined}
-        data-trash={TRASH_DIR}
-      >
-        {projects.map((p) => (
-          <ProjectCard project={p} />
-        ))}
-      </ul>
+      <div class="table-scroll">
+        <ProjectTableHead view={view} />
+        <ul
+          class="grid"
+          id="projects"
+          data-view={view}
+          data-server-thumbs={serverDraws ? "" : undefined}
+          data-trash={TRASH_DIR}
+        >
+          {projects.map((p) => (
+            <ProjectCard project={p} />
+          ))}
+        </ul>
+      </div>
       {/* The list arrives in the server's order, and the page script that
           applies the saved sort and page runs only after the first paint.
           This repeats `applySort` and `applyPage` from listing.ts and the
@@ -349,8 +351,11 @@ const view =
     gap: 0;
   }
   @media (max-width: 767.98px) {
-    .grid:has(~ :global(.pagination[hidden])) {
+    .table-scroll:has(~ :global(.pagination[hidden])) .grid {
       margin-bottom: calc(var(--space-6) + var(--space-5));
+    }
+    :global(main.shell-main:not([data-full-bleed="true"])) {
+      padding-top: calc(var(--space-7) - 2rem);
     }
   }
 </style>

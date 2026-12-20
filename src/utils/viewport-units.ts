@@ -103,7 +103,10 @@ export const replaceViewportUnits = (
  * CSS built in the browser, such as the Tailwind CDN's, and sheets loaded from
  * another address or from beside the file. The frame has no origin, so such a
  * sheet is unreadable until it is loaded again with `crossorigin`; when that
- * fails the original stays and keeps following the frame, as before.
+ * fails the original stays and keeps following the frame, as before. A linked
+ * sheet that cannot be read is that expected case and is handled quietly,
+ * since nearly every page loads its fonts from another address; anything else
+ * that cannot be read is reported.
  *
  * Source text of a function that takes one screen in px, embedded in the
  * frame by the canvas and by the exported canvas file.
@@ -114,8 +117,8 @@ export const VIEWPORT_UNITS_SOURCE =
   'var p=s[j],v=s.getPropertyValue(p);if(/vh\\b/i.test(v)){var x=v.replace(n,function(m,a){return parseFloat(a)*u+"px"});' +
   "if(x!==v)s.setProperty(p,x,s.getPropertyPriority(p));}}if(r.cssRules)w(r.cssRules);}}" +
   "function c(){for(var i=0;i<document.styleSheets.length;i++){var h=document.styleSheets[i];try{w(h.cssRules)}catch(e){" +
-  'var o=h.ownerNode;if(o&&o.tagName==="LINK"&&!o.crossOrigin&&!o.dataset.fcUnits){o.dataset.fcUnits="1";' +
-  'console.debug("Loading the sheet again to read its viewport units:",e);' +
+  'var o=h.ownerNode;if(!o||o.tagName!=="LINK"){console.warn("Could not read a style sheet for its viewport units:",e)}' +
+  'else if(!o.crossOrigin&&!o.dataset.fcUnits){o.dataset.fcUnits="1";' +
   '(function(o){var k=o.cloneNode();k.crossOrigin="anonymous";k.onload=function(){o.remove();c()};' +
   "k.onerror=function(){k.remove()};o.after(k)})(o);}}}}" +
   'c();if(typeof MutationObserver!=="undefined"&&document.head)new MutationObserver(c).observe(document.head,' +

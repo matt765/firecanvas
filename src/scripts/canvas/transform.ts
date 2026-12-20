@@ -34,6 +34,11 @@ const LONE_SHRINK = 0.7;
 const MANY_ROW_SHARE = 0.9;
 const MANY_MAX_SCALE = 0.5;
 
+/** A phone opens every page at one small zoom, its first variant in the corner. */
+const PHONE_QUERY = "(max-width: 29.999rem)";
+const PHONE_SCALE = 0.1;
+const PHONE_INSET = 32;
+
 /** Moves the view without drawing it; the caller applies it. */
 export const setTransform = (
   nextScale: number,
@@ -57,6 +62,11 @@ export const startView = (row: {
   pad: number;
 }) => {
   const screen = wrap.clientWidth;
+  if (window.matchMedia(PHONE_QUERY).matches) {
+    const offset = PHONE_INSET - row.pad * PHONE_SCALE;
+    setTransform(PHONE_SCALE, offset, offset);
+    return;
+  }
   if (!(row.width > 0) || !(screen > 0)) {
     setTransform(INITIAL_SCALE, INITIAL_TX, INITIAL_TY);
     return;

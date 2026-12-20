@@ -3,9 +3,7 @@ dist/
 .astro/
 coverage/
 /projects/*
-!/projects/example/
-/projects/example/*
-!/projects/example/_project.json
+!/projects/.gitkeep
 .env
 .env.*
 !.env.example

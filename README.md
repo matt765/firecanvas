@@ -50,8 +50,8 @@ design discipline it reads is in `AGENTS.md` and `design-skills/`.
 
 ## How it works
 
-1. Open `http://localhost:4321` - you see your projects (at first only the empty
-   `example` project).
+1. Open `http://localhost:4321` - you see your projects (at first none, with a
+   **New project** button).
 2. Click **New project**, name it and pick a layout (canvas or single view).
 3. In your editor, ask your AI agent to generate variants (an empty project
    shows a random example prompt with its own name, a button that picks
@@ -611,8 +611,8 @@ the root folder.
 ├── design-skills/           the active design discipline (swappable)
 ├── design-systems/          ready-made DESIGN.md files for the design system
 │                            picker, and the font substitutes they use
-├── projects/                variants (git-ignored, except the empty example
-│                            project)
+├── projects/                your projects and their variants (git-ignored,
+│                            empty after cloning)
 └── src/                     the Astro app, with its tests in src/tests/
 ```
 

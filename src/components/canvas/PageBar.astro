@@ -45,6 +45,18 @@ const pageHref = (dir: string) =>
     </span>
   ))}
   <Button
+    id="page-list-btn"
+    class="icon-btn page-list-btn"
+    type="button"
+    title="All pages"
+    aria-label="All pages"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    popovertarget="page-list-menu"
+  >
+    <DotsIcon width={16} height={16} aria-hidden="true" />
+  </Button>
+  <Button
     id="page-add"
     class="icon-btn"
     type="button"
@@ -133,11 +145,19 @@ const pageHref = (dir: string) =>
   .icon-btn svg {
     display: block;
   }
-  @media (max-width: 63.999rem) {
+  .page-tabs .page-list-btn {
+    display: none;
+  }
+  @media (max-width: 79.999rem) {
     .page-tabs {
-      flex: 1 1 0;
-      min-inline-size: 6rem;
+      flex: none;
       margin-inline-start: var(--space-2);
+    }
+    .page-slot {
+      display: none;
+    }
+    .page-tabs .page-list-btn {
+      display: inline-grid;
     }
   }
   @media (max-width: 63.999rem), (pointer: coarse) {
@@ -155,13 +175,6 @@ const pageHref = (dir: string) =>
     .page-tabs .icon-btn {
       min-inline-size: 40px;
       min-block-size: 40px;
-    }
-  }
-  @media (max-width: 47.999rem) {
-    .page-tabs {
-      order: 1;
-      flex: 1 1 100%;
-      margin-inline-start: 0;
     }
   }
 </style>

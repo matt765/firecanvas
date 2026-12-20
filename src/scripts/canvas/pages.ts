@@ -24,6 +24,10 @@ export const pages = loadedPages;
 const PAGES_URL = "/api/projects/" + encodeURIComponent(slug) + "/pages";
 const MENU_GAP = 6;
 const VIEW_MENU_WIDTH = 240;
+const PAGE_LIST_WIDTH = 256;
+
+/** A page the list acts on; another page than the open one brings its count and folder. */
+type PageTarget = { dir: string; count?: number; path?: string };
 
 const pageHref = (dir: string) => {
   return (
@@ -121,6 +125,10 @@ export const initPages = () => {
   const pageMenu = document.getElementById("page-menu");
   placeUnder(pageMenu, document.getElementById("page-menu-btn"));
   wireMenu(pageMenu, () => document.getElementById("page-menu-btn"), true);
+  const pageList = document.getElementById("page-list-menu");
+  const pageListButton = document.getElementById("page-list-btn");
+  placeUnder(pageList, pageListButton, PAGE_LIST_WIDTH);
+  wireMenu(pageList, () => pageListButton, true);
   wireMenu(
     document.getElementById("single-menu"),
     () => document.getElementById("single-menu-btn"),
@@ -190,18 +198,23 @@ export const initPages = () => {
     wireMenu(viewMenu, () => viewButton, false);
   }
 
-  /** Reached from the tabs' menu and from the actions of an empty page. */
-  const runPageAction = (action: string | undefined) => {
+  /** Reached from the tabs' menu, the list of pages and the actions of an empty page. */
+  const runPageAction = (
+    action: string | undefined,
+    target: PageTarget = { dir: page },
+  ) => {
     if (!window.fcDialog) return;
+    const dir = target.dir;
+    const isOpen = dir === page;
     const current =
-      page === ""
+      dir === ""
         ? pages.rootName
         : (
             pages.list.find((entry) => {
-              return entry.dir === page;
-            }) || { name: page }
+              return entry.dir === dir;
+            }) || { name: dir }
           ).name;
-    const query = page ? "?dir=" + encodeURIComponent(page) : "";
+    const query = dir ? "?dir=" + encodeURIComponent(dir) : "";
 
     if (action === "rename") {
       window.fcDialog.open({
@@ -226,12 +239,14 @@ export const initPages = () => {
       return;
     }
 
-    if (action === "remove" && page) {
+    if (action === "remove" && dir) {
       const stage = document.getElementById("canvas-stage");
       const singleTabs = document.querySelectorAll(".single-tab").length;
-      const count = stage
-        ? stage.querySelectorAll(":scope > .variant").length
-        : singleTabs || pageVariants;
+      const count = !isOpen
+        ? (target.count ?? 0)
+        : stage
+          ? stage.querySelectorAll(":scope > .variant").length
+          : singleTabs || pageVariants;
       window.fcDialog.open({
         title: "Delete page",
         text:
@@ -242,7 +257,10 @@ export const initPages = () => {
           (count === 1 ? " variant" : " variants") +
           " on this page and every other file in it, to the trash folder. To restore it, move it back from there.",
         paths: [
-          { label: "Current location", value: pageDir },
+          {
+            label: "Current location",
+            value: isOpen ? pageDir : (target.path ?? ""),
+          },
           { label: "Destination", value: trashDir },
         ],
         confirmLabel: "Delete page",
@@ -255,8 +273,9 @@ export const initPages = () => {
             null,
             trashToast(current),
             () => {
-              dropPageKeys(page);
-              location.href = pageHref("");
+              dropPageKeys(dir);
+              if (isOpen) location.href = pageHref("");
+              else location.reload();
             },
           );
         },
@@ -272,6 +291,21 @@ export const initPages = () => {
       if (!item) return;
       pageMenu.hidePopover();
       runPageAction(item.dataset.pageAction);
+    });
+  }
+
+  if (pageList) {
+    pageList.addEventListener("click", (event) => {
+      const item = (event.target as Element).closest<HTMLElement>(
+        "[data-page-action]",
+      );
+      if (!item) return;
+      pageList.hidePopover();
+      runPageAction(item.dataset.pageAction, {
+        dir: item.dataset.pageDir ?? page,
+        count: Number(item.dataset.pageCount ?? 0),
+        path: item.dataset.pagePath,
+      });
     });
   }
 

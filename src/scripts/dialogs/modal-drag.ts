@@ -39,6 +39,7 @@ export const initModalDrag = (dialog: HTMLDialogElement) => {
     if (event.button !== 0 || event.pointerType === "touch") return;
     if ((event.target as Element).closest(INTERACTIVE)) return;
     const box = dialog.getBoundingClientRect();
+    if (box.width >= document.documentElement.clientWidth) return;
     start = {
       x: event.clientX,
       y: event.clientY,

@@ -1,4 +1,4 @@
-const BACK_FALLBACK_MS = 300;
+const BACK_FALLBACK_MS = 1000;
 
 /**
  * A link back to the page we arrived from goes through history instead of
@@ -35,20 +35,21 @@ export const initHistoryLinks = () => {
     /**
      * Neither the referrer nor history.length says what sits right before
      * this entry, so a step back that leaves the page in place falls back to
-     * the link itself. The timer is cleared on the way out, or a page restored
-     * from the back/forward cache would run it on its return.
+     * the link itself. A step back that has started is never doubled: the
+     * previous page may have to come from a slow server, and a second
+     * navigation fired meanwhile raced it. `beforeunload` marks the start,
+     * `pagehide` the way out (and a page restored from the back/forward
+     * cache must not run the timer on its return).
      */
     const href = target.href;
     const fallback = setTimeout(() => {
       location.assign(href);
     }, BACK_FALLBACK_MS);
-    window.addEventListener(
-      "pagehide",
-      () => {
-        clearTimeout(fallback);
-      },
-      { once: true },
-    );
+    const started = () => {
+      clearTimeout(fallback);
+    };
+    window.addEventListener("beforeunload", started, { once: true });
+    window.addEventListener("pagehide", started, { once: true });
     history.back();
   });
 };

@@ -241,9 +241,13 @@ body[data-scroll-locked][data-scroll-locked] {
   pointer-events: none;
 }
 
+/**
+ * No safe-area padding below the link: Firefox on Android reports the gesture
+ * bar there, which made the bar taller than everywhere else and left the
+ * label in its upper part.
+ */
 .settings-footer {
   flex-shrink: 0;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--bg);
   border-top: 1px solid var(--settings-divider);
 }
@@ -285,4 +289,11 @@ body[data-scroll-locked][data-scroll-locked] {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/** Under 1280px the home page fits as many cards as there is room for. */
+@media (max-width: 79.999rem) {
+  .settings-section:has(#settings-home-cards-per-row) {
+    display: none;
+  }
 }

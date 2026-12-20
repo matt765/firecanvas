@@ -85,6 +85,17 @@ const activeIndex = startIndex(
 );
 const variantBase = `/variant/${encodeURIComponent(slug)}/${page ? `${encodeURIComponent(page)}/` : ""}`;
 const pageTabs = [{ dir: "", name: pages.rootName }, ...pages.list];
+/** The narrow screen's list of pages offers to delete any of them, so each brings its count and folder. */
+const pageEntries = await Promise.all(
+  pageTabs.map(async (tab) => ({
+    ...tab,
+    count:
+      tab.dir === page
+        ? variants.length
+        : (await listVariants(slug, tab.dir)).length,
+    path: pageFullPath(slug, tab.dir),
+  })),
+);
 const designSystems = await listDesignSystems();
 const projectDesign = await readProjectDesign(slug);
 const refHeight = config.canvas.referenceHeight;
@@ -94,7 +105,13 @@ const widthPresets = widthChoices(config.variants.presets);
 const diskPath = pagePath(slug, page);
 const diskDir = pageFullPath(slug, page);
 const projectDir = projectFullPath(slug);
-const isCanvas = meta.layout === "canvas";
+/**
+ * A single view project is drawn as a canvas on a screen under 1280px, which
+ * the script in the head asks for with `view=canvas`. The project file keeps
+ * its own layout.
+ */
+const isSingle = meta.layout === "single";
+const isCanvas = !isSingle || Astro.url.searchParams.get("view") === "canvas";
 const isMobile = meta.kind === "mobile";
 
 /**
@@ -133,6 +150,19 @@ const projectData = JSON.stringify({
 ---
 
 <Shell title={meta.name} fullBleed={true}>
+  {isSingle && (
+    <script is:inline slot="head">
+      (() => {
+        const url = new URL(location.href);
+        const narrow = matchMedia("(max-width: 79.999rem)").matches;
+        const forced = url.searchParams.get("view") === "canvas";
+        if (narrow === forced) return;
+        if (narrow) url.searchParams.set("view", "canvas");
+        else url.searchParams.delete("view");
+        location.replace(url.href);
+      })();
+    </script>
+  )}
   <script>
     import { initProjectPage } from "@/scripts/canvas/canvas-page";
 
@@ -143,6 +173,7 @@ const projectData = JSON.stringify({
     slug={slug}
     page={page}
     pageTabs={pageTabs}
+    pageEntries={pageEntries}
     pagesEnabled={pages.enabled}
     variants={variants}
     isCanvas={isCanvas}

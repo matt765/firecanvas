@@ -45,7 +45,8 @@ const { title, fullBleed = false } = Astro.props;
     <link rel="icon" type="image/png" sizes="192x192" href={faviconPngUrl} />
     <link rel="apple-touch-icon" href={appleTouchIconUrl} />
     <Font cssVariable="--font-outfit" preload />
-    <Font cssVariable="--font-rubik" preload />
+    {/* Rubik is only the alternative font, and preloading it unused made Firefox warn. */}
+    <Font cssVariable="--font-rubik" />
     <Font cssVariable="--font-kode-mono" />
     <script is:inline>
       // Dark is the default; only a light choice, or a light system under the
@@ -88,6 +89,7 @@ const { title, fullBleed = false } = Astro.props;
         });
       })();
     </script>
+    <slot name="head" />
   </head>
   <body data-full-bleed={fullBleed}>
     <script is:inline>

@@ -16,6 +16,8 @@ interface Drag {
   grabX: number;
   grabY: number;
   moved: boolean;
+  /** Set once the card has taken another card's place; until then the drag changed nothing. */
+  reordered: boolean;
   list: ProjectItem[];
   slots: Slot[];
   index: number;
@@ -139,23 +141,12 @@ export const initCardDrag = ({
     });
   };
 
-  const moveTo = (index: number) => {
-    const current = drag as Drag;
-    if (index < 0 || index === current.index) return;
-    const rects = measure(
-      current.list.filter((card) => {
-        return card !== current.card;
-      }),
-    );
-    current.list.splice(index, 0, current.list.splice(current.index, 1)[0]);
-    current.index = index;
-    rebuildOrder();
-    applySort("custom");
-    flip(rects);
-  };
-
-  const startDrag = () => {
-    const current = drag as Drag;
+  /**
+   * The custom order is chosen only when a card really changes place: a click
+   * whose pointer slips a few pixels, which a touchpad does easily, must leave
+   * the sort as it was.
+   */
+  const chooseCustomOrder = () => {
     if (sort && sort.value !== "custom") {
       seedOrder();
       sort.value = "custom";
@@ -171,7 +162,30 @@ export const initCardDrag = ({
     }
     /** A project the saved order predates still has to be spliceable. */
     adoptUnseen();
+  };
 
+  const moveTo = (index: number) => {
+    const current = drag as Drag;
+    if (index < 0 || index === current.index) return;
+    if (!current.reordered) {
+      current.reordered = true;
+      chooseCustomOrder();
+    }
+    const rects = measure(
+      current.list.filter((card) => {
+        return card !== current.card;
+      }),
+    );
+    current.list.splice(index, 0, current.list.splice(current.index, 1)[0]);
+    current.index = index;
+    rebuildOrder();
+    applySort("custom");
+    flip(rects);
+  };
+
+  /** The card is lifted; the order the list shows is the one it moves within. */
+  const startDrag = () => {
+    const current = drag as Drag;
     current.list = shown();
     current.slots = takeSlots(current.list);
     current.index = current.list.indexOf(current.card);
@@ -184,6 +198,7 @@ export const initCardDrag = ({
     if (!drag) return;
     const card = drag.card;
     const slot = drag.moved ? drag.slots[drag.index] : null;
+    const reordered = drag.reordered;
     drag = null;
     card.classList.remove("dragging");
     list.classList.remove("dragging-on");
@@ -203,6 +218,8 @@ export const initCardDrag = ({
       card.style.transform = "";
     });
 
+    /** A card put back where it was is a click that slipped, and the click opens it. */
+    if (!reordered) return;
     saveOrder();
     suppressClick = true;
   };
@@ -217,6 +234,8 @@ export const initCardDrag = ({
   });
 
   list.addEventListener("pointerdown", (event) => {
+    /** Left over from a drag whose release never became a click, it would eat the next one. */
+    suppressClick = false;
     if (event.button !== 0) return;
     /** Touch is left to scroll the page; a card is dragged with a pointer. */
     if (event.pointerType === "touch") return;
@@ -232,6 +251,7 @@ export const initCardDrag = ({
       grabX: event.clientX - at.left,
       grabY: event.clientY - at.top,
       moved: false,
+      reordered: false,
       list: [],
       slots: [],
       index: -1,

@@ -258,4 +258,12 @@ const { view, hasProjects, projectCount } = Astro.props;
     background: var(--bg-hover);
     color: var(--accent);
   }
+  @media (min-width: 640px) and (max-width: 840px) {
+    .controls {
+      flex-basis: 100%;
+    }
+    .search-wrap {
+      margin-inline-end: auto;
+    }
+  }
 </style>
