@@ -125,7 +125,7 @@ ${systemTheme}<style>${FONT_IMPORTS[font]}${STYLE}</style>
   <h1>${title}</h1>
   <div class="tools">
     <button type="button" id="zoom-out" class="icon-btn" aria-label="Zoom out">${MINUS_ICON}</button>
-    <span class="zoom-display" id="zoom-display">100%</span>
+    <span class="zoom-display" id="zoom-display"></span>
     <button type="button" id="zoom-in" class="icon-btn" aria-label="Zoom in">${PLUS_ICON}</button>
     <button type="button" id="theme" class="tt-seg" title="Switch to light theme">
       <span class="tt-seg-pill" aria-hidden="true"></span>

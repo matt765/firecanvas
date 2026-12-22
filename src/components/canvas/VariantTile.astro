@@ -149,14 +149,21 @@ const { variant, idx, isMobile, refHeight, variantBase } = Astro.props;
   .variant[data-loaded="true"]:not([data-ready="true"]) .variant-loading {
     opacity: 1;
   }
+  /**
+   * Sized against the canvas zoom, so the spinner reads the same from 100%
+   * down to about 13%; further out it shrinks with the cards, which a spinner
+   * of full size would crowd. Real sizes rather than a counter scale: Firefox
+   * can draw a scaled layer at the canvas's small size and stretch it into a
+   * blurred square. The margin keeps its middle where a 2rem spinner has it.
+   */
   .variant-loading span {
-    inline-size: 2rem;
-    block-size: 2rem;
-    border: 3px solid var(--border-hover);
+    --spinner-zoom: max(var(--canvas-scale, 1), 0.135);
+    inline-size: calc(2rem / var(--spinner-zoom));
+    block-size: calc(2rem / var(--spinner-zoom));
+    margin-block-start: calc(1rem - 1rem / var(--spinner-zoom));
+    border: calc(3px / var(--spinner-zoom)) solid var(--border-hover);
     border-block-start-color: var(--text);
     border-radius: 50%;
-    /** Cancels the canvas zoom, so the spinner reads the same at 13% and 100%. */
-    scale: calc(1 / var(--canvas-scale, 1));
   }
   /**
    * Spins only while the variant loads: a hidden spinner left running on every
