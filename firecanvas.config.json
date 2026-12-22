@@ -35,5 +35,14 @@
       "generateWithChromium false: nothing is searched for, and Firefox and Safari show a spinner on every card on every visit."
     ],
     "generateWithChromium": true
+  },
+  "settingsDrawerDefaultValues": {
+    "theme": "dark",
+    "backgroundPattern": "default",
+    "showPatternOnHomepage": false,
+    "alternativeFont": false,
+    "homepagePagination": false,
+    "homepageCardsPerRow": 4,
+    "variantsPerRow": 8
   }
 }

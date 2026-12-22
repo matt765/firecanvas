@@ -4,10 +4,8 @@ import {
   SettingsSection,
   SettingsSelect,
 } from "@/components/settings/SettingsControls";
-import {
-  CARDS_PER_ROW,
-  DEFAULT_CARDS_PER_ROW,
-} from "@/scripts/home/home-context";
+import { CARDS_PER_ROW } from "@/scripts/home/home-context";
+import { settingsDefaults } from "@/utils/settings-defaults";
 
 export const HOME_CARDS_PER_ROW_KEY = "firecanvas.projectCardsPerRow";
 const SELECT_ID = "settings-home-cards-per-row";
@@ -16,11 +14,13 @@ const readCardsPerRow = (): string => {
   try {
     const stored = Number(localStorage.getItem(HOME_CARDS_PER_ROW_KEY));
     return String(
-      CARDS_PER_ROW.includes(stored) ? stored : DEFAULT_CARDS_PER_ROW,
+      CARDS_PER_ROW.includes(stored)
+        ? stored
+        : settingsDefaults().homepageCardsPerRow,
     );
   } catch (error) {
     console.error(error);
-    return String(DEFAULT_CARDS_PER_ROW);
+    return String(settingsDefaults().homepageCardsPerRow);
   }
 };
 
@@ -43,7 +43,9 @@ export const followHomeCardsPerRow = () =>
   applyCardsPerRow(readCardsPerRow(), false);
 
 export const HomeCardsPerRowSection = () => {
-  const [perRow, setPerRow] = useState(String(DEFAULT_CARDS_PER_ROW));
+  const [perRow, setPerRow] = useState(
+    String(settingsDefaults().homepageCardsPerRow),
+  );
 
   /** Picks up the stored choice. */
   useEffect(() => {

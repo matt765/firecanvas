@@ -6,6 +6,7 @@ import { Font } from "astro:assets";
 import ChevronLeftIcon from "@/assets/chevron-left.svg";
 import faviconUrl from "@/assets/favicon.svg?url";
 import Button from "@/components/common/Button.astro";
+import { config } from "@/utils/load-config";
 
 /**
  * Astro sends every thrown error here, the endpoints' too, and those are read
@@ -16,6 +17,8 @@ const EMPTY_PREFIXES = ["/api/", "/thumb/", "/variant/", "/design-system/"];
 if (EMPTY_PREFIXES.some((prefix) => Astro.url.pathname.startsWith(prefix))) {
   return new Response(null, { status: 500 });
 }
+
+const defaultTheme = config.settingsDrawerDefaultValues.theme;
 ---
 
 <!doctype html>
@@ -27,10 +30,11 @@ if (EMPTY_PREFIXES.some((prefix) => Astro.url.pathname.startsWith(prefix))) {
     <title>Something went wrong | FireCanvas</title>
     <link rel="icon" type="image/svg+xml" href={faviconUrl} />
     <Font cssVariable="--font-outfit" preload />
-    <script is:inline>
+    <script is:inline define:vars={{ defaultTheme }}>
       (() => {
         try {
-          const theme = localStorage.getItem("firecanvas.theme");
+          const theme =
+            localStorage.getItem("firecanvas.theme") || defaultTheme;
           if (
             theme === "light" ||
             (theme === "system" &&

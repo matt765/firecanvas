@@ -3,6 +3,7 @@ import { trackMenu } from "@/scripts/canvas/menus";
 import { order } from "@/scripts/canvas/order";
 import { readProjectData } from "@/scripts/canvas/project-data";
 import { PAGE_KEY_SUFFIX } from "@/scripts/canvas/project-keys";
+import { settingsDefaults } from "@/utils/settings-defaults";
 
 const { slug } = readProjectData();
 
@@ -34,14 +35,14 @@ export const readDefaultPerRow = () => {
     const n = Math.trunc(
       Number(localStorage.getItem("firecanvas.defaultPerRow")),
     );
-    return n >= 1 && n <= MAX_PER_ROW ? n : 8;
+    return n >= 1 && n <= MAX_PER_ROW ? n : settingsDefaults().variantsPerRow;
   } catch (error) {
     console.error(error);
-    return 8;
+    return settingsDefaults().variantsPerRow;
   }
 };
 
-export let DEFAULT_PER_ROW = 8;
+export let DEFAULT_PER_ROW = settingsDefaults().variantsPerRow;
 
 export const setDefaultPerRow = (next: number) => {
   DEFAULT_PER_ROW = next;

@@ -31,6 +31,11 @@ import {
   HomePaginationSwitch,
 } from "@/components/settings/SettingsToggles";
 import { revealFocused } from "@/scripts/common/keep-focus-in-view";
+import {
+  settingsDefaults,
+  storedAlternativeFont,
+  storedSwitch,
+} from "@/utils/settings-defaults";
 
 type Theme = "dark" | "light" | "system";
 
@@ -43,15 +48,19 @@ const prefersLight = (): boolean =>
 
 const readTheme = (): Theme => {
   try {
-    if (localStorage.getItem(THEME_KEY) === "system") return "system";
+    const stored = localStorage.getItem(THEME_KEY) || settingsDefaults().theme;
+    if (stored === "system") return "system";
   } catch (error) {
     console.error(error);
   }
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 };
 
-const toTheme = (value: string | null): Theme =>
-  value === "light" ? "light" : value === "system" ? "system" : "dark";
+/** A theme removed in another tab falls back to the default. */
+const toTheme = (value: string | null): Theme => {
+  const theme = value ?? settingsDefaults().theme;
+  return theme === "light" ? "light" : theme === "system" ? "system" : "dark";
+};
 
 const toBgPattern = (value: string | undefined | null): BgPattern =>
   value === "grid" || value === "none" ? value : "default";
@@ -76,8 +85,7 @@ const applyTheme = (theme: Theme, persist = true) => {
 
   if (persist) {
     try {
-      if (theme === "dark") localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, theme);
+      localStorage.setItem(THEME_KEY, theme);
     } catch (error) {
       console.error(error);
     }
@@ -98,8 +106,7 @@ const applyBgPattern = (pattern: BgPattern, persist = true) => {
 
   if (!persist) return;
   try {
-    if (pattern === "default") localStorage.removeItem(BG_PATTERN_KEY);
-    else localStorage.setItem(BG_PATTERN_KEY, pattern);
+    localStorage.setItem(BG_PATTERN_KEY, pattern);
   } catch (error) {
     console.error(error);
   }
@@ -113,8 +120,7 @@ const applyHomePattern = (show: boolean, persist = true) => {
 
   if (!persist) return;
   try {
-    if (show) localStorage.removeItem(HOME_PATTERN_KEY);
-    else localStorage.setItem(HOME_PATTERN_KEY, "off");
+    localStorage.setItem(HOME_PATTERN_KEY, show ? "on" : "off");
   } catch (error) {
     console.error(error);
   }
@@ -151,17 +157,24 @@ export const SettingsDrawer = () => {
         setTheme(next);
         applyTheme(next, false);
       } else if (event.key === BG_PATTERN_KEY) {
-        const next = toBgPattern(event.newValue);
+        const next = toBgPattern(
+          event.newValue ?? settingsDefaults().backgroundPattern,
+        );
         setBgPattern(next);
         applyBgPattern(next, false);
       } else if (event.key === HOME_PATTERN_KEY) {
-        const show = event.newValue !== "off";
+        const show = storedSwitch(
+          event.newValue,
+          settingsDefaults().showPatternOnHomepage,
+        );
         setHomePattern(show);
         applyHomePattern(show, false);
       } else if (event.key === FONT_KEY) {
-        void followAlternativeFont(event.newValue === "alternative");
+        void followAlternativeFont(storedAlternativeFont(event.newValue));
       } else if (event.key === HOME_PAGINATION_KEY) {
-        followHomePagination(event.newValue !== "off");
+        followHomePagination(
+          storedSwitch(event.newValue, settingsDefaults().homepagePagination),
+        );
       } else if (event.key === DEFAULT_PER_ROW_KEY) {
         followDefaultPerRow();
       } else if (event.key === HOME_CARDS_PER_ROW_KEY) {

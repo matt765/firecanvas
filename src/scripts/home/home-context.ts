@@ -15,9 +15,8 @@ export type ProjectItem = HTMLLIElement & {
   };
 };
 
-/** The choices of the cards-per-row select; the default is the widest grid of old. */
+/** The choices of the cards-per-row select. */
 export const CARDS_PER_ROW = [2, 3, 4, 5];
-export const DEFAULT_CARDS_PER_ROW = 4;
 
 /**
  * The page sizes offered, counted in rows so a full page always ends on a full

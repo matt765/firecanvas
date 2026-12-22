@@ -1,6 +1,15 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { CARDS_PER_ROW } from "@/scripts/home/home-context";
+import {
+  BG_PATTERN_CHOICES,
+  BUILT_IN_SETTINGS_DEFAULTS,
+  MAX_DEFAULT_PER_ROW,
+  type SettingsDefaults,
+  THEME_CHOICES,
+} from "@/utils/settings-defaults";
+
 export interface VariantPreset {
   width: number;
   height: number | null;
@@ -20,6 +29,7 @@ export interface FireCanvasConfig {
     presets: Record<string, VariantPreset>;
   };
   thumbnails: { generateWithChromium: boolean };
+  settingsDrawerDefaultValues: SettingsDefaults;
 }
 
 const isSection = (value: unknown): value is Record<string, unknown> =>
@@ -78,6 +88,7 @@ const DEFAULTS: FireCanvasConfig = {
     }),
   },
   thumbnails: { generateWithChromium: true },
+  settingsDrawerDefaultValues: BUILT_IN_SETTINGS_DEFAULTS,
 };
 
 /**
@@ -136,6 +147,16 @@ const isLayout = (
 
 const isFlag = (value: unknown): value is boolean => typeof value === "boolean";
 
+const isOneOf =
+  <T>(choices: readonly T[]) =>
+  (value: unknown): value is T =>
+    choices.includes(value as T);
+
+const isDefaultPerRow = (value: unknown): value is number =>
+  Number.isInteger(value) &&
+  (value as number) >= 1 &&
+  (value as number) <= MAX_DEFAULT_PER_ROW;
+
 /** Only what the file actually carries; the rest keeps its default. */
 const checked = <T>(
   name: string,
@@ -171,6 +192,30 @@ const readLengths = <K extends string>(
     );
   }
   return lengths;
+};
+
+const readSettingsDefaults = (value: unknown): SettingsDefaults => {
+  const section = readSection("settingsDrawerDefaultValues", value);
+  const fallback = BUILT_IN_SETTINGS_DEFAULTS;
+  const read = <K extends keyof SettingsDefaults>(
+    key: K,
+    isValid: (value: unknown) => value is SettingsDefaults[K],
+  ): SettingsDefaults[K] =>
+    checked(
+      `settingsDrawerDefaultValues.${key}`,
+      section[key],
+      fallback[key],
+      isValid,
+    );
+  return {
+    theme: read("theme", isOneOf(THEME_CHOICES)),
+    backgroundPattern: read("backgroundPattern", isOneOf(BG_PATTERN_CHOICES)),
+    showPatternOnHomepage: read("showPatternOnHomepage", isFlag),
+    alternativeFont: read("alternativeFont", isFlag),
+    homepagePagination: read("homepagePagination", isFlag),
+    homepageCardsPerRow: read("homepageCardsPerRow", isOneOf(CARDS_PER_ROW)),
+    variantsPerRow: read("variantsPerRow", isDefaultPerRow),
+  };
 };
 
 /**
@@ -237,6 +282,9 @@ const load = (): FireCanvasConfig => {
         isFlag,
       ),
     },
+    settingsDrawerDefaultValues: readSettingsDefaults(
+      file.settingsDrawerDefaultValues,
+    ),
   };
 };
 

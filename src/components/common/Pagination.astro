@@ -2,10 +2,10 @@
 import ChevronLeftIcon from "@/assets/chevron-left.svg";
 import Button from "@/components/common/Button.astro";
 import Select from "@/components/common/Select.astro";
-import {
-  DEFAULT_CARDS_PER_ROW,
-  ROWS_PER_PAGE,
-} from "@/scripts/home/home-context";
+import { ROWS_PER_PAGE } from "@/scripts/home/home-context";
+import { config } from "@/utils/load-config";
+
+const cardsPerRow = config.settingsDrawerDefaultValues.homepageCardsPerRow;
 ---
 
 <nav class="pagination" id="pagination" aria-label="Project list pages" hidden>
@@ -13,7 +13,7 @@ import {
     {/* Counted in rows; the page script names each in cards for the row length in use. */}
     <Select id="page-size" class="page-size" aria-label="Cards per page">
       {ROWS_PER_PAGE.map((rows) => (
-        <option value={rows}>{rows * DEFAULT_CARDS_PER_ROW} per page</option>
+        <option value={rows}>{rows * cardsPerRow} per page</option>
       ))}
     </Select>
   </div>

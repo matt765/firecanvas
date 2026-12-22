@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { SettingsSwitch } from "@/components/settings/SettingsControls";
+import {
+  settingsDefaults,
+  storedAlternativeFont,
+  storedSwitch,
+} from "@/utils/settings-defaults";
 
 export const FONT_KEY = "firecanvas.font";
 export const HOME_PAGINATION_KEY = "firecanvas.homePagination";
@@ -49,8 +54,7 @@ const applyAlternativeFont = (alternative: boolean, persist = true) => {
 
   if (persist) {
     try {
-      if (alternative) localStorage.setItem(FONT_KEY, "alternative");
-      else localStorage.removeItem(FONT_KEY);
+      localStorage.setItem(FONT_KEY, alternative ? "alternative" : "default");
     } catch (error) {
       console.error(error);
     }
@@ -85,7 +89,7 @@ export const AlternativeFontSwitch = () => {
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== FONT_KEY) return;
-      const next = event.newValue === "alternative";
+      const next = storedAlternativeFont(event.newValue);
       requested.current = next;
       setAlternative(next);
     };
@@ -112,18 +116,20 @@ export const AlternativeFontSwitch = () => {
 
 const readHomePagination = (): boolean => {
   try {
-    return localStorage.getItem(HOME_PAGINATION_KEY) !== "off";
+    return storedSwitch(
+      localStorage.getItem(HOME_PAGINATION_KEY),
+      settingsDefaults().homepagePagination,
+    );
   } catch (error) {
     console.error(error);
-    return true;
+    return settingsDefaults().homepagePagination;
   }
 };
 
 const applyHomePagination = (enabled: boolean, persist = true) => {
   if (persist) {
     try {
-      if (enabled) localStorage.removeItem(HOME_PAGINATION_KEY);
-      else localStorage.setItem(HOME_PAGINATION_KEY, "off");
+      localStorage.setItem(HOME_PAGINATION_KEY, enabled ? "on" : "off");
     } catch (error) {
       console.error(error);
     }
@@ -148,7 +154,9 @@ export const HomePaginationSwitch = () => {
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key === HOME_PAGINATION_KEY)
-        setEnabled(event.newValue !== "off");
+        setEnabled(
+          storedSwitch(event.newValue, settingsDefaults().homepagePagination),
+        );
     };
 
     window.addEventListener("storage", handleStorage);

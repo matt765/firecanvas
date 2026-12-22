@@ -130,10 +130,17 @@ const view =
             let perRow = Number(
               localStorage.getItem("firecanvas.projectCardsPerRow"),
             );
-            if ([2, 3, 4, 5].indexOf(perRow) === -1) perRow = 4;
+            const defaults = window.fcSettingsDefaults;
+            if ([2, 3, 4, 5].indexOf(perRow) === -1) {
+              perRow = defaults.homepageCardsPerRow;
+            }
             list.dataset.perRow = String(perRow);
+            const pagination = localStorage.getItem(
+              "firecanvas.homePagination",
+            );
             const paginated =
-              localStorage.getItem("firecanvas.homePagination") !== "off";
+              pagination === "on" ||
+              (pagination !== "off" && defaults.homepagePagination);
             /** F5 starts over; a reload made by the app stays on its page. */
             const keepPlace = sessionStorage.getItem("firecanvas.keepPlace");
             sessionStorage.removeItem("firecanvas.keepPlace");

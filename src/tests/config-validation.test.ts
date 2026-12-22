@@ -188,3 +188,67 @@ describe("a valid file", () => {
     expect(error).not.toHaveBeenCalled();
   });
 });
+
+describe("settingsDrawerDefaultValues", () => {
+  const BUILT_IN = {
+    theme: "dark",
+    backgroundPattern: "default",
+    showPatternOnHomepage: false,
+    alternativeFont: false,
+    homepagePagination: false,
+    homepageCardsPerRow: 4,
+    variantsPerRow: 8,
+  };
+
+  it("keeps the built-in values when the file leaves the section out", async () => {
+    const { config } = await loadWith(JSON.stringify({}));
+
+    expect(config.settingsDrawerDefaultValues).toEqual(BUILT_IN);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("takes every valid value as it is", async () => {
+    const values = {
+      theme: "system",
+      backgroundPattern: "grid",
+      showPatternOnHomepage: true,
+      alternativeFont: true,
+      homepagePagination: true,
+      homepageCardsPerRow: 3,
+      variantsPerRow: 12,
+    };
+    const { config } = await loadWith(
+      JSON.stringify({ settingsDrawerDefaultValues: values }),
+    );
+
+    expect(config.settingsDrawerDefaultValues).toEqual(values);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("replaces only the bad values and warns about each", async () => {
+    const { config } = await loadWith(
+      JSON.stringify({
+        settingsDrawerDefaultValues: {
+          theme: "blue",
+          backgroundPattern: "none",
+          homepagePagination: "true",
+          homepageCardsPerRow: 6,
+          variantsPerRow: 13,
+        },
+      }),
+    );
+
+    expect(config.settingsDrawerDefaultValues).toEqual({
+      ...BUILT_IN,
+      backgroundPattern: "none",
+    });
+    for (const key of [
+      "theme",
+      "homepagePagination",
+      "homepageCardsPerRow",
+      "variantsPerRow",
+    ]) {
+      expect(warned(warn)).toContain(`settingsDrawerDefaultValues.${key}`);
+    }
+  });
+});

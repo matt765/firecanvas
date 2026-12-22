@@ -8,7 +8,7 @@ export const EXPORT_LABEL = 56;
 export const DEFAULT_TILE_HEIGHT = 2200;
 /** One screen of a variant that declares no height of its own. */
 const REFERENCE_HEIGHT = config.canvas.referenceHeight;
-const DEFAULT_PER_ROW = 8;
+const DEFAULT_PER_ROW = config.settingsDrawerDefaultValues.variantsPerRow;
 
 export interface ExportView {
   heights?: Record<string, number>;

@@ -5,10 +5,15 @@ import {
   SettingsSection,
   SettingsSelect,
 } from "@/components/settings/SettingsControls";
+import {
+  MAX_DEFAULT_PER_ROW,
+  settingsDefaults,
+} from "@/utils/settings-defaults";
 
 export const DEFAULT_PER_ROW_KEY = "firecanvas.defaultPerRow";
-const DEFAULT_PER_ROW = 8;
-const PER_ROW_OPTIONS = Array.from({ length: 12 }, (_, i) => String(i + 1));
+const PER_ROW_OPTIONS = Array.from({ length: MAX_DEFAULT_PER_ROW }, (_, i) =>
+  String(i + 1),
+);
 const PER_ROW_SELECT_ID = "settings-default-per-row";
 const PER_ROW_TIP =
   "Default value used in new projects and in projects you have not arranged yet. A project where you changed the layout (the number per row, All in one row, Free placement or a dragged variant) keeps its own number.";
@@ -18,19 +23,17 @@ const readDefaultPerRow = (): string => {
     const stored = localStorage.getItem(DEFAULT_PER_ROW_KEY);
     return stored && PER_ROW_OPTIONS.includes(stored)
       ? stored
-      : String(DEFAULT_PER_ROW);
+      : String(settingsDefaults().variantsPerRow);
   } catch (error) {
     console.error(error);
-    return String(DEFAULT_PER_ROW);
+    return String(settingsDefaults().variantsPerRow);
   }
 };
 
 const applyDefaultPerRow = (value: string, persist = true) => {
   if (persist) {
     try {
-      if (value === String(DEFAULT_PER_ROW))
-        localStorage.removeItem(DEFAULT_PER_ROW_KEY);
-      else localStorage.setItem(DEFAULT_PER_ROW_KEY, value);
+      localStorage.setItem(DEFAULT_PER_ROW_KEY, value);
     } catch (error) {
       console.error(error);
     }
@@ -46,7 +49,9 @@ export const followDefaultPerRow = () =>
   applyDefaultPerRow(readDefaultPerRow(), false);
 
 export const DefaultPerRowSection = () => {
-  const [perRow, setPerRow] = useState(String(DEFAULT_PER_ROW));
+  const [perRow, setPerRow] = useState(
+    String(settingsDefaults().variantsPerRow),
+  );
 
   /** Picks up the stored default. */
   useEffect(() => {

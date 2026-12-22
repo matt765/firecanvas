@@ -6,7 +6,6 @@ import { initCardMove } from "@/scripts/home/card-move";
 import { initEmptyListLive } from "@/scripts/home/empty-list-live";
 import {
   CARDS_PER_ROW,
-  DEFAULT_CARDS_PER_ROW,
   defaultRowsFor,
   type HomeState,
   pageSizeFor,
@@ -22,6 +21,7 @@ import {
 import { initProjectTable } from "@/scripts/home/project-table";
 import { createThumbFrames } from "@/scripts/home/thumb-frames";
 import { pageScroller } from "@/scripts/shell/page-scroller";
+import { settingsDefaults, storedSwitch } from "@/utils/settings-defaults";
 
 export const initHomePage = () => {
   const params = new URLSearchParams(location.search);
@@ -73,9 +73,9 @@ export const initHomePage = () => {
      */
     page: Number((history.state || {}).projectPage) || 1,
     /** Eight rows of four, the default row length; the row view pages alike. */
-    pageSize: pageSizeFor(DEFAULT_CARDS_PER_ROW),
-    paginated: true,
-    perRow: DEFAULT_CARDS_PER_ROW,
+    pageSize: pageSizeFor(settingsDefaults().homepageCardsPerRow),
+    paginated: settingsDefaults().homepagePagination,
+    perRow: settingsDefaults().homepageCardsPerRow,
     /** Slugs in the order the user dragged them into, longest-lived first. */
     customOrder: [],
     sending: false,
@@ -94,7 +94,10 @@ export const initHomePage = () => {
     const storedRows = Number(localStorage.getItem(ROWS_PER_PAGE_KEY));
     if (ROWS_PER_PAGE.indexOf(storedRows) !== -1) rows = storedRows;
     state.pageSize = pageSizeFor(state.perRow, rows);
-    state.paginated = localStorage.getItem(HOME_PAGINATION_KEY) !== "off";
+    state.paginated = storedSwitch(
+      localStorage.getItem(HOME_PAGINATION_KEY),
+      settingsDefaults().homepagePagination,
+    );
   } catch (error) {
     console.error(error);
   }

@@ -555,7 +555,16 @@ sensible defaults already filled in:
       "iphone-15-pro": { "size": [393, 852], "label": "iPhone 15 Pro" }
     }
   },
-  "thumbnails": { "generateWithChromium": true }
+  "thumbnails": { "generateWithChromium": true },
+  "settingsDrawerDefaultValues": {
+    "theme": "dark",
+    "backgroundPattern": "default",
+    "showPatternOnHomepage": false,
+    "alternativeFont": false,
+    "homepagePagination": false,
+    "homepageCardsPerRow": 4,
+    "variantsPerRow": 8
+  }
 }
 ```
 
@@ -587,6 +596,12 @@ sensible defaults already filled in:
   Brave, Chromium), found in the standard install locations and run headless.
   `false`: nothing is searched for or launched for thumbnails, and only
   Chromium-based browsers draw them themselves. See _Project thumbnails_ above.
+- `settingsDrawerDefaultValues` - what the **Settings** drawer starts from in
+  a browser where nothing was changed yet. A choice made in the drawer is kept
+  in that browser and wins over these. `theme` is `dark`, `light` or `system`;
+  `backgroundPattern` is `default`, `grid` or `none`; `showPatternOnHomepage`,
+  `alternativeFont` and `homepagePagination` are the drawer's switches;
+  `homepageCardsPerRow` is 2 to 5 and `variantsPerRow` is 1 to 12.
 
 The file is read when the server starts, so a change takes effect on the next
 `npm run dev` or `npm start`.

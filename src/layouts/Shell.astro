@@ -16,6 +16,7 @@ import Tooltip from "@/components/common/Tooltip.astro";
 import Modal from "@/components/dialogs/Modal.astro";
 import NewProjectForm from "@/components/dialogs/NewProjectForm.astro";
 import PromptDialog from "@/components/dialogs/PromptDialog.astro";
+import { config } from "@/utils/load-config";
 
 export interface Props {
   title?: string;
@@ -23,6 +24,7 @@ export interface Props {
 }
 
 const { title, fullBleed = false } = Astro.props;
+const settingsDefaults = config.settingsDrawerDefaultValues;
 ---
 
 <!doctype html>
@@ -48,12 +50,15 @@ const { title, fullBleed = false } = Astro.props;
     {/* Rubik is only the alternative font, and preloading it unused made Firefox warn. */}
     <Font cssVariable="--font-rubik" />
     <Font cssVariable="--font-kode-mono" />
-    <script is:inline>
-      // Dark is the default; only a light choice, or a light system under the
-      // system choice, is stamped.
+    <script is:inline define:vars={{ settingsDefaults }}>
+      // A choice stored in this browser wins; without one, the default from
+      // firecanvas.config.json decides. Dark is what no stamp shows, so only a
+      // light theme, or a light system under the system choice, is stamped.
+      window.fcSettingsDefaults = settingsDefaults;
       (() => {
         try {
-          const theme = localStorage.getItem("firecanvas.theme");
+          const theme =
+            localStorage.getItem("firecanvas.theme") || settingsDefaults.theme;
           if (
             theme === "light" ||
             (theme === "system" &&
@@ -61,14 +66,24 @@ const { title, fullBleed = false } = Astro.props;
           ) {
             document.documentElement.dataset.theme = "light";
           }
-          const bgPattern = localStorage.getItem("firecanvas.bgPattern");
+          const bgPattern =
+            localStorage.getItem("firecanvas.bgPattern") ||
+            settingsDefaults.backgroundPattern;
           if (bgPattern === "grid" || bgPattern === "none") {
             document.documentElement.dataset.bgPattern = bgPattern;
           }
-          if (localStorage.getItem("firecanvas.homePattern") === "off") {
+          const homePattern = localStorage.getItem("firecanvas.homePattern");
+          if (
+            homePattern === "off" ||
+            (homePattern !== "on" && !settingsDefaults.showPatternOnHomepage)
+          ) {
             document.documentElement.dataset.homePattern = "off";
           }
-          if (localStorage.getItem("firecanvas.font") === "alternative") {
+          const font = localStorage.getItem("firecanvas.font");
+          if (
+            font === "alternative" ||
+            (font !== "default" && settingsDefaults.alternativeFont)
+          ) {
             document.documentElement.dataset.font = "alternative";
           }
         } catch (error) {

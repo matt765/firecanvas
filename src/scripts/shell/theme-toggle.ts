@@ -1,3 +1,5 @@
+import { settingsDefaults } from "@/utils/settings-defaults";
+
 /** Under the system choice the page follows the system as it changes. */
 export const initSystemTheme = () => {
   const root = document.documentElement;
@@ -5,7 +7,9 @@ export const initSystemTheme = () => {
     "change",
     (event) => {
       try {
-        if (localStorage.getItem("firecanvas.theme") !== "system") return;
+        const theme =
+          localStorage.getItem("firecanvas.theme") || settingsDefaults().theme;
+        if (theme !== "system") return;
       } catch (error) {
         console.error(error);
         return;
@@ -52,8 +56,7 @@ export const initThemeToggle = () => {
     else delete root.dataset.theme;
 
     try {
-      if (theme === "light") localStorage.setItem(KEY, "light");
-      else localStorage.removeItem(KEY);
+      localStorage.setItem(KEY, theme);
     } catch (error) {
       console.error(error);
     }

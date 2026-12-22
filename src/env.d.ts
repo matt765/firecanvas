@@ -8,4 +8,5 @@ interface Window {
   fcShareVariant?: import("@/scripts/common/global-api").FcShareVariant;
   fcDesignSystem?: import("@/scripts/common/global-api").FcDesignSystem;
   fcPagination?: import("@/scripts/common/global-api").FcPagination;
+  fcSettingsDefaults?: import("@/utils/settings-defaults").SettingsDefaults;
 }

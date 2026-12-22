@@ -4,6 +4,10 @@ import {
   LONG_API_TIMEOUT_MS,
 } from "@/scripts/common/api";
 import { dialogToast } from "@/scripts/dialogs/dialog-status";
+import {
+  settingsDefaults,
+  storedAlternativeFont,
+} from "@/utils/settings-defaults";
 
 interface PageTab {
   dir: string;
@@ -116,14 +120,16 @@ export const initShareProjectDialog = () => {
   /** The look picked in settings, read the way the app's shell reads it. */
   const storedAppearance = () => {
     try {
-      const theme = localStorage.getItem("firecanvas.theme");
-      const pattern = localStorage.getItem("firecanvas.bgPattern");
+      const defaults = settingsDefaults();
+      const theme = localStorage.getItem("firecanvas.theme") || defaults.theme;
+      const pattern =
+        localStorage.getItem("firecanvas.bgPattern") ||
+        defaults.backgroundPattern;
       return {
         theme: theme === "light" || theme === "system" ? theme : "dark",
-        font:
-          localStorage.getItem("firecanvas.font") === "alternative"
-            ? "alternative"
-            : "default",
+        font: storedAlternativeFont(localStorage.getItem("firecanvas.font"))
+          ? "alternative"
+          : "default",
         pattern: pattern === "grid" || pattern === "none" ? pattern : "default",
       };
     } catch (failure) {
