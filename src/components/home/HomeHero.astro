@@ -90,6 +90,11 @@ const { view, hasProjects, projectCount } = Astro.props;
     gap: var(--space-3) var(--space-4);
     margin-bottom: var(--space-5);
   }
+  @media (min-width: 1024px) and (max-width: 1750px) {
+    .hero {
+      margin-top: -0.5rem;
+    }
+  }
   .hero-title {
     display: flex;
     align-items: center;

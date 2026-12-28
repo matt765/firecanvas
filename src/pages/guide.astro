@@ -22,24 +22,55 @@ import Shell from "@/layouts/Shell.astro";
 
 const faq = [
   {
-    q: "Is it a replacement for Figma or Stitch?",
-    a: "No. FireCanvas is not a design editor and does not generate designs itself: it has no drawing tools and no built-in AI. It is a place to review and compare design variants that your agent writes as HTML files, so it sits next to your design tools rather than instead of them.",
+    q: "Why would I use FireCanvas?",
+    a: "It makes front-end development easier with a convenient and efficient design workflow. Let's say you're building a new feature for your app: drop a screenshot of your page into your agent's chat, ask for 10-15 variants made in FireCanvas, then choose the best one or combine ideas from several and move the result to your target app. In many cases you'll get a great result faster than by reworking a single version directly in your app over and over until it looks right.",
+    more: `Another good reason is that it's really handy to have all the views of your app or website in one place, so you can see the bigger picture and stay in control. Take a look at the demo projects like <a href="https://firecanvas.matt765.dev/projects/ski-resort-website" target="_blank" rel="noopener noreferrer">ski resort website</a>, <a href="https://firecanvas.matt765.dev/projects/healthy-food-store" target="_blank" rel="noopener noreferrer">healthy food store</a> or <a href="https://firecanvas.matt765.dev/projects/fitness-app" target="_blank" rel="noopener noreferrer">fitness app</a> to see what I mean.`,
   },
   {
-    q: "Is it free and open source?",
-    a: "Yes. FireCanvas is free and released under the MIT license. It runs on your own machine, with no account and no subscription.",
+    q: "Is it a replacement for Figma?",
+    a: "No, and it's not meant to be. Figma is a complete design platform with layers, design tokens, components and team collaboration, while FireCanvas is basically a simple browser for HTML variants. You can use both: Figma for manual editing and collaboration, and FireCanvas for quickly exploring many directions with your coding agent.",
+  },
+  {
+    q: "Is it a replacement for tools like Open Design, Claude Design or Google Stitch?",
+    a: "It can be. The difference is that FireCanvas mainly focuses on one well-defined workflow and aims to keep it simple and efficient. To achieve that, it combines a few key principles:",
+    rules: [
+      "<strong>No built-in chat.</strong> Many other tools have a prompt box built into their interface. FireCanvas was designed from the start to work with your own external coding agent.",
+      "<strong>Just local HTML files.</strong> Similar apps often rely on accounts, cloud storage or databases. In FireCanvas every variant is a plain HTML file in a folder on your computer, with no account and no database.",
+      "<strong>Feedback instead of manual edits.</strong> Design tools usually come with sliders, dropdowns and color pickers. In FireCanvas you tell your agent what to change, or leave notes in chosen places on a variant. I considered adding such controls, but after months of using the app myself I came to the conclusion that there's no real need for them and a simpler UI makes for a better developer experience. Of course, it's a trade-off that not everybody would prefer, so I'm not ruling out adding some visual controls in the future.",
+      "<strong>Focused on UI design.</strong> FireCanvas is made for comparing many variants of websites, app screens, game interfaces or even simple graphics. If you want to make an MP4 video, a PowerPoint presentation, a PDF document or an AI-generated image, you'll still need another tool.",
+    ],
+  },
+  {
+    q: "Do I need AI to use this app?",
+    a: "Not at all. Any HTML file you put in a project folder shows up on the canvas, whether you wrote it by hand or copied it from a chat. The app is built around AI coding agents, though, because they make it easy to produce many variants at once.",
+    more: "If you add your own HTML files, there are a few rules to follow:",
+    rules: [
+      "Put the file straight into the project's folder, as <code>.html</code>, saved in UTF-8.",
+      "Keep the CSS and JS inside the file. Local files beside it do not load, so images have to be internet addresses or embedded in the HTML. I chose this trade-off because loading extra files would make the app much more complex, but I'm open to changing it if enough people ask for it.",
+      'A variant is 1440 px wide by default. To set a different starting size, add a tag to its <code>&lt;head&gt;</code>, for example <code>&lt;meta name="firecanvas:viewport" content="393x852" /&gt;</code> for a phone screen. You can still change the width later in the app.',
+      "<code>localStorage</code>, <code>sessionStorage</code> and cookies are blocked, so a script that relies on them may stop working.",
+    ],
+    after:
+      "These rules are also covered in <code>AGENTS.md</code>, so there's no need to repeat them in your prompts.",
+  },
+  {
+    q: "What do I need to have installed?",
+    rules: [
+      "<strong>Node.js</strong> to run the app.",
+      "<strong>Chrome, Edge, Brave or Chromium</strong> installed on your computer, for generating project thumbnails on the homepage and for PNG exports. FireCanvas runs it in the background, so you can use the app itself in any browser, including Safari and Firefox. Without it the app still works, but project cards show a spinner for a moment on every visit instead of loading thumbnails instantly, and PNG export isn't available.",
+    ],
   },
   {
     q: "Is there an MCP server?",
-    a: "No. FireCanvas does not need one: your agent writes plain HTML files into the project folder and the app picks them up by itself. Giving your agent a browser tool such as the Playwright MCP server is strongly advised, though: it lets the agent look at its own variants and fix what does not render the way it meant.",
-  },
-  {
-    q: "Do I need an AI agent to use this app?",
-    a: "Not at all. Any HTML file you put in a project folder shows up on the canvas, whether you wrote it by hand or copied it from a chat. The app is built around AI coding agents, though, because they make it easy to produce many variants at once.",
+    a: "No. FireCanvas does not need one: your agent writes plain HTML files into the project folder and the app picks them up by itself. Just make sure your agent has read <code>AGENTS.md</code> first. Giving your agent a browser tool such as the <strong>Playwright MCP server is strongly advised</strong>, though: it lets the agent look at its own variants and fix what does not render the way it meant.",
   },
   {
     q: "Does it work with Tailwind styles in HTML variants?",
-    a: "Yes. Pages that load Tailwind from its CDN show fully styled on the canvas. For security reasons, project cards on the home page don't run a variant's scripts, so their pictures are made by a separate browser in the background, or, without one, from Tailwind styles FireCanvas builds in a sealed frame first. A short loading spinner shows meanwhile. This needs internet access to reach the Tailwind CDN.",
+    a: "Yes. Pages that load Tailwind from its CDN show fully styled on the canvas. This needs internet access to reach the Tailwind CDN.",
+  },
+  {
+    q: "Is it free and open source?",
+    a: "Yes. FireCanvas is free and released under the MIT license.",
   },
 ];
 ---
@@ -57,8 +88,8 @@ const faq = [
         <h2 id="s1-title">Install and run it on your own computer</h2>
         <div class="intro">
           <p>
-            No package, no global install: clone it and run it. Node.js, current
-            LTS; the minimum is 22.23.4.
+            All you need is Node.js. Clone the repository, run a few commands
+            and you're ready to go.
           </p>
         </div>
       </div>
@@ -125,8 +156,8 @@ const faq = [
         <img
           src={newProjectDialogUrl}
           alt="The New project dialog"
-          width="541"
-          height="442"
+          width="594"
+          height="579"
         />
       </figure>
     </section>
@@ -180,7 +211,7 @@ const faq = [
               <div class="tbar2">
                 <div class="l">
                   <ChevronLeftIcon class="ic" />
-                  <h4>landing-redesign</h4>
+                  <h4>Healthy food store</h4>
                   <span class="meta">0 variants</span>
                 </div>
                 <div class="r">
@@ -198,7 +229,7 @@ const faq = [
                   into:
                 </p>
                 <div class="code-row">
-                  projects/landing-redesign
+                  projects/healthy-food-store
                   <CopyIcon class="ic" />
                 </div>
                 <p>
@@ -208,7 +239,7 @@ const faq = [
                 <div class="code-row wide">
                   <span>
                     Create 8 landing pages for a meal-kit delivery startup,
-                    project `landing-redesign` in FireCanvas. Each a different
+                    project `healthy-food-store` in FireCanvas. Each a different
                     visual direction.
                   </span>
                   <RefreshIcon class="ic" />
@@ -232,8 +263,7 @@ const faq = [
           <h3>Ask your AI coding agent</h3>
           <p>
             Copy the example prompt, or write your own, and paste it into your
-            agent. <strong>Another example</strong> swaps the prompt for a
-            different one.
+            agent.
           </p>
         </div>
         <div class="way">
@@ -248,7 +278,7 @@ const faq = [
                   <i></i>
                   <i></i>
                 </div>
-                <span>projects\landing-redesign</span>
+                <span>projects\healthy-food-store</span>
               </div>
               <ul>
                 <li>
@@ -290,9 +320,9 @@ const faq = [
           </figure>
           <h3>Or add your own HTML file</h3>
           <p>
-            A page made elsewhere, in a chat for example, goes on the canvas
-            too: put the <span class="path">.html</span> file in the project
-            folder, with its CSS and JS inside.
+            A page made elsewhere shows up on the canvas too: just put the{" "}
+            <span class="path">.html</span> file in the project folder. All of
+            its CSS and JS has to be inside that one HTML file.
           </p>
         </div>
       </div>
@@ -325,7 +355,7 @@ const faq = [
         <div class="stop-no">07</div>
         <h2 id="s7-title">What's next?</h2>
         <div class="intro">
-          <p>Once you have the direction you want, the files are yours.</p>
+          <p>Once a design is ready, it's time to put it to use.</p>
         </div>
       </div>
       <ul class="next">
@@ -344,7 +374,7 @@ const faq = [
             <path d="M16 7l5 5-5 5"></path>
             <path d="M14 4l-4 16"></path>
           </svg>
-          <h3>Build the one you picked</h3>
+          <h3>Move the one you picked to your target app</h3>
           <p>
             Ask your agent to move the chosen variant into your real app, for
             example a Next.js or Astro project. It is a plain HTML file, so the
@@ -391,8 +421,9 @@ const faq = [
           <h3>Take the files with you</h3>
           <p>
             <strong>Download ZIP</strong> packs the HTML file of every variant.
-            For one variant, <strong>Download HTML</strong> or{" "}
-            <strong>Export PNG</strong>.
+            You can also save a single variant: <strong>Download HTML</strong>{" "}
+            gives you its file, and <strong>Export PNG</strong> saves it as an
+            image.
           </p>
         </li>
       </ul>
@@ -417,8 +448,7 @@ const faq = [
             <strong class="gk-sec-t">Runs on localhost</strong>
             <p>
               The server listens only on your computer and refuses requests
-              addressed to any other host. It has no login, so keep it off a
-              network.
+              addressed to any other host and changes sent from other sites.
             </p>
           </div>
           <div class="gk-file">
@@ -443,11 +473,18 @@ const faq = [
             </p>
           </div>
           <div class="gk-file">
-            <strong class="gk-sec-t">What goes online</strong>
+            <strong class="gk-sec-t">Thumbnails and PNG exports</strong>
             <p>
-              Google Fonts, when the app is built and when a canvas export or a
-              style preview opens, the Tailwind CDN for covers that need it, and
-              whatever a variant's own HTML loads.
+              Made by a Chromium-based browser installed on your computer, run
+              in the background with an empty temporary profile.
+            </p>
+          </div>
+          <div class="gk-file">
+            <strong class="gk-sec-t">What it loads from the internet</strong>
+            <p>
+              Google Fonts, when a canvas export or a style preview opens, the
+              Tailwind CDN for covers that need it, and whatever a variant's own
+              HTML loads.
             </p>
           </div>
         </div>
@@ -502,8 +539,7 @@ const faq = [
               height="1080"
             />
             <figcaption>
-              <b>Single view</b> in a project: one variant at a time, and its
-              buttons work.
+              <b>Single view</b> in a project: one variant at a time.
             </figcaption>
           </figure>
         </div>
@@ -653,13 +689,13 @@ const faq = [
             src={exportProjectDialogUrl}
             alt="The Export project dialog with Export canvas and Download ZIP"
             width="576"
-            height="508"
+            height="499"
           />
           <img
             src={exportVariantDialogUrl}
             alt="The Export variant dialog with Download HTML and Export PNG"
             width="576"
-            height="414"
+            height="462"
           />
         </figure>
       </section>
@@ -676,41 +712,72 @@ const faq = [
           <div class="gk-file">
             <code>AGENTS.md</code>
             <p>
-              The rules your agent follows when it generates variants: where to
-              save them, the HTML format, sizes, notes. Worth renaming to the
-              file your agent reads by default, such as <code>CLAUDE.md</code>{" "}
-              for Claude Code or <code>GEMINI.md</code> for Gemini CLI.
+              A text file with various instructions for AI chat agents, like
+              where variants go, the HTML file format, how variants are sized,
+              how several variants in one run should differ, and what the agent
+              may change in <code>_project.json</code> by hand.
+            </p>
+          </div>
+          <div class="gk-file">
+            <code>
+              firecanvas.
+              <wbr />
+              config.json
+            </code>
+            <p>
+              A file with default values for screen sizes, thumbnail generation,
+              the settings drawer and more.
             </p>
           </div>
           <div class="gk-file">
             <code>design-skills/</code>
             <p>
-              The design discipline: 26 Markdown files to start with. Your agent
-              opens <code>SKILLS-INDEX.md</code> first. Replace the set with
-              your own rules whenever you like.
+              Text files with general design rules for your agent: typography,
+              color, layout, accessibility, avoiding AI slop and more. Every
+              time your agent creates a design, it reads some of these files,
+              and AGENTS.md tells it which ones and when. You can delete all of
+              them and add your own rules, or not use any at all. The rules were
+              hand-picked from Impeccable, Open Design, taste-skill,
+              refero_skill and Anthropic's frontend-design skill, then curated
+              into one coherent set and battle-tested on hundreds of designs.
             </p>
           </div>
           <div class="gk-file">
             <code>design-systems/</code>
             <p>
-              Ready-made <code>DESIGN.md</code> files for the design system
-              picker, and <code>FONT-SUBSTITUTES.md</code> with the Google Fonts
-              they use.
-            </p>
-          </div>
-          <div class="gk-file">
-            <code>projects/&lt;project&gt;/</code>
-            <p>
-              One folder per project. Every variant is one standalone{" "}
-              <code>.html</code> file in it.
+              A collection of 83 <code>DESIGN.md</code> files, each describing
+              how to make a design similar to a specific well-known brand. To
+              use one, open your project in the app and pick a brand in the
+              design system modal. The app then copies the file into the project
+              folder, and your agent follows it for every new design, unless
+              your prompt says otherwise. Picking one is completely optional and
+              only adds a brand's look on top of the general rules from{" "}
+              <code>design-skills/</code>. Source:{" "}
+              <a
+                href="https://github.com/VoltAgent/awesome-design-md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                awesome-design-md
+              </a>
+              .
             </p>
           </div>
           <div class="gk-file">
             <code>_project.json</code>
             <p>
-              The project's data: name, view mode, pages, the order of the
-              variants, the widths you set, measured heights and notes. The app
-              writes it for you.
+              A text file in the folder of each project (
+              <code>projects/&lt;project&gt;/</code>). It keeps the project's
+              name, view mode and pages, the order of the variants, their widths
+              and heights, and your notes.
+            </p>
+          </div>
+          <div class="gk-file">
+            <code>projects/</code>
+            <p>
+              Your projects, one folder each. It also holds{" "}
+              <code>_thumbs/</code> with the project thumbnails and{" "}
+              <code>_trash/</code> with everything you deleted in the app.
             </p>
           </div>
         </div>
@@ -722,85 +789,35 @@ const faq = [
         Frequently asked questions
       </h2>
       <div class="title-rule" aria-hidden="true"></div>
-      {faq.map(({ q, a }) => (
+      {faq.map(({ q, a, more, rules, after }) => (
         <article class="faq-qa">
           <h3 class="faq-q">{q}</h3>
-          <p class="faq-a">{a}</p>
+          <div class="faq-a">
+            {a && <p set:html={a} />}
+            {more && <p set:html={more} />}
+            {rules && (
+              <ul>
+                {rules.map((rule) => (
+                  <li set:html={rule} />
+                ))}
+              </ul>
+            )}
+            {after && <p set:html={after} />}
+          </div>
         </article>
       ))}
     </section>
 
     <footer class="guide-author">
-      <ul>
-        <li>
-          <a
-            href="https://github.com/matt765"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            title="GitHub"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M12.001 2C6.47598 2 2.00098 6.475 2.00098 12C2.00098 16.425 4.86348 20.1625 8.83848 21.4875C9.33848 21.575 9.52598 21.275 9.52598 21.0125C9.52598 20.775 9.51348 19.9875 9.51348 19.15C7.00098 19.6125 6.35098 18.5375 6.15098 17.975C6.03848 17.6875 5.55098 16.8 5.12598 16.5625C4.77598 16.375 4.27598 15.9125 5.11348 15.9C5.90098 15.8875 6.46348 16.625 6.65098 16.925C7.55098 18.4375 8.98848 18.0125 9.56348 17.75C9.65098 17.1 9.91348 16.6625 10.201 16.4125C7.97598 16.1625 5.65098 15.3 5.65098 11.475C5.65098 10.3875 6.03848 9.4875 6.67598 8.7875C6.57598 8.5375 6.22598 7.5125 6.77598 6.1375C6.77598 6.1375 7.61348 5.875 9.52598 7.1625C10.326 6.9375 11.176 6.825 12.026 6.825C12.876 6.825 13.726 6.9375 14.526 7.1625C16.4385 5.8625 17.276 6.1375 17.276 6.1375C17.826 7.5125 17.476 8.5375 17.376 8.7875C18.0135 9.4875 18.401 10.375 18.401 11.475C18.401 15.3125 16.0635 16.1625 13.8385 16.4125C14.201 16.725 14.5135 17.325 14.5135 18.2625C14.5135 19.6 14.501 20.675 14.501 21.0125C14.501 21.275 14.6885 21.5875 15.1885 21.4875C19.259 20.1133 21.9999 16.2963 22.001 12C22.001 6.475 17.526 2 12.001 2Z"></path>
-            </svg>
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://matt765.dev/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Portfolio"
-            title="Portfolio"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M3.6 9h16.8M3.6 15h16.8"></path>
-              <path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"></path>
-            </svg>
-          </a>
-        </li>
-        <li>
-          <a
-            href="mailto:mateusz.wyrebek@gmail.com"
-            aria-label="Email"
-            title="Email"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-              <path d="m3 7 9 6 9-6"></path>
-            </svg>
-          </a>
-        </li>
-      </ul>
       <p>
-        Made by <b>matt765</b>
+        Made by{" "}
+        <a
+          href="https://github.com/matt765"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          matt765
+        </a>
       </p>
     </footer>
   </div>
@@ -809,7 +826,14 @@ const faq = [
 
 <style is:global>
   .guide {
+    --guide-scale: 1;
     padding-bottom: clamp(0.5rem, 2vw, 1.75rem);
+  }
+  /** On a laptop the text reads as it would with the page zoomed out to 90%. */
+  @media (min-width: 1024px) and (max-width: 1750px) {
+    .guide {
+      --guide-scale: 0.9;
+    }
   }
   .guide :is(h1, h2, h3, h4, p, figure, dl, dd, pre) {
     margin: 0;
@@ -831,7 +855,7 @@ const faq = [
   }
   .guide .page-title h1,
   .guide .big-title {
-    font-size: clamp(2rem, 1.1rem + 3.2vw, 3.875rem);
+    font-size: calc(clamp(2rem, 1.1rem + 3.2vw, 3.875rem) * var(--guide-scale));
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -861,7 +885,7 @@ const faq = [
     margin-bottom: clamp(3.5rem, 6vw, 5.5rem);
   }
   .guide .stop-no {
-    font-size: 5.5rem;
+    font-size: calc(5.5rem * var(--guide-scale));
     line-height: 0.8;
     font-weight: 200;
     letter-spacing: -0.05em;
@@ -869,14 +893,16 @@ const faq = [
     font-variant-numeric: tabular-nums;
   }
   .guide .stop-head h2 {
-    font-size: clamp(1.625rem, 1.05rem + 1.65vw, 2.625rem);
+    font-size: calc(
+      clamp(1.625rem, 1.05rem + 1.65vw, 2.625rem) * var(--guide-scale)
+    );
     line-height: 1.05;
     letter-spacing: -0.03em;
     font-weight: 600;
   }
   .guide .stop-head .intro {
     color: var(--text-dialog);
-    font-size: 1.0625rem;
+    font-size: calc(1.0625rem * var(--guide-scale));
     line-height: 1.65;
   }
 
@@ -923,7 +949,7 @@ const faq = [
   /* step 1: terminal */
   .guide .center-term {
     inline-size: 100%;
-    max-inline-size: 46rem;
+    max-inline-size: calc(46rem * var(--guide-scale));
     margin-inline: auto;
   }
   .guide .center-term .sc {
@@ -975,11 +1001,12 @@ const faq = [
   }
   .guide .modal-shot {
     inline-size: 100%;
-    max-inline-size: 33.75rem;
+    max-inline-size: calc(33.75rem * var(--guide-scale));
     margin-inline: auto;
   }
   .guide .modal-shot img {
     border: 0;
+    border-radius: 0;
   }
 
   /* step 5: two ways in */
@@ -1001,13 +1028,13 @@ const faq = [
     justify-self: center;
   }
   .guide .way h3 {
-    font-size: 1.25rem;
+    font-size: calc(1.25rem * var(--guide-scale));
     font-weight: 600;
     letter-spacing: -0.015em;
   }
   .guide .way > p {
     color: var(--text-dialog);
-    font-size: 1rem;
+    font-size: calc(1rem * var(--guide-scale));
     line-height: 1.65;
   }
   .guide .tbar2 {
@@ -1159,18 +1186,19 @@ const faq = [
     background: var(--bg-guide-next);
   }
   .guide .next-ic {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
+    inline-size: calc(1.75rem * var(--guide-scale));
+    block-size: calc(1.75rem * var(--guide-scale));
     color: var(--accent);
   }
   .guide .next h3 {
     margin-block: 0.5rem;
-    font-size: 1.25rem;
+    font-size: calc(1.25rem * var(--guide-scale));
     font-weight: 600;
     letter-spacing: -0.015em;
   }
   .guide .next p {
     color: var(--text-dialog);
+    font-size: calc(1rem * var(--guide-scale));
     line-height: 1.65;
   }
 
@@ -1198,7 +1226,7 @@ const faq = [
     border-top: 1px dashed var(--border);
   }
   .guide .gk-head h3 {
-    font-size: clamp(1.875rem, 3.2vw, 2.75rem);
+    font-size: calc(clamp(1.875rem, 3.2vw, 2.75rem) * var(--guide-scale));
     font-weight: 700;
     line-height: 1.08;
     letter-spacing: -0.025em;
@@ -1207,7 +1235,7 @@ const faq = [
     margin-top: 1.25rem;
     max-inline-size: 28rem;
     color: var(--text-muted);
-    font-size: 1.0625rem;
+    font-size: calc(1.0625rem * var(--guide-scale));
   }
   .guide :is(.gk-head, .gk-file) p code {
     font-size: 0.92em;
@@ -1218,10 +1246,10 @@ const faq = [
     display: inline-grid;
     place-items: center;
     align-content: center;
-    min-inline-size: 3.25rem;
-    block-size: 3.25rem;
+    min-inline-size: calc(3.25rem * var(--guide-scale));
+    block-size: calc(3.25rem * var(--guide-scale));
     padding: 0 0.85rem;
-    font-size: 1.125rem;
+    font-size: calc(1.125rem * var(--guide-scale));
     font-weight: 500;
     line-height: 1;
     color: var(--text);
@@ -1233,10 +1261,10 @@ const faq = [
     white-space: nowrap;
   }
   .guide .gtk kbd.gk-sm {
-    min-inline-size: 2.25rem;
-    block-size: 2.25rem;
+    min-inline-size: calc(2.25rem * var(--guide-scale));
+    block-size: calc(2.25rem * var(--guide-scale));
     padding: 0 0.55rem;
-    font-size: 0.9375rem;
+    font-size: calc(0.9375rem * var(--guide-scale));
     border-bottom-width: 3px;
     border-radius: 0.5rem;
   }
@@ -1246,11 +1274,11 @@ const faq = [
   }
   .guide .gk-plus {
     color: var(--text-muted);
-    font-size: 1rem;
+    font-size: calc(1rem * var(--guide-scale));
     padding-inline: 0.15rem;
   }
   .guide .gk-or {
-    font-size: 0.875rem;
+    font-size: calc(0.875rem * var(--guide-scale));
     color: var(--text-muted);
     padding-inline: 0.2rem;
   }
@@ -1265,14 +1293,14 @@ const faq = [
     align-content: start;
   }
   .guide .gk-keys dd {
-    font-size: 1.125rem;
+    font-size: calc(1.125rem * var(--guide-scale));
     color: var(--text);
     max-inline-size: 24rem;
   }
   .guide .gk-keys dd span {
     display: block;
     margin-top: 0.25rem;
-    font-size: 0.9375rem;
+    font-size: calc(0.9375rem * var(--guide-scale));
     color: var(--text-muted);
   }
   .guide .gk-combo {
@@ -1293,7 +1321,7 @@ const faq = [
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: 1rem;
+    font-size: calc(1rem * var(--guide-scale));
     color: var(--text-dialog);
   }
   .guide .gk-mouse svg {
@@ -1325,18 +1353,18 @@ const faq = [
     border-top: 1px dashed var(--border);
   }
   .guide .gk-file > code {
-    font-size: clamp(1.125rem, 1.9vw, 1.5rem);
+    font-size: calc(clamp(1.125rem, 1.9vw, 1.5rem) * var(--guide-scale));
     font-weight: 600;
     color: var(--text-path);
     overflow-wrap: anywhere;
   }
   .guide .gk-file p {
-    font-size: 1.0625rem;
+    font-size: calc(1.0625rem * var(--guide-scale));
     color: var(--text-dialog);
     max-inline-size: 36rem;
   }
   .guide .gk-sec-t {
-    font-size: clamp(1.125rem, 1.9vw, 1.375rem);
+    font-size: calc(clamp(1.125rem, 1.9vw, 1.375rem) * var(--guide-scale));
     font-weight: 600;
     color: var(--text);
   }
@@ -1352,54 +1380,25 @@ const faq = [
   }
   .guide .gk-views figcaption {
     margin-top: var(--space-3);
-    font-size: 1rem;
+    font-size: calc(1rem * var(--guide-scale));
     color: var(--text-dialog);
   }
 
   /* author */
   .guide .guide-author {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-5);
-    margin-top: clamp(5rem, 9vw, 8rem);
-    font-size: 0.9375rem;
+    margin-top: clamp(2.5rem, 4.5vw, 4rem);
+    font-size: calc(0.9375rem * var(--guide-scale));
     color: var(--text-muted);
     text-align: center;
   }
-  .guide .guide-author b {
+  .guide .guide-author a {
     font-weight: 600;
     color: var(--text);
-  }
-  .guide .guide-author ul {
-    display: flex;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .guide .guide-author a {
-    display: grid;
-    place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    color: var(--text-dialog);
-    transition:
-      color 120ms ease,
-      border-color 120ms ease,
-      background 120ms ease;
-  }
-  .guide .guide-author a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    text-underline-offset: 0.2em;
   }
   @media (hover: hover) {
     .guide .guide-author a:hover {
-      color: var(--accent);
-      border-color: var(--accent-border);
-      background: var(--bg-hover);
+      text-decoration: underline;
     }
   }
 
@@ -1414,7 +1413,9 @@ const faq = [
     margin-top: clamp(2rem, 4vw, 3rem);
   }
   .guide .faq-q {
-    font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.4375rem);
+    font-size: calc(
+      clamp(1.1875rem, 1rem + 0.6vw, 1.4375rem) * var(--guide-scale)
+    );
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.01em;
@@ -1424,9 +1425,31 @@ const faq = [
     padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 3vw, 2rem);
     border-radius: var(--radius-lg);
     background: var(--bg-guide-answer);
-    font-size: 1.0625rem;
+    font-size: calc(1.0625rem * var(--guide-scale));
     line-height: 1.7;
     color: var(--text-dialog);
+  }
+  .guide .faq-a p + p,
+  .guide .faq-a ul + p {
+    margin-top: 1rem;
+  }
+  .guide .faq-a a,
+  .guide .gk-file a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .guide .faq-a ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding-inline-start: 1.25rem;
+  }
+  .guide .faq-a code {
+    font-family: var(--font-kode-mono);
+    font-size: 0.92em;
+    color: var(--text-path);
+    overflow-wrap: anywhere;
   }
   @media (max-width: 1279.98px) {
     .guide .faq-a {

@@ -324,6 +324,22 @@ export const initTransform = () => {
     { passive: false },
   );
 
+  /**
+   * Safari ignores `touch-action` for a touch that lands on a frame and drags
+   * the whole page. A cropped variant keeps its own scroll.
+   */
+  wrap.addEventListener(
+    "touchmove",
+    (e) => {
+      const crop = (e.target as Element).closest(
+        ".variant-crop[data-crop]:not([data-no-scroll])",
+      );
+      if (crop && crop.scrollHeight > crop.clientHeight) return;
+      if (e.cancelable) e.preventDefault();
+    },
+    { passive: false },
+  );
+
   let dragging = false;
   let startX = 0;
   let startY = 0;

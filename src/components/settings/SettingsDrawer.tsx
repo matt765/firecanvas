@@ -202,8 +202,18 @@ export const SettingsDrawer = () => {
     applyHomePattern(show);
   };
 
+  /**
+   * vaul names the prop backwards: `false` turns off its own scroll lock, which
+   * runs on iPhone only and scrolls the page on every touch, so Safari drops
+   * the tap. The dialog under it still locks the page, as on Android.
+   */
   return (
-    <Drawer.Root direction="right" noBodyStyles autoFocus>
+    <Drawer.Root
+      direction="right"
+      noBodyStyles
+      autoFocus
+      disablePreventScroll={false}
+    >
       <HoverTooltip text="Settings">
         <Drawer.Trigger className="settings-trigger">
           <svg

@@ -2,7 +2,7 @@
   "name": "firecanvas",
   "private": true,
   "type": "module",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Local, file-based gallery for browsing AI-generated design mockup variants on an infinite canvas. Bring your own AI coding agent.",
   "license": "MIT",
   "author": {

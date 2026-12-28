@@ -77,3 +77,23 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+@media (min-width: 48rem) and (max-height: 50rem) {
+  .settings-switch {
+    font-size: 0.875rem;
+  }
+
+  .settings-switch-track {
+    inline-size: 2.25rem;
+    block-size: 1.25rem;
+  }
+
+  .settings-switch-track::before {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .settings-switch[aria-checked="true"] .settings-switch-track::before {
+    transform: translateX(1rem);
+  }
+}

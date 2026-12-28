@@ -267,7 +267,13 @@ const projectData = JSON.stringify({
     background-size: 1.5rem 1.5rem;
     cursor: grab;
     touch-action: none;
+    -webkit-user-select: none;
     user-select: none;
+  }
+  /** Safari on iPhone would otherwise bounce the page along with the canvas. */
+  :global(html),
+  :global(body) {
+    overscroll-behavior: none;
   }
   /** Its own block, so the build cannot fold the `hidden` fallback into it. */
   @supports (overflow: clip) {

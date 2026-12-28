@@ -82,7 +82,7 @@ body[data-scroll-locked][data-scroll-locked] {
   outline: none;
 }
 
-@media (max-width: 25rem) {
+@media (max-width: 29.999rem) {
   .settings-drawer {
     inline-size: 100%;
     border-left: 0;
@@ -147,13 +147,18 @@ body[data-scroll-locked][data-scroll-locked] {
   border-bottom: 1px solid var(--settings-divider);
 }
 
+.settings-section:last-child {
+  border-bottom: 0;
+}
+
 /**
  * The last divider is a shadow, which takes no room: a list scrolled to its end
  * clips it at the footer instead of doubling the footer's own line.
  */
-.settings-section:last-child {
-  border-bottom: 0;
-  box-shadow: 0 1px 0 var(--settings-divider);
+@media (min-width: 1751px) {
+  .settings-section:last-child {
+    box-shadow: 0 1px 0 var(--settings-divider);
+  }
 }
 
 .settings-section .settings-section-title {
@@ -295,5 +300,44 @@ body[data-scroll-locked][data-scroll-locked] {
 @media (max-width: 79.999rem) {
   .settings-section:has(#settings-home-cards-per-row) {
     display: none;
+  }
+}
+
+/** A laptop screen is low: everything is a step smaller, so nothing scrolls. */
+@media (min-width: 48rem) and (max-height: 50rem) {
+  .settings-drawer {
+    inline-size: 18.75rem;
+  }
+
+  .settings-title {
+    font-size: 1.125rem;
+  }
+
+  .settings-section {
+    gap: 0.625rem;
+    padding-block: 1.2rem;
+  }
+
+  .settings-section .settings-section-title {
+    font-size: 0.6875rem;
+  }
+
+  .settings-section[data-inline] .settings-section-title,
+  .settings-select select {
+    font-size: 0.875rem;
+  }
+
+  .settings-select select {
+    block-size: 2.25rem;
+  }
+
+  .settings-section[data-inline] .settings-select {
+    margin-block: calc((0.875rem * 1.5 + 2 * var(--space-1) - 2.25rem) / 2);
+    inline-size: 4.5rem;
+  }
+
+  .settings-github {
+    padding: 0.875rem;
+    font-size: 1rem;
   }
 }

@@ -427,6 +427,35 @@ const createdLabel = (createdAt: string) => {
     line-height: 18px;
     block-size: 18px;
   }
+  /**
+   * Laptop: the labels are a step smaller, so the narrower card stays wide.
+   * Hardcoded box: 16 + 22 + 5 + 18 + 5 + 16 + 16.
+   */
+  @media (min-width: 75rem) and (max-width: 1600px) {
+    .card-body {
+      block-size: 98px;
+      padding-block: 16px;
+    }
+    .card-head {
+      block-size: 22px;
+      margin-bottom: 5px;
+    }
+    .card-head h2 {
+      font-size: 1rem;
+      line-height: 22px;
+    }
+    .card-meta {
+      font-size: 0.75rem;
+      line-height: 18px;
+      block-size: 18px;
+      margin-bottom: 5px;
+    }
+    .card-foot {
+      font-size: 0.6875rem;
+      line-height: 16px;
+      block-size: 16px;
+    }
+  }
   @media (max-width: 79.999rem) {
     .card-menu button[data-to-single] {
       display: none;

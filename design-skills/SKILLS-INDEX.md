@@ -31,4 +31,4 @@ your own rules and the agent follows whatever the folder holds.
 Reading the files that apply beats skimming the ones that don't.
 
 Each file names its own sources in its first lines; the full breakdown with licences is in
-the project `README.md` and `THIRD-PARTY-NOTICES.md`.
+the project's `THIRD-PARTY-NOTICES.md`.
