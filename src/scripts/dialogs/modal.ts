@@ -9,6 +9,28 @@ export const initModals = () => {
     .querySelectorAll<HTMLDialogElement>("dialog.fc-modal")
     .forEach((dialog) => {
       initModalDrag(dialog);
+      /**
+       * Text selected with the mouse may be let go of outside the dialog, and
+       * the browser reports that as a click on the backdrop. Caught first, so
+       * it never reaches a dialog that handles its backdrop on its own.
+       */
+      let pressedOutside = false;
+      dialog.addEventListener(
+        "pointerdown",
+        (event) => {
+          pressedOutside = event.target === dialog;
+        },
+        true,
+      );
+      dialog.addEventListener(
+        "click",
+        (event) => {
+          if (event.target === dialog && !pressedOutside) {
+            event.stopImmediatePropagation();
+          }
+        },
+        true,
+      );
       dialog.addEventListener("click", (event) => {
         const target = event.target as Element;
         const backdrop =

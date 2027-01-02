@@ -53,19 +53,19 @@ and make sure it has read [`AGENTS.md`](AGENTS.md) before you ask for designs.
 > `healthy-food-store`. 15 views in one consistent style.
 
 **Example output:**
-[Healthy food store](https://firecanvas.matt765.dev/projects/healthy-food-store)
+[Healthy food store](https://firecanvas.dev/projects/healthy-food-store)
 
 > Generate 12 dark landing pages for fictional products in the project
 > `dark-landing-pages`. All in a dark theme, each in a different direction.
 
 **Example output:**
-[Dark landing pages](https://firecanvas.matt765.dev/projects/dark-landing-pages)
+[Dark landing pages](https://firecanvas.dev/projects/dark-landing-pages)
 
 > Design a full set of screens for a mobile fitness app in the project
 > `fitness-app`. Black background, lime accent, black and white gym photos.
 
 **Example output:**
-[Fitness app](https://firecanvas.matt765.dev/projects/fitness-app)
+[Fitness app](https://firecanvas.dev/projects/fitness-app)
 
 The variants appear on the canvas as they are written - the folder is watched,
 so there is nothing to refresh.
@@ -144,8 +144,8 @@ file with the whole canvas.
 
 ## Links
 
-- Live demo: https://firecanvas.matt765.dev
-- Guide: https://firecanvas.matt765.dev/guide
+- Live demo: https://firecanvas.dev
+- Guide: https://firecanvas.dev/guide
 - Source code of the example projects:
   https://github.com/matt765/firecanvas-examples
 
@@ -164,9 +164,9 @@ right.
 Another good reason is that it's really handy to have all the views of your app
 or website in one place, so you can see the bigger picture and stay in control.
 Take a look at the demo projects like
-[ski resort website](https://firecanvas.matt765.dev/projects/ski-resort-website),
-[healthy food store](https://firecanvas.matt765.dev/projects/healthy-food-store)
-or [fitness app](https://firecanvas.matt765.dev/projects/fitness-app) to see
+[ski resort website](https://firecanvas.dev/projects/ski-resort-website),
+[healthy food store](https://firecanvas.dev/projects/healthy-food-store)
+or [fitness app](https://firecanvas.dev/projects/fitness-app) to see
 what I mean.
 
 ### Is it a replacement for Figma?

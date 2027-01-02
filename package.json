@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "1.0.2",
-  "description": "Local, file-based gallery for browsing AI-generated design mockup variants on an infinite canvas. Bring your own AI coding agent.",
+  "description": "An open source app with an infinite canvas for designing websites and apps with your own coding agent.",
   "license": "MIT",
   "author": {
     "name": "Mateusz Wyrębek",

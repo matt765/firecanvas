@@ -278,14 +278,58 @@ const revealFocus = (e: FocusEvent) => {
   apply();
 };
 
+const MAX_CTRL_NOTCHES = 4;
+
+/**
+ * A precision trackpad sends a pinch as many small steps. An older one sends
+ * notches of a wheel, several at once when the fingers move fast; Firefox
+ * counts those in lines, three to a notch.
+ */
+const ctrlZoomFactor = (e: WheelEvent) => {
+  if (e.deltaMode === 0 && Math.abs(e.deltaY) < WHEEL_NOTCH_PX) {
+    return Math.exp(-e.deltaY / 100);
+  }
+  const notches = e.deltaY / (e.deltaMode === 0 ? 100 : 3);
+  return Math.pow(
+    WHEEL_STEP,
+    -Math.max(-MAX_CTRL_NOTCHES, Math.min(MAX_CTRL_NOTCHES, notches)),
+  );
+};
+
+/**
+ * A pinch on a trackpad arrives as Ctrl and the wheel, and some drivers press
+ * the real key, so the two cannot be told apart: both zoom the canvas, also
+ * from the bars around it. Under an open window they stay with the browser.
+ */
+const zoomWithCtrl = (e: WheelEvent) => {
+  if (!e.ctrlKey || e.metaKey) return;
+  if (
+    document.querySelector(
+      'dialog[open], [data-vaul-drawer][data-state="open"]',
+    ) ||
+    (viewer && !viewer.hidden)
+  )
+    return;
+  e.preventDefault();
+  absorbScroll();
+  closeVariantMenu();
+  const box = wrap.getBoundingClientRect();
+  setScale(
+    scale * ctrlZoomFactor(e),
+    e.clientX - box.left,
+    e.clientY - box.top,
+  );
+};
+
 export const initTransform = () => {
+  window.addEventListener("wheel", zoomWithCtrl, { passive: false });
   wrap.addEventListener("scroll", absorbScroll);
   stage.addEventListener("focusin", revealFocus);
 
   wrap.addEventListener(
     "wheel",
     (e) => {
-      /** With Ctrl or Cmd held the browser zooms the whole page itself. */
+      /** Ctrl is handled by `zoomWithCtrl`; with Cmd the browser zooms the page. */
       if (e.ctrlKey || e.metaKey) return;
       e.preventDefault();
       absorbScroll();

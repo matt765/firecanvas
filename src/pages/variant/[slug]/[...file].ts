@@ -118,6 +118,9 @@ export const GET: APIRoute = async ({ params, request }) => {
   const root = path.join(PROJECTS_DIR, slug);
   let full = path.resolve(root, file);
 
+  /** Before the disk is touched: on Windows `\\host\share` names another machine. */
+  if (!full.startsWith(root + path.sep)) return notFound();
+
   /**
    * Astro treats `/x.html` as an alias of `/x`, so a variant requested as
    * `hero.html` arrives here as `hero`. Restore the extension rather than
